@@ -159,3 +159,10 @@ class C {
 
     hits = find_anchor(src, _re.compile(r"boolean go\("))
     assert [resolve_method(loc, view) for loc, _ in hits] == [[s1], [s2]]
+
+
+def test_repo_insecurebank_map_is_valid() -> None:
+    from egavd.dataset.prefill_insecurebank import load_insecurebank_map
+
+    m = load_insecurebank_map(ROOT / "data" / "prefill" / "insecurebank_map.yaml", CLASSES)
+    assert m.apk == "InsecureBankv2/InsecureBankv2.apk" and len(m.entries) >= 10

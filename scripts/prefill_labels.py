@@ -31,14 +31,15 @@ from egavd.dataset.prefill import (
     prefill_ghera,
 )
 from egavd.dataset.prefill_droidbench import prefill_droidbench, prefill_iccbench
+from egavd.dataset.prefill_insecurebank import load_insecurebank_map, prefill_insecurebank
 from egavd.dataset.review import render_review_html
 
 log = logging.getLogger("prefill_labels")
-SOURCES = ("ghera", "droidbench", "iccbench")
+SOURCES = ("ghera", "droidbench", "iccbench", "insecurebank")
 
 
 def main(
-    source: Annotated[str, typer.Option(help="ghera | droidbench | iccbench")] = "ghera",
+    source: Annotated[str, typer.Option(help="ghera | droidbench | iccbench | insecurebank")] = "ghera",
     raw_dir: Annotated[Path | None, typer.Option(help="Raw root ($EGAVD_RAW_DIR or data/raw)")] = None,
     apks_dir: Annotated[Path, typer.Option(help="Content-addressed APK store")] = Path("data/apks"),
     index: Annotated[Path, typer.Option(help="APK index CSV")] = Path("data/apk_index.csv"),
@@ -70,6 +71,9 @@ def main(
         if problems:
             raise typer.Exit(1)
         res = prefill_ghera(raw, records, ghera_map, loader)
+    elif source == "insecurebank":
+        imap = load_insecurebank_map(Path("data/prefill/insecurebank_map.yaml"), classes)
+        res = prefill_insecurebank(raw, records, imap, loader)
     else:
         fn = prefill_droidbench if source == "droidbench" else prefill_iccbench
         res, categories = fn(raw, records, loader)

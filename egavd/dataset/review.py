@@ -204,7 +204,7 @@ def render_review_html(raw_dir: Path, res: PrefillResult, title: str = "Ghera la
     for row in res.review:
         by_bench.setdefault(row["benchmark"], []).append(row["label_id"])
     out.append("<div class='box'><b>Benchmarks</b>: " + " · ".join(
-        f"<a href='#{html.escape(b)}'>{html.escape(b.split('/')[1])}</a>" for b in by_bench) + "</div>")
+        f"<a href='#{html.escape(b)}'>{html.escape(b.split('/')[-1])}</a>" for b in by_bench) + "</div>")
     for bench, ids in by_bench.items():
         bdir = raw_dir / "ghera" / bench
         rows = {r["label_id"]: r for r in res.review}

@@ -1,0 +1,29 @@
+# InsecureBankv2 -> labels (docs/DECISIONS.md). Only the canonical APK is labelled; the other builds of
+# the same app (app-release.apk, app/debug/app-debug.apk) would duplicate every label.
+# Vulnerability list from the project README; locations found in the source by the anchors below.
+apk: InsecureBankv2/InsecureBankv2.apk
+source_dir: InsecureBankv2/InsecureBankv2/app
+entries:
+  # Hard-coded AES key and all-zero IV in CryptoClass, used by both helpers
+  - {class_id: weak_crypto, cwe: [CWE-321, CWE-329], anchor: 'key\.getBytes\(', file: 'CryptoClass\.java'}
+  # Developer backdoor: user "devadmin" logs in without a password check
+  - {class_id: hardcoded_secret, cwe: [CWE-798], anchor: 'username\.equals\("devadmin"\)', file: 'DoLogin\.java'}
+  # Credentials written to logcat after login
+  - {class_id: log_leak, cwe: [CWE-532], anchor: 'Log\.d\("Successful Login', file: 'DoLogin\.java'}
+  # Exported receiver texts the decrypted old password to an attacker-chosen number
+  - {class_id: data_leak, cwe: [CWE-359], anchor: 'sendTextMessage\(', file: 'MyBroadCastReceiver\.java'}
+  # Credentials in world-readable SharedPreferences
+  - {class_id: insecure_storage, cwe: [CWE-922], anchor: 'MODE_WORLD_READABLE', file: 'MyBroadCastReceiver\.java'}
+  # Account statements written to the SD card
+  - {class_id: insecure_storage, cwe: [CWE-312], anchor: 'getExternalStorageDirectory\(\) \+ "/Statements_', file: 'DoTransfer\.java'}
+  # Login, transfer and password change over plain HTTP
+  - {class_id: cleartext_traffic, cwe: [CWE-319], anchor: 'new HttpPost\(protocol'}
+  # WebView with JavaScript renders an HTML statement from the SD card
+  - {class_id: webview, cwe: [CWE-749], anchor: 'setJavaScriptEnabled\(true\)', file: 'ViewStatement\.java'}
+  # Components exported without a permission
+  - {class_id: exported_component, cwe: [CWE-926], component: com.android.insecurebankv2.PostLogin}
+  - {class_id: exported_component, cwe: [CWE-926], component: com.android.insecurebankv2.DoTransfer}
+  - {class_id: exported_component, cwe: [CWE-926], component: com.android.insecurebankv2.ViewStatement}
+  - {class_id: exported_component, cwe: [CWE-926], component: com.android.insecurebankv2.ChangePassword}
+  - {class_id: exported_component, cwe: [CWE-926], component: com.android.insecurebankv2.TrackUserContentProvider}
+  - {class_id: exported_component, cwe: [CWE-926], component: com.android.insecurebankv2.MyBroadCastReceiver}
