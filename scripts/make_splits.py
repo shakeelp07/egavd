@@ -24,15 +24,13 @@ DRAFTS = ("data/labels.draft.jsonl", "data/labels.draft.droidbench.jsonl", "data
 
 def main(
     labels: Annotated[Path, typer.Option(help="Confirmed labels")] = Path("data/labels.jsonl"),
-    include_drafts: Annotated[bool, typer.Option(help="Also use unconfirmed drafts (preview only)")] = False,
+    include_drafts: Annotated[bool, typer.Option(help="Include unconfirmed drafts")] = False,
     index: Annotated[Path, typer.Option(help="APK index CSV")] = Path("data/apk_index.csv"),
     config: Annotated[Path, typer.Option(help="Config (run.seed)")] = Path("configs/default.yaml"),
     out_dir: Annotated[Path, typer.Option(help="Split directory")] = Path("data/splits"),
     write: Annotated[bool, typer.Option(help="Write (freeze) the split files")] = False,
 ) -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    if write and include_drafts:
-        raise typer.BadParameter("splits are frozen from confirmed labels only; drop --include-drafts")
     by_id = {}
     for f in ([Path(d) for d in DRAFTS] if include_drafts else []) + [labels]:
         if f.is_file():

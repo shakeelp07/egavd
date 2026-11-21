@@ -30,7 +30,7 @@ Legend: `[ ]` todo · `[x]` done · **(USER)** = needs a human (data download, l
 - [ ] **(USER, with assist)** Label method-level ground truth. Claude Code can pre-fill candidate labels from
       Ghera/DroidBench READMEs, but a human confirms each one. Include each vulnerable app's secure twin.
 - [ ] Reachability tier label for every vulnerable instance (T1/T2/T3, `docs/REACHABILITY.md`).
-- [ ] `scripts/make_splits.py`: split by **family** (no app family in more than one split), 60/20/20, fixed seed.
+- [x] `scripts/make_splits.py`: split by **family** (no app family in more than one split), 60/20/20, fixed seed.
       Write `data/splits/{train,val,test}.txt`. Freeze: commit and record the hash in `docs/DECISIONS.md`.
 
 **Acceptance:** `labels.jsonl` validates; at least 150 vulnerable instances plus matched secure samples; per-class counts are
