@@ -284,5 +284,19 @@ class CallGraph(Record):
     edges: list[Annotated[list[str], Field(min_length=2, max_length=2)]]
 
 
+# --- status.schema.json ---------------------------------------------------------------------------
+
+
+class Status(Record):
+    SCHEMA: ClassVar[str] = "status"
+
+    apk_sha256: Sha256
+    stages: dict[str, dict[str, Any]]
+    complete: bool
+    obfuscation_suspected: bool
+    obfuscation_ratio: float | None = Field(default=None, ge=0, le=1)
+    updated_at: str
+
+
 ALL_RECORDS: tuple[type[Record], ...] = (CallGraph, Candidate, Finding, Label, Manifest, Method, Reachability,
-                                         Slice, StringRef)
+                                         Slice, Status, StringRef)

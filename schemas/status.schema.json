@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "status.schema.json",
+  "title": "Per-APK stage status (runs/<run>/<sha>/status.json)",
+  "type": "object",
+  "required": ["apk_sha256", "stages", "complete", "obfuscation_suspected", "updated_at"],
+  "additionalProperties": false,
+  "properties": {
+    "apk_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "stages": {"type": "object", "additionalProperties": {"type": "object"}},
+    "complete": {"type": "boolean", "description": "extract stages (apktool, jadx, androguard) all usable"},
+    "obfuscation_suspected": {"type": "boolean"},
+    "obfuscation_ratio": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "updated_at": {"type": "string"}
+  }
+}

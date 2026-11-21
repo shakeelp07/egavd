@@ -1,11 +1,14 @@
 """CLI entry point. Commands are stubs until their milestone implements them (see docs/PLAN.md)."""
 
 import logging
+from pathlib import Path
 
 import typer
 
 from egavd import __version__
-from egavd.config import ConfigError, load_config
+from egavd.config import Config, ConfigError, load_config
+from egavd.dataset.ingest import read_index
+from egavd.store import RunPaths, utc_now, write_run_json
 
 app = typer.Typer(help="Evidence-grounded Android vulnerability detection", no_args_is_help=True)
 log = logging.getLogger("egavd")
@@ -42,16 +45,74 @@ def run(apk: str, config: str = "configs/default.yaml", out: str = "runs/dev") -
     raise typer.Exit(code=_todo("run"))
 
 
+def _load(config: str) -> Config:
+    try:
+        return load_config(config)
+    except ConfigError as exc:
+        log.error("%s", exc)
+        raise typer.Exit(code=1) from exc
+
+
+def split_apks(split: str, apks_dir: Path = Path("data/apks"), index: Path = Path("data/apk_index.csv"),
+               split_dir: Path = Path("data/splits")) -> list[tuple[str, Path]]:
+    """(sha256, apk path) for a split name, or every indexed APK for ``all``."""
+    if split == "all":
+        shas = [r.sha256 for r in read_index(index)]
+    else:
+        f = split_dir / f"{split}.txt"
+        if not f.is_file():
+            raise FileNotFoundError(f"no split file {f}")
+        if split == "test":
+            log.warning("Using the FROZEN test split (only for the final M8 run)")
+        shas = [x.strip() for x in f.read_text(encoding="utf-8").split() if x.strip()]
+    return [(s, apks_dir / f"{s}.apk") for s in sorted(shas)]
+
+
 @app.command()
 def extract(apk: str, config: str = "configs/default.yaml", out: str = "runs/dev") -> None:
     """Decompile one APK into the artifact store (M2)."""
-    raise typer.Exit(code=_todo("extract"))
+    from egavd.extract.pipeline import extract_apk
+
+    cfg = _load(config)
+    run = RunPaths(Path(out))
+    started = utc_now()
+    status = extract_apk(Path(apk), run, cfg)
+    write_run_json(run, cfg, started_at=started, ended_at=utc_now(), extra={"stage": "extract"})
+    typer.echo(f"{status['apk_sha256']}: {'complete' if status['complete'] else 'INCOMPLETE'}")
+    raise typer.Exit(code=0 if status["complete"] else 1)
 
 
 @app.command()
-def batch(split: str = "val", config: str = "configs/default.yaml", stage: str = "all") -> None:
+def batch(split: str = "val", config: str = "configs/default.yaml", stage: str = "all",
+          out: str = "runs/dev", workers: int = 4, force: bool = False) -> None:
     """Run a stage or the full pipeline over a split (M2+)."""
-    raise typer.Exit(code=_todo("batch"))
+    cfg = _load(config)
+    run = RunPaths(Path(out))
+    if stage == "extract":
+        from egavd.extract.pipeline import batch_extract
+
+        started = utc_now()
+        counts = batch_extract(split_apks(split), run, cfg, workers=workers, force=force)
+        write_run_json(run, cfg, started_at=started, ended_at=utc_now(),
+                       extra={"stage": "extract", "split": split, "counts": counts})
+        typer.echo(" ".join(f"{k}={v}" for k, v in counts.items()))
+        return
+    raise typer.Exit(code=_todo(f"batch --stage {stage}"))
+
+
+@app.command()
+def lookup(sig: str, run: str = "runs/dev", apk: str | None = None) -> None:
+    """Print the JADX file and lines of a Soot signature (M2)."""
+    from egavd.extract.pipeline import lookup as do_lookup
+
+    hits = do_lookup(RunPaths(Path(run)), sig, apk)
+    if not hits:
+        typer.echo("not found")
+        raise typer.Exit(code=1)
+    for h in hits:
+        lines = f"{h['start_line']}-{h['end_line']}" if h["start_line"] else "?"
+        typer.echo(f"{h['apk_sha256'][:12]}  {h['file'] or '(no source)'}:{lines}  "
+                   f"decompiled_ok={h['decompiled_ok']}")
 
 
 @app.command(name="eval")

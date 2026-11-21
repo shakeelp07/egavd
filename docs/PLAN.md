@@ -44,7 +44,7 @@ printed by `scripts/dataset_stats.py`; splits are committed.
       class, file, start/end line in JADX output, body SHA-256, whether decompiled OK), `strings.jsonl`, and
       `callgraph.json`.
 - [x] Map Soot/FlowDroid signatures to JADX file and line ranges (`extract/sigmap.py`). Unit-test it on a fixture.
-- [ ] `status.json` per APK: per-tool exit code, duration, timeout flag, error tail, `obfuscation_suspected`.
+- [x] `status.json` per APK: per-tool exit code, duration, timeout flag, error tail, `obfuscation_suspected`.
 - [ ] `egavd extract --apk ...` and `egavd batch --stage extract`.
 
 **Acceptance:** at least 95% of dataset APKs produce a complete artifact store; `egavd lookup --sig "<sig>"` returns the
