@@ -1,0 +1,24 @@
+% Starter source/sink list in FlowDroid text format. Extend per class in M3.
+% Sources: data an outside caller or the user controls
+<android.app.Activity: android.content.Intent getIntent()> -> _SOURCE_
+<android.content.Intent: java.lang.String getStringExtra(java.lang.String)> -> _SOURCE_
+<android.content.Intent: android.os.Bundle getExtras()> -> _SOURCE_
+<android.content.Intent: android.net.Uri getData()> -> _SOURCE_
+<android.os.Bundle: java.lang.String getString(java.lang.String)> -> _SOURCE_
+<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)> -> _SOURCE_
+<android.net.Uri: java.lang.String getLastPathSegment()> -> _SOURCE_
+<android.widget.EditText: android.text.Editable getText()> -> _SOURCE_
+
+% Sinks
+<android.database.sqlite.SQLiteDatabase: android.database.Cursor rawQuery(java.lang.String,java.lang.String[])> -> _SINK_
+<android.database.sqlite.SQLiteDatabase: void execSQL(java.lang.String)> -> _SINK_
+<android.util.Log: int d(java.lang.String,java.lang.String)> -> _SINK_
+<android.util.Log: int i(java.lang.String,java.lang.String)> -> _SINK_
+<android.util.Log: int v(java.lang.String,java.lang.String)> -> _SINK_
+<android.util.Log: int e(java.lang.String,java.lang.String)> -> _SINK_
+<android.util.Log: int w(java.lang.String,java.lang.String)> -> _SINK_
+<android.webkit.WebView: void loadUrl(java.lang.String)> -> _SINK_
+<android.content.Context: void startActivity(android.content.Intent)> -> _SINK_
+<android.content.Context: void sendBroadcast(android.content.Intent)> -> _SINK_
+<java.io.FileOutputStream: void write(byte[])> -> _SINK_
+<android.content.SharedPreferences$Editor: android.content.SharedPreferences$Editor putString(java.lang.String,java.lang.String)> -> _SINK_

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "method.schema.json",
+  "title": "Method index record (artifacts/methods.jsonl)",
+  "type": "object",
+  "required": ["signature", "class_name", "decompiled_ok"],
+  "additionalProperties": false,
+  "properties": {
+    "signature": {"type": "string", "description": "Soot-style: <pkg.Cls: ret name(args)>"},
+    "class_name": {"type": "string"},
+    "file": {"type": ["string", "null"], "description": "Path relative to artifacts/sources/"},
+    "start_line": {"type": ["integer", "null"], "minimum": 1},
+    "end_line": {"type": ["integer", "null"], "minimum": 1},
+    "body_sha256": {"type": ["string", "null"]},
+    "decompiled_ok": {"type": "boolean"},
+    "is_lifecycle": {"type": "boolean"}
+  }
+}

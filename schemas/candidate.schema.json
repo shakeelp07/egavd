@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "candidate.schema.json",
+  "title": "Candidate vulnerability from deterministic analysis (candidates.jsonl)",
+  "type": "object",
+  "required": ["candidate_id", "apk_sha256", "class_id", "producer", "sink_method"],
+  "additionalProperties": false,
+  "properties": {
+    "candidate_id": {"type": "string", "pattern": "^C-[0-9a-f]{8}-[0-9]+$"},
+    "apk_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "class_id": {"type": "string"},
+    "producer": {"type": "string", "enum": ["flowdroid", "semgrep", "manifest_rules"]},
+    "rule_id": {"type": ["string", "null"]},
+    "sink_method": {"type": ["string", "null"], "description": "Signature of the method containing the sink (null for manifest-only)"},
+    "sink_statement": {"type": ["string", "null"]},
+    "source_statement": {"type": ["string", "null"]},
+    "taint_path": {
+      "type": "array",
+      "items": {"type": "object", "required": ["method", "statement"], "properties": {"method": {"type": "string"}, "statement": {"type": "string"}}}
+    },
+    "component": {"type": ["string", "null"]},
+    "manifest_xml_path": {"type": ["string", "null"]},
+    "raw": {"type": "object", "description": "Unmodified tool output fragment"}
+  }
+}

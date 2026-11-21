@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "finding.schema.json",
+  "title": "LLM finding (also the structured-output schema for the judge)",
+  "type": "object",
+  "required": ["candidate_id", "verdict", "cwe", "confidence", "evidence_ids", "taint_path", "reachability", "checks", "reasoning"],
+  "additionalProperties": false,
+  "properties": {
+    "candidate_id": {"type": "string"},
+    "verdict": {"type": "string", "enum": ["vulnerable", "not_vulnerable", "insufficient_evidence"]},
+    "cwe": {"type": "string", "pattern": "^CWE-[0-9]+$"},
+    "masvs": {"type": ["string", "null"]},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "evidence_ids": {"type": "array", "items": {"type": "string", "pattern": "^E[0-9]+$"}, "minItems": 1},
+    "quotes": {
+      "type": "array",
+      "description": "Exact code the model relies on, each tied to an evidence id",
+      "items": {"type": "object", "required": ["evidence_id", "text"], "additionalProperties": false,
+        "properties": {"evidence_id": {"type": "string", "pattern": "^E[0-9]+$"}, "text": {"type": "string"}}}
+    },
+    "taint_path": {"type": "array", "items": {"type": "string", "pattern": "^E[0-9]+$"}},
+    "reachability": {
+      "type": "object",
+      "required": ["tier", "agrees_with_deterministic"],
+      "additionalProperties": false,
+      "properties": {
+        "tier": {"type": "string", "enum": ["T1", "T2", "T3", "UNKNOWN"]},
+        "agrees_with_deterministic": {"type": "boolean"},
+        "downgrade_guard_id": {"type": ["string", "null"], "pattern": "^E[0-9]+$"}
+      }
+    },
+    "checks": {
+      "type": "object",
+      "description": "What the model checked before deciding",
+      "required": ["sanitisation", "permission_check", "crypto_parameters"],
+      "additionalProperties": false,
+      "properties": {
+        "sanitisation": {"type": "string"},
+        "permission_check": {"type": "string"},
+        "crypto_parameters": {"type": "string"}
+      }
+    },
+    "reasoning": {"type": "string", "maxLength": 2000},
+    "patch_suggestion": {"type": ["string", "null"], "maxLength": 2000}
+  }
+}

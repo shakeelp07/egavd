@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "reachability.schema.json",
+  "title": "Deterministic reachability result per candidate (reachability.jsonl)",
+  "type": "object",
+  "required": ["candidate_id", "tier", "entry_points", "path", "guards"],
+  "additionalProperties": false,
+  "properties": {
+    "candidate_id": {"type": "string"},
+    "tier": {"type": "string", "enum": ["T1", "T2", "T3", "UNKNOWN"]},
+    "barrier": {"type": ["string", "null"], "enum": ["none", "normal", "user_grant_required", "signature", "unknown_external", null]},
+    "entry_points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["component", "kind"],
+        "properties": {
+          "component": {"type": "string"},
+          "kind": {"type": "string", "enum": ["manifest", "dynamic_receiver", "deep_link"]},
+          "xml_path": {"type": ["string", "null"]},
+          "permission": {"type": ["string", "null"]},
+          "protection_level": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "path": {
+      "type": "array",
+      "description": "Shortest path entry -> sink",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "edge"],
+        "properties": {
+          "from": {"type": "string"},
+          "to": {"type": "string"},
+          "edge": {"type": "string", "enum": ["call", "icc_explicit", "icc_implicit", "icc_forward", "lifecycle"]},
+          "call_site": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "guards": {
+      "type": "array",
+      "items": {"type": "object", "required": ["method", "statement", "kind"], "properties": {"method": {"type": "string"}, "statement": {"type": "string"}, "kind": {"type": "string"}}}
+    },
+    "unresolved": {"type": "array", "items": {"type": "string"}},
+    "manifest_invalid": {"type": "boolean"}
+  }
+}

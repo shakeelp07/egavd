@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.egg-info/
+.cache/
+.env
+runs/
+results/*/
+data/raw/
+data/apks/
+data/standards/
+*.apk
+*.dex
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/

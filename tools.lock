@@ -1,0 +1,7 @@
+# Filled in during M0. One line per tool: name version sha256 source_url
+jadx            PIN_ME  PIN_ME  https://github.com/skylot/jadx/releases
+apktool         PIN_ME  PIN_ME  https://github.com/iBotPeaches/Apktool/releases
+flowdroid-cmd   PIN_ME  PIN_ME  https://github.com/secure-software-engineering/FlowDroid/releases
+android-platforms PIN_ME PIN_ME https://github.com/Sable/android-platforms
+semgrep         PIN_ME  -       pip
+iccbot          PIN_ME  PIN_ME  (verify location when downloading)

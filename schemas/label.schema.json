@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "label.schema.json",
+  "title": "Ground-truth label (one line of data/labels.jsonl)",
+  "type": "object",
+  "required": ["label_id", "apk_sha256", "source", "is_vulnerable", "class_id"],
+  "additionalProperties": false,
+  "properties": {
+    "label_id": {"type": "string", "pattern": "^L-[0-9a-f]{8}-[0-9]+$"},
+    "apk_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "source": {"type": "string", "enum": ["ghera", "droidbench", "iccbench", "diva", "insecurebank", "mastg", "fdroid", "other"]},
+    "family": {"type": "string", "description": "App family used for splitting"},
+    "is_vulnerable": {"type": "boolean", "description": "false for secure twins (label documents the fixed location)"},
+    "class_id": {"type": "string"},
+    "cwe": {"type": "array", "items": {"type": "string", "pattern": "^CWE-[0-9]+$"}},
+    "component": {"type": ["string", "null"], "description": "Fully-qualified component name, for manifest-level classes"},
+    "method_signature": {"type": ["string", "null"], "description": "Soot-style signature of the root-cause method"},
+    "sink_api": {"type": ["string", "null"]},
+    "manifest_xml_path": {"type": ["string", "null"]},
+    "reachability_tier": {"type": ["string", "null"], "enum": ["T1", "T2", "T3", "UNKNOWN", null]},
+    "notes": {"type": "string"},
+    "labelled_by": {"type": "string"},
+    "confirmed": {"type": "boolean", "description": "true only after human review"}
+  }
+}

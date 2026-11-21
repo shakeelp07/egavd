@@ -1,0 +1,10 @@
+name,protection_level
+android.permission.INTERNET,normal
+android.permission.ACCESS_NETWORK_STATE,normal
+android.permission.RECEIVE_BOOT_COMPLETED,normal
+android.permission.READ_CONTACTS,dangerous
+android.permission.CAMERA,dangerous
+android.permission.ACCESS_FINE_LOCATION,dangerous
+android.permission.READ_SMS,dangerous
+android.permission.BIND_ACCESSIBILITY_SERVICE,signature
+android.permission.BIND_JOB_SERVICE,signature

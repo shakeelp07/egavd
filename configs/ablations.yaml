@@ -1,0 +1,13 @@
+# Each ablation = default.yaml + these overrides. eval/ablations.py runs each on val (and test once, at the end).
+base: configs/default.yaml
+repeats: 3
+ablations:
+  full: {}
+  no_taint: {grounding: {use_taint_facts: false}}
+  no_slice: {grounding: {whole_class: true}}
+  no_rag: {grounding: {rag: {enabled: false}}}
+  no_verifier: {verify: {enabled: false}}
+  no_sanitisation_prompt: {llm: {prompt_variant: no_sanitisation}}
+  no_reachability: {reachability: {enabled: false}}
+  api_model: {llm: {provider: hosted, model: CHANGE_ME}}
+# Keys used only by ablations (use_taint_facts, whole_class, prompt_variant) must be added to the config model in M5/M6.

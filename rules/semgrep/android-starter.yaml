@@ -1,0 +1,72 @@
+# Starter Semgrep rules for JADX Java output. Each rule id maps to a class_id via metadata.class_id.
+# Extend in M3; add a positive and a negative fixture under tests/fixtures/semgrep/ for every rule.
+rules:
+  - id: weak-crypto-ecb
+    languages: [java]
+    severity: WARNING
+    message: Cipher uses ECB mode (or default provider mode)
+    metadata: {class_id: weak_crypto, cwe: CWE-327}
+    pattern-either:
+      - pattern: javax.crypto.Cipher.getInstance("$ALG/ECB/$PAD")
+      - pattern: Cipher.getInstance("$ALG/ECB/$PAD")
+      - pattern: Cipher.getInstance("AES")
+      - pattern: Cipher.getInstance("DES")
+
+  - id: static-iv
+    languages: [java]
+    severity: WARNING
+    message: IvParameterSpec built from a constant
+    metadata: {class_id: weak_crypto, cwe: CWE-329}
+    pattern-either:
+      - pattern: new IvParameterSpec("...".getBytes(...))
+      - pattern: new IvParameterSpec(new byte[]{...})
+
+  - id: hardcoded-secret-key
+    languages: [java]
+    severity: WARNING
+    message: SecretKeySpec built from a string literal
+    metadata: {class_id: hardcoded_secret, cwe: CWE-798}
+    pattern: new SecretKeySpec("...".getBytes(...), ...)
+
+  - id: trust-all-certs
+    languages: [java]
+    severity: ERROR
+    message: X509TrustManager.checkServerTrusted has an empty body
+    metadata: {class_id: insecure_tls, cwe: CWE-295}
+    pattern: |
+      public void checkServerTrusted(java.security.cert.X509Certificate[] $C, String $A) { }
+
+  - id: hostname-verifier-allow-all
+    languages: [java]
+    severity: ERROR
+    message: HostnameVerifier always returns true
+    metadata: {class_id: insecure_tls, cwe: CWE-295}
+    pattern: |
+      public boolean verify(String $H, SSLSession $S) { return true; }
+
+  - id: world-readable-mode
+    languages: [java]
+    severity: WARNING
+    message: File or preferences opened world-readable/writeable
+    metadata: {class_id: insecure_storage, cwe: CWE-922}
+    pattern-either:
+      - pattern: $CTX.openFileOutput($N, 1)
+      - pattern: $CTX.openFileOutput($N, 2)
+      - pattern: $CTX.getSharedPreferences($N, 1)
+      - pattern: $CTX.getSharedPreferences($N, 2)
+
+  - id: webview-js-interface
+    languages: [java]
+    severity: WARNING
+    message: WebView exposes a JavaScript interface
+    metadata: {class_id: webview, cwe: CWE-749}
+    pattern: $WV.addJavascriptInterface(...)
+
+  - id: webview-file-access
+    languages: [java]
+    severity: WARNING
+    message: WebView allows file access from file URLs
+    metadata: {class_id: webview, cwe: CWE-749}
+    pattern-either:
+      - pattern: $S.setAllowFileAccessFromFileURLs(true)
+      - pattern: $S.setAllowUniversalAccessFromFileURLs(true)
