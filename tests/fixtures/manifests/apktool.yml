@@ -1,0 +1,5 @@
+!!brut.androlib.meta.MetaInfo
+apkFileName: app.apk
+sdkInfo:
+  minSdkVersion: 19
+  targetSdkVersion: 27

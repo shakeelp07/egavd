@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.ex.app">
+    <permission android:name="com.ex.app.SIG" android:protectionLevel="signature"/>
+    <permission android:name="com.ex.app.NORMAL"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <android:uses-permission android:name="android.permission.READ_PHONE_STATE"/>
+    <application android:allowBackup="true" android:debuggable="true" android:permission="com.ex.app.NORMAL"
+        android:networkSecurityConfig="@xml/network_security_config">
+        <activity android:name=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <activity android:name="com.ex.app.LinkActivity" android:exported="true">
+            <intent-filter android:priority="5">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="ex.com" android:pathPrefix="/p"/>
+            </intent-filter>
+        </activity>
+        <activity-alias android:name=".Alias" android:targetActivity=".MainActivity" android:enabled="false"/>
+        <service android:name="Worker" android:exported="false"/>
+        <receiver android:name=".Recv" android:permission="com.ex.app.SIG">
+            <intent-filter><action android:name="com.ex.PING"/></intent-filter>
+        </receiver>
+        <provider android:name=".Prov" android:authorities="com.ex.app.prov" android:readPermission="com.ex.app.NORMAL"
+            android:grantUriPermissions="true"/>
+    </application>
+</manifest>

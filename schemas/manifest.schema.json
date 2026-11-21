@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "manifest.schema.json",
+  "title": "Normalised manifest (artifacts/manifest.json)",
+  "type": "object",
+  "required": ["package", "min_sdk", "target_sdk", "sdk_source", "flags", "application_permission",
+               "declared_permissions", "uses_permissions", "components"],
+  "additionalProperties": false,
+  "$defs": {
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scheme": {"type": ["string", "null"]},
+        "host": {"type": ["string", "null"]},
+        "port": {"type": ["string", "null"]},
+        "path": {"type": ["string", "null"]},
+        "path_prefix": {"type": ["string", "null"]},
+        "path_pattern": {"type": ["string", "null"]},
+        "mime_type": {"type": ["string", "null"]}
+      }
+    },
+    "intent_filter": {
+      "type": "object",
+      "required": ["actions", "categories", "data"],
+      "additionalProperties": false,
+      "properties": {
+        "actions": {"type": "array", "items": {"type": "string"}},
+        "categories": {"type": "array", "items": {"type": "string"}},
+        "data": {"type": "array", "items": {"$ref": "#/$defs/data"}},
+        "priority": {"type": ["integer", "null"]}
+      }
+    },
+    "component": {
+      "type": "object",
+      "required": ["type", "name", "exported_attr", "permission", "intent_filters", "xml_path"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"type": "string", "enum": ["activity", "activity-alias", "service", "receiver", "provider"]},
+        "name": {"type": "string", "description": "Fully-qualified class name"},
+        "target_activity": {"type": ["string", "null"], "description": "activity-alias only"},
+        "exported_attr": {"type": ["string", "null"], "enum": ["true", "false", null]},
+        "enabled_attr": {"type": ["string", "null"], "enum": ["true", "false", null]},
+        "permission": {"type": ["string", "null"]},
+        "read_permission": {"type": ["string", "null"]},
+        "write_permission": {"type": ["string", "null"]},
+        "authorities": {"type": ["string", "null"]},
+        "grant_uri_permissions": {"type": "boolean"},
+        "intent_filters": {"type": "array", "items": {"$ref": "#/$defs/intent_filter"}},
+        "xml_path": {"type": "string", "description": "Stable anchor, e.g. /manifest/application/activity[3]"}
+      }
+    }
+  },
+  "properties": {
+    "package": {"type": "string"},
+    "min_sdk": {"type": ["integer", "null"], "minimum": 1},
+    "target_sdk": {"type": ["integer", "null"], "minimum": 1},
+    "sdk_source": {"type": "string", "enum": ["manifest", "apktool_yml", "none"]},
+    "flags": {
+      "type": "object",
+      "required": ["debuggable", "allow_backup", "uses_cleartext_traffic", "network_security_config"],
+      "additionalProperties": false,
+      "properties": {
+        "debuggable": {"type": ["boolean", "null"]},
+        "allow_backup": {"type": ["boolean", "null"]},
+        "uses_cleartext_traffic": {"type": ["boolean", "null"]},
+        "network_security_config": {"type": ["string", "null"]}
+      }
+    },
+    "application_permission": {"type": ["string", "null"]},
+    "declared_permissions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "protection_level"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string"},
+          "protection_level": {"type": "string"}
+        }
+      }
+    },
+    "uses_permissions": {"type": "array", "items": {"type": "string"}},
+    "components": {"type": "array", "items": {"$ref": "#/$defs/component"}}
+  }
+}

@@ -37,7 +37,7 @@ Legend: `[ ]` todo · `[x]` done · **(USER)** = needs a human (data download, l
 printed by `scripts/dataset_stats.py`; splits are committed.
 
 ## M2: Decompilation and artifact store (weeks 4–7)
-- [ ] `extract/apktool.py`: decode the manifest and resources, then produce `artifacts/manifest.xml`, plus `artifacts/manifest.json`
+- [x] `extract/apktool.py`: decode the manifest and resources, then produce `artifacts/manifest.xml`, plus `artifacts/manifest.json`
       (components, intent filters, permissions incl. declared `protectionLevel`, sdk versions, flags).
 - [ ] `extract/jadx.py`: decompile to `artifacts/sources/`, with a fixed JADX version and flags recorded.
 - [ ] `extract/androguard_index.py`: write `methods.jsonl` (one record per method: signature in Soot format,

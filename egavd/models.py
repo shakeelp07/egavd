@@ -204,4 +204,65 @@ class Slice(Record):
     evidence: list[Evidence] = Field(min_length=1)
 
 
-ALL_RECORDS: tuple[type[Record], ...] = (Candidate, Finding, Label, Method, Reachability, Slice)
+# --- manifest.schema.json --------------------------------------------------------------------------
+
+
+class IntentData(_Closed):
+    scheme: str | None = None
+    host: str | None = None
+    port: str | None = None
+    path: str | None = None
+    path_prefix: str | None = None
+    path_pattern: str | None = None
+    mime_type: str | None = None
+
+
+class IntentFilter(_Closed):
+    actions: list[str]
+    categories: list[str]
+    data: list[IntentData]
+    priority: int | None = None
+
+
+class Component(_Closed):
+    type: Literal["activity", "activity-alias", "service", "receiver", "provider"]
+    name: str
+    target_activity: str | None = None
+    exported_attr: Literal["true", "false"] | None
+    enabled_attr: Literal["true", "false"] | None = None
+    permission: str | None
+    read_permission: str | None = None
+    write_permission: str | None = None
+    authorities: str | None = None
+    grant_uri_permissions: bool = False
+    intent_filters: list[IntentFilter]
+    xml_path: str
+
+
+class ManifestFlags(_Closed):
+    debuggable: bool | None
+    allow_backup: bool | None
+    uses_cleartext_traffic: bool | None
+    network_security_config: str | None
+
+
+class DeclaredPermission(_Closed):
+    name: str
+    protection_level: str
+
+
+class Manifest(Record):
+    SCHEMA: ClassVar[str] = "manifest"
+
+    package: str
+    min_sdk: int | None = Field(ge=1)
+    target_sdk: int | None = Field(ge=1)
+    sdk_source: Literal["manifest", "apktool_yml", "none"]
+    flags: ManifestFlags
+    application_permission: str | None
+    declared_permissions: list[DeclaredPermission]
+    uses_permissions: list[str]
+    components: list[Component]
+
+
+ALL_RECORDS: tuple[type[Record], ...] = (Candidate, Finding, Label, Manifest, Method, Reachability, Slice)
