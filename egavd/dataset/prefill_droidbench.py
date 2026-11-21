@@ -98,20 +98,37 @@ def sink_lines(raw_dir: Path, f: Path) -> list[SinkLine]:
     return out
 
 
+def iccbench_project_dir(raw_dir: Path, apk: ApkRecord) -> Path:
+    parts = Path(apk.raw_path).parts  # ICC-Bench/apks/<Cat>/<name>.apk ; source in ICC-Bench/<name>/
+    return raw_dir.joinpath(parts[0], Path(parts[-1]).stem)
+
+
 def prefill_droidbench(raw_dir: Path, index: Iterable[ApkRecord],
                        view_loader: Callable[[ApkRecord], ApkView]) -> tuple[PrefillResult, Counter[str]]:
     """Returns the drafts and a count of leak sinks per category (to show what has no class yet)."""
+    return prefill_annotated(raw_dir, index, view_loader, "droidbench", "DroidBench/apk", project_dir)
+
+
+def prefill_iccbench(raw_dir: Path, index: Iterable[ApkRecord],
+                     view_loader: Callable[[ApkRecord], ApkView]) -> tuple[PrefillResult, Counter[str]]:
+    """ICC-Bench uses the same @number_of_leaks / // sink annotations as DroidBench."""
+    return prefill_annotated(raw_dir, index, view_loader, "iccbench", "ICC-Bench/apks", iccbench_project_dir)
+
+
+def prefill_annotated(raw_dir: Path, index: Iterable[ApkRecord], view_loader: Callable[[ApkRecord], ApkView],
+                      source: str, apk_root: str, proj: Callable[[Path, ApkRecord], Path],
+                      ) -> tuple[PrefillResult, Counter[str]]:
     res = PrefillResult()
     cache: dict[str, ApkView] = {}
     categories: Counter[str] = Counter()
     drafts: list[tuple[str, Draft]] = []
     summaries: dict[str, str] = {}
-    for apk in sorted((r for r in index if r.source == "droidbench"), key=lambda r: r.raw_path):
-        bench = Path(apk.raw_path).relative_to("DroidBench/apk").with_suffix("").as_posix()
+    for apk in sorted((r for r in index if r.source == source), key=lambda r: r.raw_path):
+        bench = Path(apk.raw_path).relative_to(apk_root).with_suffix("").as_posix()
         if not apk.has_source:
             res.misses.append(f"{bench}: no source project")
             continue
-        pdir = project_dir(raw_dir, apk)
+        pdir = proj(raw_dir, apk)
         files = java_files(pdir, None)
         n_leaks, desc = app_header(files)
         summaries[bench] = desc

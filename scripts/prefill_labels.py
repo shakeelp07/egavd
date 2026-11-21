@@ -30,15 +30,15 @@ from egavd.dataset.prefill import (
     load_ghera_map,
     prefill_ghera,
 )
-from egavd.dataset.prefill_droidbench import prefill_droidbench
+from egavd.dataset.prefill_droidbench import prefill_droidbench, prefill_iccbench
 from egavd.dataset.review import render_review_html
 
 log = logging.getLogger("prefill_labels")
-SOURCES = ("ghera", "droidbench")
+SOURCES = ("ghera", "droidbench", "iccbench")
 
 
 def main(
-    source: Annotated[str, typer.Option(help="ghera | droidbench")] = "ghera",
+    source: Annotated[str, typer.Option(help="ghera | droidbench | iccbench")] = "ghera",
     raw_dir: Annotated[Path | None, typer.Option(help="Raw root ($EGAVD_RAW_DIR or data/raw)")] = None,
     apks_dir: Annotated[Path, typer.Option(help="Content-addressed APK store")] = Path("data/apks"),
     index: Annotated[Path, typer.Option(help="APK index CSV")] = Path("data/apk_index.csv"),
@@ -71,7 +71,8 @@ def main(
             raise typer.Exit(1)
         res = prefill_ghera(raw, records, ghera_map, loader)
     else:
-        res, categories = prefill_droidbench(raw, records, loader)
+        fn = prefill_droidbench if source == "droidbench" else prefill_iccbench
+        res, categories = fn(raw, records, loader)
         log.info("commented leak sinks by category in leaking apps: %s",
                  ", ".join(f"{k}={v}" for k, v in categories.most_common()))
     store.write_jsonl(out, res.labels, "label")
