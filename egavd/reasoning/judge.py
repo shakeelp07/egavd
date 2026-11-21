@@ -33,8 +33,14 @@ STRIP_KEYS = {
 }
 
 
-def request_schema() -> dict[str, Any]:
-    """finding.schema.json without keywords constrained decoders handle poorly (validated afterwards)."""
+def request_schema(sl: dict[str, Any] | None = None) -> dict[str, Any]:
+    """finding.schema.json for constrained decoding.
+
+    Keywords decoders handle poorly are removed (the reply is validated against the full schema afterwards).
+    With a slice, every evidence-id field becomes an enum of the ids that slice actually issued (taint_path:
+    taint_step/code ids only; downgrade_guard_id: guard ids only), so the model can only cite real ids
+    (docs/DECISIONS.md). The verifier is unchanged.
+    """
     spec = json.loads((store.schemas_dir() / "finding.schema.json").read_text(encoding="utf-8"))
 
     def strip(node: Any) -> Any:
@@ -44,7 +50,28 @@ def request_schema() -> dict[str, Any]:
             return [strip(x) for x in node]
         return node
 
-    return strip(copy.deepcopy(spec))  # type: ignore[no-any-return]
+    out: dict[str, Any] = strip(copy.deepcopy(spec))
+    if sl is None:
+        return out
+    ids = [e["id"] for e in sl["evidence"]]
+    taint_ids = [e["id"] for e in sl["evidence"] if e["type"] in ("taint_step", "code")]
+    guard_ids = [e["id"] for e in sl["evidence"] if e["type"] == "guard"]
+    props = out["properties"]
+    # maxItems bounds arrays: small models otherwise loop ("E1", "E1", ...) until max_tokens
+    props["evidence_ids"] = {"type": "array", "items": {"type": "string", "enum": ids}, "minItems": 1,
+                             "maxItems": len(ids)}
+    props["quotes"]["items"]["properties"]["evidence_id"] = {"type": "string", "enum": ids}
+    props["quotes"]["maxItems"] = 4
+    props["taint_path"] = (
+        {"type": "array", "items": {"type": "string", "enum": taint_ids}, "maxItems": len(taint_ids)}
+        if taint_ids
+        else {"type": "array", "items": {"type": "string", "enum": ["none"]}, "maxItems": 1}
+    )
+    rp = props["reachability"]["properties"]
+    rp["downgrade_guard_id"] = (
+        {"type": ["string", "null"], "enum": [*guard_ids, None]} if guard_ids else {"type": "null"}
+    )
+    return out
 
 
 def render_prompt(cand: dict[str, Any], sl: dict[str, Any], cfg: Config) -> str:
@@ -81,6 +108,8 @@ def parse_finding(text: str, candidate_id: str) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise ValueError("response is not a JSON object")
     data["candidate_id"] = candidate_id
+    if isinstance(data.get("taint_path"), list):
+        data["taint_path"] = [x for x in data["taint_path"] if x != "none"]
     return store.validate(data, "finding")
 
 
@@ -92,7 +121,7 @@ def judge_candidate(
         {"role": "system", "content": "You are a precise Android security auditor. Output JSON only."},
         {"role": "user", "content": prompt},
     ]
-    schema = request_schema()
+    schema = request_schema(sl)
     base = {"candidate_id": cand["candidate_id"], "model": cfg.llm.model}
     attempts = 0
     last_err = ""

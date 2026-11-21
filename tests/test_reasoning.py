@@ -85,3 +85,12 @@ def test_judge_records_transport_errors(tmp_path: Path) -> None:
     j = judge_candidate(CAND, SLICE, LLMClient(cfg.llm, Boom()), cfg)
     assert j["status"] == "llm_error" and "down" in j["error"]
     store.validate(j, "judgement")
+
+
+def test_request_schema_restricts_ids_to_the_slice() -> None:
+    sch = request_schema(SLICE)
+    p = sch["properties"]
+    assert p["evidence_ids"]["items"]["enum"] == ["E1", "E2"] and p["evidence_ids"]["maxItems"] == 2
+    assert p["taint_path"]["items"]["enum"] == ["E1"]  # only taint/code evidence
+    assert p["reachability"]["properties"]["downgrade_guard_id"] == {"type": "null"}  # no guard in this slice
+    assert p["quotes"]["items"]["properties"]["evidence_id"]["enum"] == ["E1", "E2"]
