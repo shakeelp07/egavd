@@ -37,3 +37,24 @@ def test_apktool_manifest_on_ghera(tmp_path: Path) -> None:
             assert m["package"] == rec.package and m["components"]
             outs.append((paths.manifest_xml.read_bytes(), paths.manifest_json.read_bytes()))
         assert outs[0] == outs[1], f"{rec.raw_path}: apktool output is not reproducible"
+
+
+def _tree(root: Path) -> dict[str, bytes]:
+    return {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
+
+
+def test_jadx_on_ghera(tmp_path: Path) -> None:
+    from egavd.config import load_config
+    from egavd.extract.jadx import decompile
+
+    cfg = load_config(ROOT / "configs" / "default.yaml").tools.jadx
+    for rec in _ghera_apks():
+        trees = []
+        for i in range(2):
+            paths = RunPaths(tmp_path / f"j{i}").apk(rec.sha256)
+            res = decompile(APKS / f"{rec.sha256}.apk", paths, cfg.timeout_s, cfg.args)
+            assert res.usable, (rec.raw_path, res.run.error_tail)
+            pkg_dir = paths.sources.joinpath(*rec.package.split("."))
+            assert any(pkg_dir.rglob("*.java")), f"{rec.raw_path}: no sources for {rec.package}"
+            trees.append(_tree(paths.sources))
+        assert trees[0] == trees[1], f"{rec.raw_path}: JADX output is not reproducible"
