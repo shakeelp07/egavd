@@ -8,16 +8,16 @@ Legend: `[ ]` todo · `[x]` done · **(USER)** = needs a human (data download, l
 ---
 
 ## M0: Scaffold and environment (weeks 1–2)
-- [ ] `pyproject.toml` deps install; `egavd --help` works (typer app with stub commands).
-- [ ] `egavd/config.py`: load YAML, validate it with pydantic, and fail on unknown keys.
-- [ ] `egavd/store.py`: run-directory helpers. `write_json(path, obj, schema)` and `append_jsonl` validate
+- [x] `pyproject.toml` deps install; `egavd --help` works (typer app with stub commands).
+- [x] `egavd/config.py`: load YAML, validate it with pydantic, and fail on unknown keys.
+- [x] `egavd/store.py`: run-directory helpers. `write_json(path, obj, schema)` and `append_jsonl` validate
       against `schemas/`. `read_*` mirror them.
-- [ ] Pydantic models for every schema in `egavd/models.py`, plus a test that each model's JSON Schema is compatible with
+- [x] Pydantic models for every schema in `egavd/models.py`, plus a test that each model's JSON Schema is compatible with
       the file in `schemas/`, or that the models are generated from them.
-- [ ] `Dockerfile` builds an image with JDK 17, JADX, Apktool, the FlowDroid cmd jar, android-platforms,
+- [x] `Dockerfile` builds an image with JDK 17, JADX, Apktool, the FlowDroid cmd jar, android-platforms,
       Semgrep and Python. Fill in `tools.lock` with the exact versions and SHA-256 of the downloaded jars.
-- [ ] `Makefile` targets: setup, docker, test, test-integration, lint.
-- [ ] CI-like local check: `make lint test` is green.
+- [x] `Makefile` targets: setup, docker, test, test-integration, lint.
+- [x] CI-like local check: `make lint test` is green.
 
 **Acceptance:** `make lint test` passes; `docker run egavd jadx --version` and the FlowDroid jar run.
 

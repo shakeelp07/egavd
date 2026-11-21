@@ -17,8 +17,6 @@ dependencies = [
   "networkx>=3.2",
   "openai>=1.30",
   "chevron>=0.14",
-  "sentence-transformers>=2.7",
-  "faiss-cpu>=1.8",
   "pandas>=2.2",
   "scipy>=1.12",
   "scikit-learn>=1.4",
@@ -27,7 +25,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-cov", "ruff>=0.4", "mypy>=1.10", "types-PyYAML"]
+dev = ["pytest>=8", "pytest-cov", "ruff>=0.4", "mypy>=1.10", "types-PyYAML", "types-jsonschema"]
+rag = ["sentence-transformers>=2.7", "faiss-cpu>=1.8"]
 gnn = ["torch", "torch-geometric", "transformers"]
 
 [project.scripts]
@@ -50,6 +49,10 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# Spec written before the code; its expectations are not edited (CLAUDE.md).
+"tests/test_reachability_spec.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.11"

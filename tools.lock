@@ -1,7 +1,10 @@
-# Filled in during M0. One line per tool: name version sha256 source_url
-jadx            PIN_ME  PIN_ME  https://github.com/skylot/jadx/releases
-apktool         PIN_ME  PIN_ME  https://github.com/iBotPeaches/Apktool/releases
-flowdroid-cmd   PIN_ME  PIN_ME  https://github.com/secure-software-engineering/FlowDroid/releases
-android-platforms PIN_ME PIN_ME https://github.com/Sable/android-platforms
-semgrep         PIN_ME  -       pip
-iccbot          PIN_ME  PIN_ME  (verify location when downloading)
+# One line per tool: name version sha256 source_url   (sha256 "-" = installed by pip, version-pinned)
+# Must match the ARGs in Dockerfile (tests/test_tools_lock.py). Pinned 2026-11-21.
+base-image        python:3.11-slim-bookworm  a83ba18aef0f865b1a4a611c2cf460fe446f2795673bbb9fe43be570439e3b39  docker.io/library/python (Python 3.11.18, Debian 12, openjdk-17-jdk-headless from apt)
+jadx              1.5.6    545ea2be9c242511bc145755cf4bda2485ade42966e096f8b4d3da2a230e8974  https://github.com/skylot/jadx/releases/download/v1.5.6/jadx-1.5.6.zip
+apktool           3.0.3    dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423  https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar
+apktool-wrapper   3.0.3    493a9c98df968a25c373ca9df871ca77730c82954be4959b74e90adaf91a0e77  https://raw.githubusercontent.com/iBotPeaches/Apktool/v3.0.3/scripts/linux/apktool
+flowdroid-cmd     2.15.1   51dadead47a173c494c2fa4855b1e8bd3b54e702a2c4b5ed58e60153009ae218  https://repo1.maven.org/maven2/de/fraunhofer/sit/sse/flowdroid/soot-infoflow-cmd/2.15.1/
+android-platforms 1e98db1a199e8f7f85541af26bfc27019501b132  1e98db1a199e8f7f85541af26bfc27019501b132  https://github.com/Sable/android-platforms (API 16-36 minus 20; per-jar sha256 in docker/android-platforms.sha256)
+semgrep           1.184.0  -  pip
+iccbot            PIN_ME   PIN_ME  deferred to M4 (docs/DECISIONS.md)

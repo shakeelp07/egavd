@@ -1,30 +1,43 @@
-PY ?= python3.11
+# Works with GNU make on Linux/macOS and on Windows (cmd or Git Bash).
 VENV ?= .venv
-BIN := $(VENV)/bin
 IMAGE ?= egavd
 CONFIG ?= configs/default.yaml
 SPLIT ?= val
+
+# Stop Git Bash (MSYS) from rewriting container paths like /work into Windows paths.
+export MSYS_NO_PATHCONV := 1
+
+ifeq ($(OS),Windows_NT)
+  PY ?= python
+  VPY := "$(VENV)/Scripts/python.exe"
+else
+  PY ?= python3.11
+  VPY := $(VENV)/bin/python
+endif
 
 .PHONY: setup docker test test-integration lint eval
 
 setup:
 	$(PY) -m venv $(VENV)
-	$(BIN)/pip install -U pip
-	$(BIN)/pip install -e ".[dev]"
+	$(VPY) -m pip install -U pip
+	$(VPY) -m pip install -e ".[dev]"
+ifeq ($(OS),Windows_NT)
+	# Windows Application Control can block mypy's compiled (mypyc) DLLs; use the pure-Python build.
+	$(VPY) -m pip install --force-reinstall --no-deps --no-binary mypy mypy
+endif
 
 docker:
 	docker build -t $(IMAGE) .
 
 test:
-	$(BIN)/pytest
+	$(VPY) -m pytest
 
 test-integration:
-	docker run --rm -v $(PWD):/work -w /work $(IMAGE) pytest -m integration
+	docker run --rm -v "$(CURDIR):/work" -w /work $(IMAGE) python -m pytest -p no:cacheprovider -m integration
 
 lint:
-	$(BIN)/ruff check egavd tests
-	$(BIN)/mypy egavd
+	$(VPY) -m ruff check egavd tests
+	$(VPY) -m mypy egavd
 
 eval:
-	@if [ "$(SPLIT)" = "test" ]; then echo "Running on FROZEN test split"; fi
-	$(BIN)/egavd eval --config $(CONFIG) --split $(SPLIT)
+	$(VPY) -m egavd eval --config $(CONFIG) --split $(SPLIT)
