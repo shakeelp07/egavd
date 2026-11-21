@@ -64,7 +64,7 @@ file and lines; the integration test on 3 Ghera APKs passes.
 **Acceptance:** `scripts/candidate_recall.py --split val` reports recall of 85% or more; runs are byte-identical when repeated.
 
 ## M4: Reachability: manifest + ICC (weeks 9–14)
-- [ ] `reachability/manifest_resolver.py`: effective `exported` per component following the targetSdk rules,
+- [x] `reachability/manifest_resolver.py`: effective `exported` per component following the targetSdk rules,
       effective permission and its protection level, deep-link (BROWSABLE) filters.
       **Make `tests/test_reachability_spec.py` pass.**
 - [ ] Dynamic receivers: detect `registerReceiver` call sites and their flags (`RECEIVER_EXPORTED`,
