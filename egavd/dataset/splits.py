@@ -12,6 +12,10 @@ from egavd.dataset.ingest import ApkRecord
 
 SPLITS = ("train", "val", "test")
 FRACTIONS = {"train": 0.6, "val": 0.2, "test": 0.2}
+# Exact integer weights (fractions x 5): float sums differ between Python 3.11 and 3.12 (sum() became
+# compensated in 3.12), which flipped near-ties; all split arithmetic is integer/Fraction (docs/DECISIONS.md).
+WEIGHTS = {"train": 3, "val": 1, "test": 1}
+SCALE = 5
 
 
 def split_members(labels: Iterable[dict[str, Any]], index: Iterable[ApkRecord]) -> dict[str, set[str]]:
@@ -30,23 +34,25 @@ def split_members(labels: Iterable[dict[str, Any]], index: Iterable[ApkRecord]) 
     return dict(members)
 
 
-def _distance(counts: Mapping[str, Counter[str]], totals: Counter[str]) -> float:
-    return sum(abs(counts[s][c] - FRACTIONS[s] * totals[c]) for s in SPLITS for c in totals)
+def _distance(counts: Mapping[str, Counter[str]], totals: Counter[str]) -> int:
+    """5 x the L1 distance between per-split class counts and the 60/20/20 targets (exact integers)."""
+    return sum(abs(SCALE * counts[s][c] - WEIGHTS[s] * totals[c]) for s in SPLITS for c in sorted(totals))
 
 
 def assign_families(family_classes: Mapping[str, Counter[str]], seed: int) -> dict[str, str]:
     """family -> split. Largest families first; each goes where per-class counts stay closest to 60/20/20.
 
     ``family_classes`` counts vulnerable labels per class for each family (empty Counter for families with
-    only secure twins). Deterministic: ties are ordered by sha256(seed + family).
+    only secure twins). Deterministic and platform-independent: integer/Fraction arithmetic, ties ordered by
+    sha256(seed + family).
     """
+    from fractions import Fraction
+
     totals: Counter[str] = Counter()
     for c in family_classes.values():
         totals.update(c)
-    order = sorted(
-        family_classes,
-        key=lambda f: (-sum(family_classes[f].values()), hashlib.sha256(f"{seed}:{f}".encode()).hexdigest()),
-    )
+    order = sorted(family_classes, key=lambda f: (-sum(family_classes[f].values()),
+                                                  hashlib.sha256(f"{seed}:{f}".encode()).hexdigest()))
     counts: dict[str, Counter[str]] = {s: Counter() for s in SPLITS}
     sizes: Counter[str] = Counter()
     out: dict[str, str] = {}
@@ -54,10 +60,11 @@ def assign_families(family_classes: Mapping[str, Counter[str]], seed: int) -> di
     for fam in order:
         fc = family_classes[fam]
 
-        def cost(s: str, fc: Counter[str] = fc) -> tuple[float, float, int]:
+        def cost(s: str, fc: Counter[str] = fc) -> tuple[int, Fraction, int]:
             trial = {k: (v + fc if k == s else v) for k, v in counts.items()}
             # tie-break (and label-free families): fill splits in proportion to their target share
-            return (_distance(trial, totals), (sizes[s] + 1) / (FRACTIONS[s] * n_fam), SPLITS.index(s))
+            return (_distance(trial, totals), Fraction((sizes[s] + 1) * SCALE, WEIGHTS[s] * n_fam),
+                    SPLITS.index(s))
 
         best = min(SPLITS, key=cost)
         out[fam] = best
