@@ -51,14 +51,14 @@ printed by `scripts/dataset_stats.py`; splits are committed.
 file and lines; the integration test on 3 Ghera APKs passes.
 
 ## M3: Deterministic analysis and candidates (weeks 6–11)
-- [ ] `analysis/flowdroid.py`: run with `rules/flowdroid/sources_sinks.txt`. Use the timeouts from the config and
+- [x] `analysis/flowdroid.py`: run with `rules/flowdroid/sources_sinks.txt`. Use the timeouts from the config and
       parse the XML results into `analysis/flowdroid_paths.json` (source stmt, sink stmt, path stmts, methods).
-- [ ] `analysis/semgrep.py`: run `rules/semgrep/*.yaml` on `artifacts/sources/` and save the JSON.
-- [ ] `analysis/manifest_rules.py`: debuggable, allowBackup, cleartext traffic, exported-without-permission,
+- [x] `analysis/semgrep.py`: run `rules/semgrep/*.yaml` on `artifacts/sources/` and save the JSON.
+- [x] `analysis/manifest_rules.py`: debuggable, allowBackup, cleartext traffic, exported-without-permission,
       custom permission with weak protectionLevel.
-- [ ] `analysis/candidates.py`: merge into `candidates.jsonl` (`schemas/candidate.schema.json`), with stable IDs
+- [x] `analysis/candidates.py`: merge into `candidates.jsonl` (`schemas/candidate.schema.json`), with stable IDs
       `C-<sha8>-<n>` ordered deterministically. Each candidate keeps its raw tool evidence.
-- [ ] Extend the rule coverage per vulnerability class in `docs/EVALUATION.md` until candidate recall on **val**
+- [x] Extend the rule coverage per vulnerability class in `docs/EVALUATION.md` until candidate recall on **val**
       is 85% or more.
 
 **Acceptance:** `scripts/candidate_recall.py --split val` reports recall of 85% or more; runs are byte-identical when repeated.
