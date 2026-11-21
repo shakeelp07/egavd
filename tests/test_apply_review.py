@@ -1,0 +1,39 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from egavd.dataset.apply_review import apply_review, read_decisions
+
+
+def _draft(n: int) -> dict:
+    return {"label_id": f"L-aaaaaaaa-{n}", "apk_sha256": "a" * 64, "source": "ghera", "family": "f",
+            "is_vulnerable": True, "class_id": "sqli", "notes": "prefill", "labelled_by": "prefill",
+            "confirmed": False}
+
+
+def test_apply(tmp_path: Path) -> None:
+    p = tmp_path / "d.csv"
+    p.write_text("﻿label_id,decision,comment\nL-aaaaaaaa-1,y,looks right\nL-aaaaaaaa-2,N,\n"
+                 "L-aaaaaaaa-3,fix,wrong method\nL-zzzzzzzz-1,y,\n", encoding="utf-8")
+    old = dict(_draft(2), confirmed=True, labelled_by="XY")
+    other = dict(_draft(9), confirmed=True, labelled_by="XY")
+    res = apply_review([_draft(n) for n in (1, 2, 3, 4)], read_decisions(p), "AB", [old, other])
+    assert res.confirmed == ["L-aaaaaaaa-1"] and res.dropped == ["L-aaaaaaaa-2"]
+    assert res.to_fix == [("L-aaaaaaaa-3", "wrong method")] and res.undecided == ["L-aaaaaaaa-4"]
+    assert res.unknown == ["L-zzzzzzzz-1"]
+    ids = {lab["label_id"]: lab for lab in res.labels}
+    assert set(ids) == {"L-aaaaaaaa-1", "L-aaaaaaaa-9"}  # re-reviewed "n" removes the old copy of -2
+    assert ids["L-aaaaaaaa-1"]["confirmed"] is True and ids["L-aaaaaaaa-1"]["labelled_by"] == "AB"
+    assert ids["L-aaaaaaaa-1"]["notes"].endswith("review: looks right")
+
+
+def test_rejects_bad_input(tmp_path: Path) -> None:
+    p = tmp_path / "d.csv"
+    p.write_text("label_id,decision,comment\nL-aaaaaaaa-1,maybe,\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="y, n or fix"):
+        read_decisions(p)
+    for who in ("", "prefill", "GPT"):
+        with pytest.raises(ValueError, match="human"):
+            apply_review([_draft(1)], {}, who)

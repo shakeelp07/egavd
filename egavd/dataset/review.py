@@ -35,9 +35,66 @@ padding:6px 0}
 pre span{display:block;padding:0 10px;white-space:pre}.ln{color:var(--muted);user-select:none}
 .in{background:var(--span)}.hit{background:var(--hl)}.add{background:var(--add)}.del{background:var(--del)}
 details summary{cursor:pointer;color:var(--accent)}a{color:var(--accent)}
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:8px;
+padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+button{font:inherit;padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);
+color:var(--fg);cursor:pointer}button.primary{background:var(--accent);color:var(--card);border-color:var(--accent)}
+.decide{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;
+gap:12px;align-items:center}.decide label{cursor:pointer}.decide textarea{flex:1 1 320px;min-height:2.2em;
+font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;
+padding:4px 8px}
+.box.done{border-left:4px solid var(--sec)}.ai{font-style:italic}
 """
 
-INTRO = """<div class="box"><b>What to decide for each label</b> (record it in <code>ghera_review.csv</code>):
+_JS = r"""
+const KEY = 'egavd-ghera-review-v1';
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { state = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const boxes = [...document.querySelectorAll('[data-label]')];
+function refresh() {
+  let n = 0;
+  for (const b of boxes) {
+    const s = state[b.dataset.label];
+    const done = !!(s && s.decision);
+    b.classList.toggle('done', done);
+    if (done) n++;
+  }
+  document.getElementById('progress').textContent = n + ' / ' + boxes.length + ' decided';
+}
+for (const b of boxes) {
+  const id = b.dataset.label, s = state[id] || {};
+  for (const r of b.querySelectorAll('input[type=radio]')) {
+    r.checked = r.value === s.decision;
+    r.addEventListener('change', () => {
+      state[id] = {...(state[id] || {}), decision: r.value}; save(); refresh();
+    });
+  }
+  const t = b.querySelector('textarea');
+  t.value = s.comment || '';
+  t.addEventListener('input', () => { state[id] = {...(state[id] || {}), comment: t.value}; save(); });
+}
+const q = v => '"' + String(v || '').replace(/"/g, '""') + '"';
+document.getElementById('export').addEventListener('click', () => {
+  const rows = ['label_id,decision,comment'];
+  for (const b of boxes) {
+    const s = state[b.dataset.label] || {};
+    rows.push([b.dataset.label, s.decision, s.comment].map(q).join(','));
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.join('\n') + '\n'], {type: 'text/csv'}));
+  a.download = 'ghera_decisions.csv';
+  a.click();
+});
+document.getElementById('next').addEventListener('click', () => {
+  const b = boxes.find(x => !(state[x.dataset.label] || {}).decision);
+  if (b) b.scrollIntoView({behavior: 'smooth', block: 'start'});
+});
+refresh();
+"""
+
+INTRO = """<div class="box"><b>What to decide for each label</b> (click y / n / fix under each label; your
+answers are kept in this browser as you go; when finished, press <b>Download decisions</b>):
 <ul>
 <li>The benchmark itself already documents that the app is vulnerable; you are <i>not</i> asked to prove
 exploitability. The question is: <b>is the highlighted method (or component) the root cause that a detector
@@ -48,6 +105,7 @@ class or CWE is wrong.</li>
 <li><b>Secure (fixed)</b> rows: <code>y</code> if the diff shows this is where the fix was made (or the same
 place, now safe); <code>n</code> otherwise.</li>
 <li>Yellow = the anchored line; grey band = the method (or class) the label points to.</li>
+<li><i>AI round-1 note</i> = comment from an earlier automated (GPT) pass, shown for reference only.</li>
 </ul></div>"""
 
 
@@ -132,7 +190,10 @@ def _manifest_block(draft: Draft, view: ApkView | None, raw_dir: Path) -> str:
 def render_review_html(raw_dir: Path, res: PrefillResult, title: str = "Ghera label review") -> str:
     out = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' "
            f"content='width=device-width,initial-scale=1'><title>{html.escape(title)}</title>"
-           f"<style>{_CSS}</style></head><body><main><h1>{html.escape(title)}</h1>{INTRO}"]
+           f"<style>{_CSS}</style></head><body><main><h1>{html.escape(title)}</h1>{INTRO}"
+           "<div class='bar'><b id='progress'></b><button id='next'>Next undecided</button>"
+           "<button id='export' class='primary'>Download decisions</button>"
+           "<span class='meta'>saves ghera_decisions.csv to your Downloads folder</span></div>"]
     by_bench: dict[str, list[str]] = {}
     for row in res.review:
         by_bench.setdefault(row["benchmark"], []).append(row["label_id"])
@@ -155,7 +216,7 @@ def render_review_html(raw_dir: Path, res: PrefillResult, title: str = "Ghera la
             tag = ("<span class='tag sec'>secure (fixed)</span>" if secure
                    else "<span class='tag vuln'>vulnerable</span>")
             app = html.escape(d.apk.app_name)
-            out.append(f"<div class='box'><div>{tag}<b>{lid}</b> <span class='meta'>{app}"
+            out.append(f"<div class='box' data-label='{lid}'><div>{tag}<b>{lid}</b> <span class='meta'>{app}"
                        f" · {d.class_id} · {' '.join(d.cwe)}</span></div>"
                        f"<div><code>{html.escape(d.location)}</code></div>"
                        f"<div class='meta'>{html.escape(row['source_ref'])}</div>")
@@ -177,7 +238,11 @@ def render_review_html(raw_dir: Path, res: PrefillResult, title: str = "Ghera la
                             out.append("<details><summary>Secure file</summary>"
                                        + _code_block(b, 0, (0, 0)) + "</details>")
             if row.get("round1_comment"):
-                out.append(f"<p class='meta'>Round-1 comment: {html.escape(row['round1_comment'])}</p>")
+                out.append(f"<p class='meta ai'>AI round-1 note: {html.escape(row['round1_comment'])}</p>")
+            radios = "".join(f"<label><input type='radio' name='d-{lid}' value='{v}'> {v}</label>"
+                             for v in ("y", "n", "fix"))
+            out.append(f"<div class='decide'><b>Your decision:</b>{radios}"
+                       f"<textarea placeholder='comment (needed for fix / n)'></textarea></div>")
             out.append("</div>")
-    out.append("</main></body></html>")
+    out.append(f"</main><script>{_JS}</script></body></html>")
     return "\n".join(out)
