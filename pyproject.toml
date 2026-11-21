@@ -28,6 +28,7 @@ dependencies = [
 dev = ["pytest>=8", "pytest-cov", "ruff>=0.4", "mypy>=1.10", "types-PyYAML", "types-jsonschema"]
 rag = ["sentence-transformers>=2.7", "faiss-cpu>=1.8"]
 gnn = ["torch", "torch-geometric", "transformers"]
+paper = ["matplotlib>=3.8"]
 
 [project.scripts]
 egavd = "egavd.cli:app"

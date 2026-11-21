@@ -135,7 +135,7 @@ above B2 (FlowDroid + manifest rules). If not, drop optional work and iterate on
 **Acceptance:** `results/` holds the tables for RQ1–RQ5, produced by one command from a clean checkout.
 
 ## M9: Paper artifacts and release (weeks 21–26)
-- [ ] `scripts/make_tables.py`, `scripts/make_figures.py` → `paper/tables/*.tex`, `paper/figures/*.pdf`.
+- [x] `scripts/make_tables.py`, `scripts/make_figures.py` → `paper/tables/*.tex`, `paper/figures/*.pdf`.
 - [ ] README with a reproduction recipe; release labels, schemas, prompts and rules (not third-party APKs).
 - [ ] Responsible disclosure for any real vulnerabilities found in F-Droid apps before publication.
 
