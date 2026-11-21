@@ -4,7 +4,8 @@
 #   anchor         : regex on the Java source line that is the root cause (searched in Benign*)
 #   file           : optional regex on the Java file name, to pick the right one when the anchor repeats
 #   component      : literal component name (only for APKs without source)
-# Labels are drafts until a human confirms them.
+#   with_method    : exported_component only; label carries the anchor's method as well
+# Labels are drafts until a human confirms them. Round-2 (AI) review corrections applied 2026-11-21.
 
 benchmarks:
   # --- Crypto ---
@@ -13,31 +14,31 @@ benchmarks:
   Crypto/BlockCipher-NonRandomIV-InformationExposure-Lean:
     {class_id: weak_crypto, cwe: [CWE-329], anchor: 'new IvParameterSpec\('}
   Crypto/ConstantKey-ForgeryAttack-Lean:
-    {class_id: weak_crypto, cwe: [CWE-321], anchor: 'new SecretKeySpec\('}
+    {class_id: weak_crypto, cwe: [CWE-321], anchor: 'new SecretKeySpec\(', file: 'ResetPasswordActivity\.java'}
   Crypto/ExposedCredentials-InformationExposure-Lean:
     {class_id: insecure_storage, cwe: [CWE-922], anchor: '\.setEntry\('}
   Crypto/PBE-ConstantSalt-InformationExposure-Lean:
-    {class_id: weak_crypto, cwe: [CWE-327], anchor: 'new PBEKeySpec\('}
+    {class_id: weak_crypto, cwe: [CWE-760], anchor: 'new PBEKeySpec\('}
 
   # --- ICC ---
   ICC/DynamicRegBroadcastReceiver-UnrestrictedAccess-Lean:
-    {class_id: exported_component, cwe: [CWE-926], anchor: 'extends BroadcastReceiver'}
+    {class_id: exported_component, cwe: [CWE-926], anchor: '\bregisterReceiver\(', component: edu.ksu.cs.benign.EmailBroadcastRecv, with_method: true}
   ICC/EmptyPendingIntent-PrivEscalation-Lean:
-    {class_id: intent_redirection, cwe: [CWE-926], anchor: 'PendingIntent\.get(Activity|Service|Broadcast)\('}
+    {class_id: intent_redirection, cwe: [CWE-927], anchor: 'PendingIntent\.get(Activity|Service|Broadcast)\('}
   ICC/ImplicitPendingIntent-IntentHijack-Lean:
-    {class_id: intent_redirection, cwe: [CWE-926], anchor: 'PendingIntent\.get(Activity|Service|Broadcast)\('}
+    {class_id: intent_redirection, cwe: [CWE-927], anchor: 'PendingIntent\.get(Activity|Service|Broadcast)\('}
   ICC/InadequatePathPermission-InformationExposure-Lean:
     {class_id: exported_component, cwe: [CWE-926], anchor: 'extends ContentProvider'}
   ICC/IncorrectHandlingImplicitIntent-UnauthorizedAccess-Lean:
     {class_id: exported_component, cwe: [CWE-926], anchor: 'class SensitiveActivity'}
   ICC/NoValidityCheckOnBroadcastMsg-UnintendedInvocation-Lean:
-    {class_id: exported_component, cwe: [CWE-926], anchor: 'extends BroadcastReceiver'}
+    {class_id: exported_component, cwe: [CWE-925], anchor: 'void onReceive\(', with_method: true}
   ICC/UnprotectedBroadcastRecv-PrivEscalation-Fat:
     {class_id: exported_component, cwe: [CWE-926], component: com.android.mms.transaction.SmsReceiver}
   ICC/UnprotectedBroadcastRecv-PrivEscalation-Lean:
     {class_id: exported_component, cwe: [CWE-926], anchor: 'extends BroadcastReceiver'}
   ICC/WeakChecksOnDynamicInvocation-DataInjection-Lean:
-    {class_id: exported_component, cwe: [CWE-926], anchor: 'extends ContentProvider'}
+    {class_id: exported_component, cwe: [CWE-926], anchor: 'Bundle call\(', with_method: true}
 
   # --- Networking ---
   Networking/CheckValidity-InformationExposure-Lean:
@@ -69,7 +70,7 @@ benchmarks:
   Storage/SQLite-execSQL-Lean:
     {class_id: sqli, cwe: [CWE-89], anchor: '\.execSQL\(', file: 'MiddleActivity\.java'}
   Storage/SQLlite-RawQuery-SQLInjection-Lean:
-    {class_id: sqli, cwe: [CWE-89], anchor: '\.rawQuery\('}
+    {class_id: sqli, cwe: [CWE-89], anchor: '\.rawQuery\(query, null\)'}
   Storage/SQLlite-SQLInjection-Lean:
     {class_id: sqli, cwe: [CWE-89], anchor: '\.(query|update|delete)\(', file: 'MiddleActivity\.java'}
 
@@ -93,11 +94,11 @@ benchmarks:
   Web/WebView-CookieOverwrite-Lean:
     {class_id: webview, cwe: [CWE-749], anchor: 'CookieManager\.getInstance\('}
   Web/WebView-NoUserPermission-InformationExposure-Lean:
-    {class_id: webview, cwe: [CWE-749], anchor: 'addJavascriptInterface\('}
+    {class_id: webview, cwe: [CWE-749], anchor: '@JavascriptInterface', file: 'GPSTracker\.java'}
   Web/WebViewAllowContentAccess-UnauthorizedFileAccess-Lean:
-    {class_id: webview, cwe: [CWE-749], anchor: 'setJavaScriptEnabled\(true\)'}
+    {class_id: webview, cwe: [CWE-749], anchor: 'setAllowContentAccess\(true\)'}
   Web/WebViewAllowFileAccess-UnauthorizedFileAccess-Lean:
-    {class_id: webview, cwe: [CWE-749], anchor: 'setJavaScriptEnabled\(true\)'}
+    {class_id: webview, cwe: [CWE-749], anchor: 'setAllowFileAccessFromFileURLs\(true\)'}
   Web/WebViewIgnoreSSLWarning-MITM-Lean:
     {class_id: insecure_tls, cwe: [CWE-295], anchor: 'void onReceivedSslError\('}
   Web/WebViewInterceptRequest-MITM-Lean:

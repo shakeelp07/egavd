@@ -37,3 +37,13 @@ def test_rejects_bad_input(tmp_path: Path) -> None:
     for who in ("", "prefill", "GPT"):
         with pytest.raises(ValueError, match="human"):
             apply_review([_draft(1)], {}, who)
+
+
+def test_remap_decisions_by_content() -> None:
+    from egavd.dataset.apply_review import remap_decisions
+
+    m, n, o = "<a.B: void m()>", "<a.B: void n()>", "<a.B: void o()>"
+    old = [dict(_draft(1), method_signature=m), dict(_draft(2), method_signature=n)]
+    new = [dict(_draft(5), method_signature=m), dict(_draft(6), method_signature=o)]
+    got, fresh = remap_decisions(old, {"L-aaaaaaaa-1": ("y", "ok"), "L-aaaaaaaa-2": ("n", "")}, new)
+    assert got == {"L-aaaaaaaa-5": ("y", "ok")} and fresh == ["L-aaaaaaaa-6"]

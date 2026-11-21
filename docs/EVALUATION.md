@@ -3,15 +3,15 @@
 ## Vulnerability classes (initial)
 | Class id | Name | CWE | MASVS |
 |---|---|---|---|
-| `exported_component` | Exported component without permission | CWE-926 | MASVS-PLATFORM |
+| `exported_component` | Exported component without permission | CWE-926, CWE-925 | MASVS-PLATFORM |
 | `log_leak` | Sensitive data to logs | CWE-532 | MASVS-STORAGE |
 | `insecure_storage` | World-readable / plaintext storage | CWE-922, CWE-312 | MASVS-STORAGE |
 | `sqli` | SQL injection (rawQuery/execSQL, provider) | CWE-89 | MASVS-CODE |
-| `weak_crypto` | ECB, static key/IV, weak algorithm | CWE-327, CWE-321, CWE-329 | MASVS-CRYPTO |
+| `weak_crypto` | ECB, static key/IV/salt, weak algorithm | CWE-327, CWE-321, CWE-329, CWE-760 | MASVS-CRYPTO |
 | `insecure_tls` | Trust-all TrustManager, hostname verifier off | CWE-295 | MASVS-NETWORK |
 | `webview` | JS interface, file access, loadUrl from intent | CWE-749, CWE-79 | MASVS-PLATFORM |
 | `hardcoded_secret` | Hardcoded keys/tokens | CWE-798 | MASVS-STORAGE |
-| `intent_redirection` | Untrusted Intent forwarded | CWE-926, CWE-940 | MASVS-PLATFORM |
+| `intent_redirection` | Untrusted Intent forwarded, implicit/empty PendingIntent | CWE-926, CWE-940, CWE-927 | MASVS-PLATFORM |
 | `cleartext_traffic` | Unencrypted HTTP/socket traffic, `usesCleartextTraffic`, permissive network security config | CWE-319 | MASVS-NETWORK |
 
 ## Matching rule

@@ -1,0 +1,89 @@
+label_id,location,decision,comment
+L-6b5631ec-1,<edu.ksu.cs.benign.NewPasswordActivity: void onResume()>,y,"Decrypt site also builds its own ECB cipher (Cipher.getInstance(""AES"") defaults to AES/ECB); the forged token is accepted here. CWE-327 correct."
+L-6b5631ec-2,<edu.ksu.cs.benign.ResetPasswordActivity: java.lang.String getToken(java.lang.String)>,y,"Token encryption with Cipher.getInstance(""AES"") = AES/ECB. Primary root cause. CWE-327 correct."
+L-d6b4b4ac-1,<edu.ksu.cs.benign.NewPasswordActivity: void onResume()>,y,"Explicit ""AES/ECB/PKCS5Padding"" on decrypt. CWE-327 correct."
+L-d6b4b4ac-2,<edu.ksu.cs.benign.ResetPasswordActivity: java.lang.String getToken(java.lang.String)>,y,"getToken uses Cipher.getInstance(""AES"") -> ECB by default. CWE-327 correct."
+L-34b15639-1,<edu.ksu.cs.benign.NewPasswordActivity: void onResume()>,y,"Diff changes this exact line ""AES"" -> ""AES/GCM/NoPadding"" with an IV. Fix location confirmed."
+L-b60d056c-1,"<edu.ksu.cs.benign.Util.Encrypt: java.lang.String encryptGrade(java.lang.String,java.lang.String,java.lang.String)>",y,IvParameterSpec built from caller-supplied constant IV string (not random). CWE-329 correct; IV value originates at the caller.
+L-d46b5c6e-1,<edu.ksu.cs.secure.Util.Encrypt: java.lang.String encryptGrade(java.lang.String)>,y,Same spot now uses SecureRandom IV (line 24 -> line 33). Fix location confirmed.
+L-6ca0d015-1,<edu.ksu.cs.benign.ResetPasswordActivity$1: void onClick(android.view.View)>,y,Token encryption with hard-coded SECRET_KEY; this is where the forgeable token is created. Note: the literal itself is the SECRET_KEY field declaration (ResetPasswordActivity ~line 26). CWE-321 correct.
+L-d1dbfab1-1,<edu.ksu.cs.benign.ResetPasswordActivity$1: void onClick(android.view.View)>,y,Diff in this file replaces constant SECRET_KEY with SecureRandom-generated key; this SecretKeySpec now uses it. Fix location confirmed.
+L-2a64c764-1,<edu.ksu.cs.benign.MainActivity: void onCreate(android.os.Bundle)>,y,"setEntry(..., null) = no protection parameter, keystore written to external files dir. CWE-922 correct."
+L-6a69df47-1,<edu.ksu.cs.benign.MainActivity: void onCreate(android.os.Bundle)>,y,Diff: null replaced by PasswordProtection pp on this exact line. Fix location confirmed.
+L-2fb6f855-1,"<edu.ksu.cs.benign.Util.Encrypt: java.lang.String encryptGrade(java.lang.String,java.lang.String)>",,NEW or CHANGED after round-2 corrections; not reviewed yet
+L-b784bf86-1,<edu.ksu.cs.secure.Util.Encrypt: java.lang.String encryptGrade(java.lang.String)>,,NEW or CHANGED after round-2 corrections; not reviewed yet
+L-b6718759-1,edu.ksu.cs.benign.EmailBroadcastRecv <edu.ksu.cs.benign.MainActivity: void onCreate(android.os.Bundle)>,,NEW or CHANGED after round-2 corrections; not reviewed yet
+L-43e8ee2b-1,edu.ksu.cs.benign.EmailBroadcastRecv <edu.ksu.cs.benign.MainActivity: void onCreate(android.os.Bundle)>,,NEW or CHANGED after round-2 corrections; not reviewed yet
+L-24f4d77b-1,<edu.ksu.cs.benign.MainActivity$1: void onClick(android.view.View)>,,NEW or CHANGED after round-2 corrections; not reviewed yet
+L-44f639de-1,<edu.cs.ksu.benign.MainActivity$1: void onClick(android.view.View)>,,NEW or CHANGED after round-2 corrections; not reviewed yet
+L-0362f276-1,<edu.ksu.cs.benign.MainActivity$1: void onClick(android.view.View)>,,NEW or CHANGED after round-2 corrections; not reviewed yet
+L-2cb5c078-1,<edu.ksu.cs.benign.MainActivity$1: void onClick(android.view.View)>,,NEW or CHANGED after round-2 corrections; not reviewed yet
+L-b32386bf-1,edu.ksu.cs.benign.provider.UserDetailsContentProvider,y,"Exported provider protected only by a path-permission readPermission on pathPrefix ""/user"" (inadequate). Component-level label correct, CWE-926 OK."
+L-900d9bb2-1,edu.ksu.cs.benign.provider.UserDetailsContentProvider,y,"Same component now safe: manifest replaces path-permission with provider-wide android:permission. (Fix is in manifest, Java unchanged.)"
+L-071e45c1-1,edu.ksu.cs.benign.SensitiveActivity,y,"SensitiveActivity reachable by implicit intent (intent-filter, no permission) and returns sensitive info via setResult. CWE-926 OK."
+L-1f496667-1,edu.ksu.cs.benign.SensitiveActivity,y,Same component now protected by android:permission in manifest. Fix location confirmed.
+L-aff8f169-1,"edu.ksu.cs.benign.LowMemoryReceiver <edu.ksu.cs.benign.LowMemoryReceiver: void onReceive(android.content.Context,android.content.Intent)>",,NEW or CHANGED after round-2 corrections; not reviewed yet
+L-6c937db5-1,"edu.ksu.cs.benign.LowMemoryReceiver <edu.ksu.cs.benign.LowMemoryReceiver: void onReceive(android.content.Context,android.content.Intent)>",,NEW or CHANGED after round-2 corrections; not reviewed yet
+L-2a72c330-1,com.android.mms.transaction.SmsReceiver,fix,"No source file/line (source_ref ""map"", empty snippet). Re-extract from Mms AndroidManifest receiver com.android.mms.transaction.SmsReceiver with real path/line, or drop."
+L-d9b0d0ca-1,edu.ksu.cs.benign.MyReceiver,y,"Exported receiver, no permission, sends SMS with attacker-supplied number/text. CWE-926 correct."
+L-85c55085-1,edu.ksu.cs.benign.MyReceiver,y,Same component now has android:permission in manifest. Fix location confirmed.
+L-018349e8-1,"edu.ksu.cs.benign.FIleContentProvider <edu.ksu.cs.benign.FIleContentProvider: android.os.Bundle call(java.lang.String,java.lang.String,android.os.Bundle)>",,NEW or CHANGED after round-2 corrections; not reviewed yet
+L-8312a8a0-1,"edu.ksu.cs.benign.FIleContentProvider <edu.ksu.cs.benign.FIleContentProvider: android.os.Bundle call(java.lang.String,java.lang.String,android.os.Bundle)>",,NEW or CHANGED after round-2 corrections; not reviewed yet
+L-5a4779bc-1,"<edu.ksu.cs.benign.MyTrustManager: void checkServerTrusted(java.security.cert.X509Certificate[],java.lang.String)>",y,Empty checkServerTrusted = trusts all certs. CWE-295 correct.
+L-b84ffdd0-1,"<edu.ksu.cs.benign.MyTrustManager: void checkServerTrusted(java.security.cert.X509Certificate[],java.lang.String)>",y,Diff adds checkValidity() in this method. Fix location confirmed.
+L-d107ada1-1,"<edu.ksu.cs.benign.MyIntentService$2: boolean verify(java.lang.String,javax.net.ssl.SSLSession)>",y,HostnameVerifier.verify returns true. CWE-295 correct (CWE-297 also fits).
+L-966c0e69-1,<edu.ksu.cs.benign.MyIntentService: void onHandleIntent(android.content.Intent)>,y,"createSocket(InetAddress, port) does no hostname verification. CWE-295 correct."
+L-d7720288-1,<edu.ksu.cs.benign.MyIntentService: void onHandleIntent(android.content.Intent)>,y,"Diff switches to createSocket(String host, port), which verifies hostname. Fix location confirmed."
+L-1552e9ad-1,<edu.ksu.cs.benign.MyIntentService: void onHandleIntent(android.content.Intent)>,y,SSLCertificateSocketFactory.getInsecure(...) disables cert checks. CWE-295 correct.
+L-2a6e467a-1,<edu.ksu.cs.benign.MyIntentService: void onHandleIntent(android.content.Intent)>,y,Diff confirms fix in this method: getInsecure -> getDefault and accept-all HostnameVerifier removed. (Label lacks secure-file line anchor.)
+L-01855d12-1,"<edu.ksu.cs.benign.MyTrustManager: void checkServerTrusted(java.security.cert.X509Certificate[],java.lang.String)>",y,Empty checkServerTrusted accepts any CA. CWE-295 correct.
+L-1580dbe5-1,<edu.ksu.cs.benign.MyIntentService: void onHandleIntent(android.content.Intent)>,y,"Plain java.net.Socket, no TLS. CWE-319 correct."
+L-70ec0f1e-1,<edu.ksu.cs.benign.MyIntentService: void onHandleIntent(android.content.Intent)>,y,Method correct: HTTPS connection set up with MyTrustManager (no pinning). Root statement is the SSLContext init with MyTrustManager (line 52-56); line 62 acceptable.
+L-b5a5a601-1,<edu.ksu.cs.benign.MyIntentService: void onHandleIntent(android.content.Intent)>,y,Diff in this method pins trust to the bundled certificate via TrustManagerFactory. Fix location confirmed.
+L-e6fc8459-1,edu.ksu.cs.benign.MyContentProvider,y,"Exported provider guarded by MYCP_ACCESS_PERM, which is a weak (normal) permission. Component-level label correct."
+L-5a17d957-1,edu.ksu.cs.benign.MyContentProvider,y,Same component; fix is in manifest permission protectionLevel. Same place now safe.
+L-87eb7480-1,<edu.ksu.cs.benign.MainActivity$1: void onClick(android.view.View)>,y,Reads bible.txt from external storage (attacker-writable). Location correct.
+L-c9dc3346-1,<edu.ksu.cs.benign.MainActivity$1: void onClick(android.view.View)>,y,Diff confirms fix in this method: getExternalFilesDir -> getFilesDir. (Label lacks secure-file line anchor.)
+L-a5ce4b18-1,<edu.ksu.cs.benign.MainActivity: void onResume()>,y,Writes SSN image to external storage. CWE-312 correct.
+L-44174274-1,<edu.ksu.cs.benign.MainActivity: void onResume()>,y,Diff: same line moved to getFilesDir (internal). Fix location confirmed.
+L-c017ac44-1,<edu.ksu.cs.benign.DownloadService: void onHandleIntent(android.content.Intent)>,y,Exported DownloadService copies internal file to external storage on request. Location correct.
+L-90846119-1,<edu.ksu.cs.benign.DownloadService: void onHandleIntent(android.content.Intent)>,n,Diff here only renames TAG / moves file var; line 47 still writes to external storage. Fix is elsewhere (likely manifest: service no longer exported / permission).
+L-a5013b64-1,<edu.ksu.cs.benign.MiddleActivity: void query()>,y,execSQL on string-concatenated UPDATE with key/value. CWE-89 correct.
+L-87bc1dfe-1,<edu.ksu.cs.benign.MiddleActivity: void query()>,y,Diff replaces execSQL with db.update + selectionArgs in this method. Fix location confirmed.
+L-54d0f971-1,"<edu.ksu.cs.benign.MiddleActivity: android.database.Cursor query(java.lang.String[],java.lang.String,java.lang.String[],java.lang.String)>",fix,"Method correct, wrong line: anchored line 79 is the parameterized branch. Vulnerable statement is line 82 rawQuery(query, null) with selection concatenated by caller."
+L-c25e36d0-1,"<edu.ksu.cs.benign.MiddleActivity: android.database.Cursor query(java.lang.String[],java.lang.String,java.lang.String[],java.lang.String)>",y,"Diff removes the rawQuery(query, null) branch here (caller now uses ? placeholders). Fix location confirmed."
+L-96bc5a57-1,<edu.ksu.cs.benign.MiddleActivity: void onResume()>,y,ContentResolver.query with concatenated selection and null selectionArgs. CWE-89 correct.
+L-7d725aef-1,<edu.ksu.cs.benign.MiddleActivity: void onResume()>,y,Diff: same call now uses ? placeholders + selectionArgs. Fix location confirmed.
+L-a647af47-1,edu.ksu.cs.benign.MyService,y,Exported service gated by checkCallingOrSelfPermission (passes on app own permission). Location correct.
+L-f1585871-1,edu.ksu.cs.benign.MyService,y,Fix: manifest android:permission on MyService and check removed from onStartCommand. Same place now safe.
+L-1dd03194-1,edu.ksu.cs.benign.MyService,y,checkPermission with Binder calling pid/uid in onStartCommand (resolves to own process). Location correct.
+L-ff48029e-1,edu.ksu.cs.benign.MyService,y,Fix: manifest android:permission on MyService and check removed. Same place now safe.
+L-00f2a961-1,edu.ksu.cs.benign.MyService,y,enforceCallingOrSelfPermission in exported service. Location correct.
+L-2633afca-1,edu.ksu.cs.benign.MyService,y,Fix: manifest android:permission on MyService and check removed. Same place now safe.
+L-a9864612-1,edu.ksu.cs.benign.MyService,y,enforcePermission with Binder calling ids in onStartCommand. Location correct.
+L-0847cae4-1,edu.ksu.cs.benign.MyService,y,Fix: manifest android:permission on MyService and check removed. Same place now safe.
+L-aa9e084d-1,<edu.ksu.cs.benign.HttpIntentService: void onHandleIntent(android.content.Intent)>,y,"Connection over ""http://"" URL (line 31). CWE-319 correct."
+L-e42668cf-1,<edu.ksu.cs.benign.HttpIntentService: void onHandleIntent(android.content.Intent)>,y,Diff: http:// -> https:// in this method. Fix location confirmed.
+L-e1dc2b35-1,<edu.ksu.cs.benign.MainActivity: void onResume()>,y,setJavaScriptEnabled(true) while loading http:// content. Location correct.
+L-53dd044a-1,<edu.ksu.cs.benign.MainActivity: void onResume()>,y,Diff: setJavaScriptEnabled(true) -> false on this line. Fix location confirmed.
+L-832b3bc9-1,"<edu.ksu.cs.benign.MyWebViewClient: boolean getUrlOverrideSettings(android.webkit.WebView,java.lang.String)>",y,"Intent.parseUri on WebView URL and startActivity with sensitive extra, no validation. Location correct."
+L-b574a9c2-1,"<edu.ksu.cs.benign.MyWebViewClient: boolean getUrlOverrideSettings(android.webkit.WebView,java.lang.String)>",y,Diff adds action/package validation right after parseUri. Fix location confirmed.
+L-d2846c6d-1,<edu.ksu.cs.benign.WebViewActivity: void onResume()>,y,WebView loads arbitrary intent URL with cookies accepted (default). Method correct; fix line is setAcceptCookie. CWE-749 is a loose fit (CWE-565 closer).
+L-411a184e-1,<edu.ksu.cs.benign.WebViewActivity: void onResume()>,y,Diff adds cookieManager.setAcceptCookie(false) in this method. Fix location confirmed.
+L-34f4d31c-1,<edu.ksu.cs.benign.GPSTracker: double getLatitude()>,,NEW or CHANGED after round-2 corrections; not reviewed yet
+L-1ff0c80c-1,<edu.ksu.cs.benign.GPSTracker: double getLatitude()>,,NEW or CHANGED after round-2 corrections; not reviewed yet
+L-fdb64b9b-1,<edu.ksu.cs.benign.MainActivity: void onResume()>,fix,"Method correct, wrong line: anchored setJavaScriptEnabled (25). Root is setAllowContentAccess(true) line 24 (+ setAllowUniversalAccessFromFileURLs(true) line 26)."
+L-88c01db2-1,<edu.ksu.cs.benign.MainActivity: void onResume()>,y,Diff sets setAllowContentAccess(false) and universal access false in this method. Fix location confirmed.
+L-c7d545f1-1,<edu.ksu.cs.benign.MainActivity: void onResume()>,fix,"Method correct, wrong line: anchored setJavaScriptEnabled (25). Root is setAllowFileAccessFromFileURLs(true) line 26 (with setAllowFileAccess(true) line 24)."
+L-e997d66b-1,<edu.ksu.cs.benign.MainActivity: void onResume()>,y,Diff: setAllowFileAccessFromFileURLs(true) -> false in this method. Fix location confirmed.
+L-b25f3fa0-1,"<edu.ksu.cs.benign.MyWebViewClient: void onReceivedSslError(android.webkit.WebView,android.webkit.SslErrorHandler,android.net.http.SslError)>",y,onReceivedSslError calls handler.proceed(). CWE-295 correct.
+L-ec96a9f0-1,"<edu.ksu.cs.benign.MyWebViewClient: void onReceivedSslError(android.webkit.WebView,android.webkit.SslErrorHandler,android.net.http.SslError)>",y,Diff: proceed() -> cancel() here. Fix location confirmed.
+L-45af2789-1,"<edu.ksu.cs.benign.MyWebViewClient: android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest)>",y,shouldInterceptRequest returns null for every request (no validation). Location correct.
+L-b9daf0a3-1,"<edu.ksu.cs.benign.MyWebViewClient: android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView,android.webkit.WebResourceRequest)>",y,Diff adds URL check in this method. Fix location confirmed.
+L-5347461b-1,<edu.ksu.cs.benign.MainActivity: void onResume()>,y,loadDataWithBaseURL with file:// base + universal file access + JS. Location correct.
+L-38872d2a-1,<edu.ksu.cs.benign.MainActivity: void onResume()>,y,"Diff: base URL file:// -> http://, universal file access removed. Fix location confirmed."
+L-d72e53a6-1,"<edu.ksu.cs.benign.MyWebViewClient: boolean shouldOverrideUrlLoading(android.webkit.WebView,android.webkit.WebResourceRequest)>",y,"shouldOverrideUrlLoading(WebView, WebResourceRequest) returns false for all URLs. Snippet matches signature (AI note about mismatch is wrong)."
+L-d72e53a6-2,"<edu.ksu.cs.benign.MyWebViewClient: boolean shouldOverrideUrlLoading(android.webkit.WebView,java.lang.String)>",y,"Deprecated overload shouldOverrideUrlLoading(WebView, String) also returns false; needed on older API levels."
+L-7fed5501-1,"<edu.ksu.cs.benign.MyWebViewClient: boolean shouldOverrideUrlLoading(android.webkit.WebView,android.webkit.WebResourceRequest)>",y,Diff adds URL validation to this overload. Fix location confirmed.
+L-7fed5501-2,"<edu.ksu.cs.benign.MyWebViewClient: boolean shouldOverrideUrlLoading(android.webkit.WebView,java.lang.String)>",y,Diff adds URL validation to this overload. Fix location confirmed.
+L-f23af74f-1,"<edu.ksu.cs.benign.MyWebViewClient: void onReceivedHttpAuthRequest(android.webkit.WebView,android.webkit.HttpAuthHandler,java.lang.String,java.lang.String)>",y,"handler.proceed(username, password) without validating host/credentials. Location correct."

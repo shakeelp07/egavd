@@ -70,7 +70,7 @@ class Scope:
 @dataclass(frozen=True)
 class Location:
     package: str
-    class_path: tuple[str, ...]  # named classes and ANON markers, outermost first
+    class_path: tuple[str, ...]  # named classes and ``$anonN`` markers, outermost first
     method: str | None  # None when the offset is not inside a method body
     line: int
     params: tuple[str, ...] | None = None  # simple parameter types of ``method``
@@ -138,7 +138,8 @@ def scan_scopes(src: str) -> list[Scope]:
             params: tuple[str, ...] = ()
             if header.endswith("->"):
                 kind, name = "block", ""
-            elif _ANON_RE.search(header):
+            elif (am := _ANON_RE.search(header)) and am.group(0).count("(") == am.group(0).count(")"):
+                # balanced: ``try (X x = new X(f)) {`` ends in ``new X(f))`` and is not a class body
                 kind, name = "anon", ANON
             elif m := _CLASS_RE.search(header):
                 kind, name = "class", m.group(1)
@@ -158,7 +159,26 @@ def scan_scopes(src: str) -> list[Scope]:
         elif c == ";":
             last = i + 1
     scopes.extend(Scope(k, n, st, len(code), hs, ps) for k, n, st, hs, ps in stack)
-    return sorted(scopes, key=lambda s: s.start)
+    return _number_anonymous(sorted(scopes, key=lambda s: s.start))
+
+
+def _number_anonymous(scopes: list[Scope]) -> list[Scope]:
+    """Name anonymous classes ``$anon1``, ``$anon2``... per immediately enclosing class, like javac."""
+    counters: dict[int, int] = {}
+    out: list[Scope] = []
+    for sc in scopes:
+        if sc.kind == "anon":
+            parents = [o for o in scopes
+                       if o.kind in ("class", "anon") and o.start < sc.start and sc.end <= o.end]
+            key = max(parents, key=lambda o: o.start).start if parents else -1
+            counters[key] = counters.get(key, 0) + 1
+            sc = Scope(sc.kind, f"{ANON}{counters[key]}", sc.start, sc.end, sc.header_start, sc.params)
+        out.append(sc)
+    return out
+
+
+def is_anon(part: str) -> bool:
+    return part.startswith(ANON)
 
 
 def _line(src: str, offset: int) -> int:

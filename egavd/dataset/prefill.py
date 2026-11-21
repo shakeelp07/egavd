@@ -18,7 +18,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, model_validator
 
 from egavd.dataset.ingest import ANDROID_NS, ApkRecord
-from egavd.dataset.javasrc import ANON, Location, find_anchor, simple_type
+from egavd.dataset.javasrc import ANON, Location, find_anchor, is_anon, simple_type
 from egavd.extract.soot import class_name_from_dalvik, soot_signature
 
 log = logging.getLogger(__name__)
@@ -37,13 +37,18 @@ class MapEntry(BaseModel):
     anchor: str | None = None
     file: str | None = None
     component: str | None = None
+    with_method: bool = False  # exported_component: also record the anchor's method
 
     @model_validator(mode="after")
-    def _one_locator(self) -> MapEntry:
-        if (self.anchor is None) == (self.component is None):
-            raise ValueError("give exactly one of anchor / component")
+    def _locator(self) -> MapEntry:
+        if self.anchor is None and self.component is None:
+            raise ValueError("give an anchor, a component, or both")
         if self.anchor is not None:
             re.compile(self.anchor)
+        if (self.component is not None or self.with_method) and self.class_id not in MANIFEST_ONLY:
+            raise ValueError("component / with_method only apply to manifest-level classes")
+        if self.component is not None and self.anchor is not None and not self.with_method:
+            raise ValueError("anchor + component needs with_method: true (the anchor gives the method)")
         return self
 
 
@@ -147,7 +152,8 @@ def load_apk_view(apk: Path) -> ApkView:  # pragma: no cover - needs androguard 
 
 
 def class_regex(loc: Location) -> re.Pattern[str]:
-    parts = [r"\$\d+" if p == ANON else r"\$" + re.escape(p) for p in loc.class_path[1:]]
+    parts = [r"\$" + (p[len(ANON):] or r"\d+") if is_anon(p) else r"\$" + re.escape(p)
+             for p in loc.class_path[1:]]
     head = re.escape(loc.top_class)
     return re.compile(head + "".join(parts))
 
@@ -156,7 +162,7 @@ def named_class(loc: Location) -> str:
     """The innermost named class around ``loc`` (anonymous classes are stripped)."""
     path: list[str] = []
     for p in loc.class_path:
-        if p == ANON:
+        if is_anon(p):
             break
         path.append(p)
     head = f"{loc.package}.{path[0]}" if loc.package else path[0]
@@ -240,7 +246,7 @@ class Draft:
 
     @property
     def location(self) -> str:
-        return self.component or self.method_signature or ""
+        return " ".join(x for x in (self.component, self.method_signature) if x)
 
 
 @dataclass
@@ -268,7 +274,7 @@ def _drafts_for(raw_dir: Path, bench: str, entry: MapEntry, apks: list[ApkRecord
     secure = [a for a in apks if a.variant == "secure"]
     manifest_only = entry.class_id in MANIFEST_ONLY
 
-    if entry.component is not None:
+    if entry.anchor is None:
         for a in vulnerable + secure:
             if entry.component in view(a).components:
                 drafts.append(Draft(a, entry.class_id, entry.cwe, None, entry.component, "map", ""))
@@ -321,12 +327,21 @@ def _resolve_hits(bench: str, a: ApkRecord, entry: MapEntry, hits: list[Hit], v:
     for h in hits:
         ref = f"{h.file}:{h.loc.line}"
         if manifest_only:
-            comp = named_class(h.loc)
-            if comp in v.components or comp in v.classes:
+            comp = entry.component or named_class(h.loc)
+            if comp not in v.components and comp not in v.classes:
+                misses.append(f"{bench} [{a.variant}] {a.app_name}: class {comp} not in APK ({ref})")
+                continue
+            if not entry.with_method:
                 out.setdefault(comp, Draft(a, entry.class_id, entry.cwe, None, comp, ref, h.snippet, h.file,
                                            h.loc.line, h.loc.span))
-            else:
-                misses.append(f"{bench} [{a.variant}] {a.app_name}: class {comp} not in APK ({ref})")
+                continue
+            msigs = resolve_method(h.loc, v)
+            if not msigs:
+                misses.append(f"{bench} [{a.variant}] {a.app_name}: {h.loc.method} in {named_class(h.loc)} "
+                              f"not in dex ({ref})")
+            for s in msigs:
+                out.setdefault(f"{comp} {s}", Draft(a, entry.class_id, entry.cwe, s, comp, ref, h.snippet,
+                                                    h.file, h.loc.line, h.loc.span))
             continue
         sigs = resolve_method(h.loc, v)
         if not sigs:
@@ -336,6 +351,16 @@ def _resolve_hits(bench: str, a: ApkRecord, entry: MapEntry, hits: list[Hit], v:
             out.setdefault(s, Draft(a, entry.class_id, entry.cwe, s, None, ref, h.snippet, h.file, h.loc.line,
                                     h.loc.span))
     return list(out.values())
+
+
+def _manifest_evidence(d: Draft, view: ApkView | None) -> tuple[str | None, str]:
+    """XPath-like pointer to the component's manifest element, and its XML, if it is declared there."""
+    if d.component is None or view is None or d.component not in view.manifest:
+        return None, ""
+    xml = view.manifest[d.component]
+    m = re.match(r"\s*<([\w-]+)", xml)
+    tag = m.group(1) if m else "*"
+    return f"/manifest/application/{tag}[@android:name='{d.component}']", xml
 
 
 def prefill_ghera(raw_dir: Path, index: Iterable[ApkRecord], gmap: GheraMap,
@@ -366,11 +391,14 @@ def prefill_ghera(raw_dir: Path, index: Iterable[ApkRecord], gmap: GheraMap,
         counters[sha] = counters.get(sha, 0) + 1
         lid = f"L-{sha[:8]}-{counters[sha]}"
         vuln = d.apk.variant == "benign"
+        xml_path, xml = _manifest_evidence(d, cache.get(sha))
+        if d.file is None and xml:
+            d.source_ref, d.snippet = "AndroidManifest.xml (decoded from the APK)", xml.splitlines()[0][:300]
         note = (f"prefill {bench}: {d.source_ref}" + (f": {d.snippet}" if d.snippet else ""))[:400]
         res.labels.append({
             "label_id": lid, "apk_sha256": sha, "source": "ghera", "family": d.apk.family,
             "is_vulnerable": vuln, "class_id": d.class_id, "cwe": list(d.cwe), "component": d.component,
-            "method_signature": d.method_signature, "sink_api": None, "manifest_xml_path": None,
+            "method_signature": d.method_signature, "sink_api": None, "manifest_xml_path": xml_path,
             "reachability_tier": None, "notes": note, "labelled_by": "prefill", "confirmed": False,
         })
         res.drafts[lid] = (bench, d)

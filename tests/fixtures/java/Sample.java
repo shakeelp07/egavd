@@ -22,6 +22,9 @@ public class Sample extends Activity {
                 Cipher.getInstance("AES");
             }
         });
+        try (Scanner sc = new Scanner(file)) {
+            sc.next();
+        }
         Runnable r = () -> {
             Cipher.getInstance("RSA");
         };

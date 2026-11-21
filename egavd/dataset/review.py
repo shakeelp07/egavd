@@ -105,7 +105,8 @@ class or CWE is wrong.</li>
 <li><b>Secure (fixed)</b> rows: <code>y</code> if the diff shows this is where the fix was made (or the same
 place, now safe); <code>n</code> otherwise.</li>
 <li>Yellow = the anchored line; grey band = the method (or class) the label points to.</li>
-<li><i>AI round-1 note</i> = comment from an earlier automated (GPT) pass, shown for reference only.</li>
+<li><i>Earlier AI review</i> = verdict from an automated (GPT) pass, shown for reference only; your own
+click is what counts.</li>
 </ul></div>"""
 
 
@@ -237,8 +238,10 @@ def render_review_html(raw_dir: Path, res: PrefillResult, title: str = "Ghera la
                         if not lines:
                             out.append("<details><summary>Secure file</summary>"
                                        + _code_block(b, 0, (0, 0)) + "</details>")
-            if row.get("round1_comment"):
-                out.append(f"<p class='meta ai'>AI round-1 note: {html.escape(row['round1_comment'])}</p>")
+            if row.get("round1_comment") or row.get("round1_decision"):
+                dec = html.escape(row.get("round1_decision") or "-")
+                out.append(f"<p class='meta ai'>Earlier AI review (not a human decision): <b>{dec}</b> - "
+                           f"{html.escape(row.get('round1_comment') or '')}</p>")
             radios = "".join(f"<label><input type='radio' name='d-{lid}' value='{v}'> {v}</label>"
                              for v in ("y", "n", "fix"))
             out.append(f"<div class='decide'><b>Your decision:</b>{radios}"

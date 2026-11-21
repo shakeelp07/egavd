@@ -71,3 +71,23 @@ def apply_review(drafts: list[dict[str, Any]], decisions: dict[str, tuple[str, s
     res.labels = sorted(kept + new,
                         key=lambda lab: (lab.get("family", ""), lab["apk_sha256"], lab["label_id"]))
     return res
+
+
+def _content_key(lab: dict[str, Any]) -> tuple[Any, ...]:
+    return (lab["apk_sha256"], lab["class_id"], tuple(lab.get("cwe") or ()), lab.get("component"),
+            lab.get("method_signature"))
+
+
+def remap_decisions(old_drafts: list[dict[str, Any]], decisions: dict[str, tuple[str, str]],
+                    new_drafts: list[dict[str, Any]]) -> tuple[dict[str, tuple[str, str]], list[str]]:
+    """Carry decisions to regenerated drafts with unchanged content. Returns (decisions, new/changed ids)."""
+    by_key = {_content_key(d): decisions[d["label_id"]] for d in old_drafts if d["label_id"] in decisions}
+    out: dict[str, tuple[str, str]] = {}
+    fresh: list[str] = []
+    for d in new_drafts:
+        hit = by_key.get(_content_key(d))
+        if hit is None:
+            fresh.append(d["label_id"])
+        else:
+            out[d["label_id"]] = hit
+    return out, fresh

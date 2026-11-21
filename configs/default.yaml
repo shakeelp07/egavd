@@ -14,15 +14,15 @@ tools:
   semgrep: {timeout_s: 300, rules_dir: rules/semgrep}
 
 classes:   # class_id -> allowed CWEs (verifier E_CWE_INVALID uses this)
-  exported_component: [CWE-926]
+  exported_component: [CWE-926, CWE-925]
   log_leak: [CWE-532]
   insecure_storage: [CWE-922, CWE-312]
   sqli: [CWE-89]
-  weak_crypto: [CWE-327, CWE-321, CWE-329]
+  weak_crypto: [CWE-327, CWE-321, CWE-329, CWE-760]
   insecure_tls: [CWE-295]
   webview: [CWE-749, CWE-79]
   hardcoded_secret: [CWE-798]
-  intent_redirection: [CWE-926, CWE-940]
+  intent_redirection: [CWE-926, CWE-940, CWE-927]
   cleartext_traffic: [CWE-319]
 
 reachability:
