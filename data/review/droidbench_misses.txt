@@ -1,0 +1,8 @@
+InterAppCommunication/Collector/Collector: no source project
+InterAppCommunication/Device Id leakage/DeviceId_Broadcast1: no source project
+InterAppCommunication/Device Id leakage/DeviceId_OrderedIntent1: no source project
+InterAppCommunication/Device Id leakage/DeviceId_Service1: no source project
+InterAppCommunication/Device Id leakage/DeviceId_contentProvider1: no source project
+InterAppCommunication/Location leakage/Location1: no source project
+InterAppCommunication/Location leakage/Location_Broadcast1: no source project
+InterAppCommunication/Location leakage/Location_Service1: no source project

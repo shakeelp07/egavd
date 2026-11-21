@@ -174,6 +174,17 @@ def soot_param_types(sig: str) -> tuple[str, ...]:
     return tuple(simple_type(p) for p in inside.split(",")) if inside else ()
 
 
+def resolve_method_by_package(loc: Location, view: ApkView) -> list[str]:
+    """Fallback when the APK's class name differs from the source (seen in DroidBench): the unique method
+    with the same name and parameter types in the same package, or nothing."""
+    if loc.method is None or not loc.package:
+        return []
+    cands = sorted({m.signature for m in view.methods
+                    if m.name == loc.method and m.class_name.rsplit(".", 1)[0] == loc.package
+                    and (loc.params is None or soot_param_types(m.signature) == loc.params)})
+    return cands if len(cands) == 1 else []
+
+
 def resolve_method(loc: Location, view: ApkView) -> list[str]:
     """Soot signatures for ``loc``'s method; overloads are told apart by simple parameter type names."""
     if loc.method is None:
@@ -243,6 +254,8 @@ class Draft:
     file: str | None = None  # raw-relative Java file the label points into
     line: int = 0
     span: tuple[int, int] = (0, 0)
+    sink_api: str | None = None
+    extra_note: str = ""
 
     @property
     def location(self) -> str:
@@ -385,28 +398,36 @@ def prefill_ghera(raw_dir: Path, index: Iterable[ApkRecord], gmap: GheraMap,
             continue
         drafts.extend((bench, d) for d in _drafts_for(raw_dir, bench, entry, apks, view, res.misses))
 
+    return finalize(res, drafts, cache, lambda b: readme_summary(raw_dir / "ghera" / b))
+
+
+def finalize(res: PrefillResult, drafts: list[tuple[str, Draft]], cache: dict[str, ApkView],
+             summary: Callable[[str], str]) -> PrefillResult:
+    """Assign stable label IDs and build label records + review rows (shared by every source)."""
     counters: dict[str, int] = {}
     for bench, d in sorted(drafts, key=lambda bd: (bd[1].apk.sha256, bd[1].class_id, bd[1].location)):
         sha = d.apk.sha256
         counters[sha] = counters.get(sha, 0) + 1
         lid = f"L-{sha[:8]}-{counters[sha]}"
-        vuln = d.apk.variant == "benign"
+        vuln = d.apk.variant != "secure"
         xml_path, xml = _manifest_evidence(d, cache.get(sha))
         if d.file is None and xml:
             d.source_ref, d.snippet = "AndroidManifest.xml (decoded from the APK)", xml.splitlines()[0][:300]
-        note = (f"prefill {bench}: {d.source_ref}" + (f": {d.snippet}" if d.snippet else ""))[:400]
+        note = (f"prefill {bench}: {d.source_ref}" + (f": {d.snippet}" if d.snippet else "")
+                + (f" [{d.extra_note}]" if d.extra_note else ""))[:600]
         res.labels.append({
-            "label_id": lid, "apk_sha256": sha, "source": "ghera", "family": d.apk.family,
+            "label_id": lid, "apk_sha256": sha, "source": d.apk.source, "family": d.apk.family,
             "is_vulnerable": vuln, "class_id": d.class_id, "cwe": list(d.cwe), "component": d.component,
-            "method_signature": d.method_signature, "sink_api": None, "manifest_xml_path": xml_path,
+            "method_signature": d.method_signature, "sink_api": d.sink_api, "manifest_xml_path": xml_path,
             "reachability_tier": None, "notes": note, "labelled_by": "prefill", "confirmed": False,
         })
         res.drafts[lid] = (bench, d)
+        variant = "secure (fixed)" if not vuln else (d.apk.variant or "vulnerable")
         res.review.append({
-            "label_id": lid, "benchmark": bench, "variant": d.apk.variant if vuln else "secure (fixed)",
+            "label_id": lid, "benchmark": bench, "variant": variant,
             "class_id": d.class_id, "cwe": " ".join(d.cwe), "location": d.location,
-            "source_ref": d.source_ref, "snippet": d.snippet,
-            "readme_summary": readme_summary(raw_dir / "ghera" / bench), "decision": "", "comment": "",
+            "source_ref": d.source_ref, "snippet": d.snippet + (f" [{d.extra_note}]" if d.extra_note else ""),
+            "readme_summary": summary(bench), "decision": "", "comment": "",
             "round1_decision": "", "round1_comment": "",
         })
     res.labels.sort(key=lambda lab: (lab["family"], not lab["is_vulnerable"], lab["apk_sha256"],

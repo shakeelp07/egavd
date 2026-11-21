@@ -125,6 +125,19 @@ def parse_params(header: str) -> tuple[str, ...]:
     return tuple(out)
 
 
+def _is_anon_header(header: str) -> bool:
+    """True if the header ends in ``new T(...)`` with balanced parentheses, checked from the last ``new``.
+
+    ``new Thread(new Runnable() {`` -> the body belongs to ``new Runnable()``; ``try (X x = new X(f)) {``
+    ends in an unbalanced ``new X(f))`` and is a plain block.
+    """
+    for m in reversed(list(re.finditer(r"\bnew\s", header))):
+        tail = header[m.start():]
+        if _ANON_RE.fullmatch(tail.strip()) or _ANON_RE.match(tail):
+            return tail.count("(") == tail.count(")")
+    return False
+
+
 def scan_scopes(src: str) -> list[Scope]:
     code = blank_comments_and_literals(src)
     scopes: list[Scope] = []
@@ -138,8 +151,7 @@ def scan_scopes(src: str) -> list[Scope]:
             params: tuple[str, ...] = ()
             if header.endswith("->"):
                 kind, name = "block", ""
-            elif (am := _ANON_RE.search(header)) and am.group(0).count("(") == am.group(0).count(")"):
-                # balanced: ``try (X x = new X(f)) {`` ends in ``new X(f))`` and is not a class body
+            elif _is_anon_header(header):
                 kind, name = "anon", ANON
             elif m := _CLASS_RE.search(header):
                 kind, name = "class", m.group(1)
