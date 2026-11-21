@@ -58,8 +58,12 @@ def request_schema(sl: dict[str, Any] | None = None) -> dict[str, Any]:
     guard_ids = [e["id"] for e in sl["evidence"] if e["type"] == "guard"]
     props = out["properties"]
     # maxItems bounds arrays: small models otherwise loop ("E1", "E1", ...) until max_tokens
-    props["evidence_ids"] = {"type": "array", "items": {"type": "string", "enum": ids}, "minItems": 1,
-                             "maxItems": len(ids)}
+    props["evidence_ids"] = {
+        "type": "array",
+        "items": {"type": "string", "enum": ids},
+        "minItems": 1,
+        "maxItems": len(ids),
+    }
     props["quotes"]["items"]["properties"]["evidence_id"] = {"type": "string", "enum": ids}
     props["quotes"]["maxItems"] = 4
     props["taint_path"] = (
@@ -71,6 +75,24 @@ def request_schema(sl: dict[str, Any] | None = None) -> dict[str, Any]:
     rp["downgrade_guard_id"] = (
         {"type": ["string", "null"], "enum": [*guard_ids, None]} if guard_ids else {"type": "null"}
     )
+    # reason first, decide last: constrained decoding emits keys in schema order
+    order = [
+        "candidate_id",
+        "checks",
+        "reasoning",
+        "evidence_ids",
+        "quotes",
+        "taint_path",
+        "reachability",
+        "cwe",
+        "masvs",
+        "verdict",
+        "confidence",
+        "patch_suggestion",
+    ]
+    out["properties"] = {k: props[k] for k in order if k in props} | {
+        k: v for k, v in props.items() if k not in order
+    }
     return out
 
 

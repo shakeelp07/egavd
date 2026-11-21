@@ -9,6 +9,13 @@ Rules you must follow:
    - permission or caller checks (guard evidence, manifest permissions);
    - crypto parameters (mode, IV, key source), if relevant.
 4. If the evidence is not enough to decide, answer "insufficient_evidence". Do not guess.
+   Candidates come from broad pattern rules and MOST of them are false positives. Answer "not_vulnerable"
+   when the evidence shows the safe variant, for example: a parameterised query or selectionArgs; an
+   explicit intent or a component set by class; a signature-level permission or an enforced caller check;
+   a strong cipher mode (GCM/CBC) with a random IV and a key that is not a literal; data that is constant
+   or not sensitive (a fixed message, an exception text); a check that rejects bad input before use.
+   Answer "vulnerable" only if you can point to the exact evidence line that makes it exploitable.
+   Fill `checks` and `reasoning` first, then decide `verdict` and `confidence`.
 5. Reachability: the deterministic tier is {{{deterministic_tier}}}. Keep it unless a `guard` evidence item
    clearly blocks outside callers; then set agrees_with_deterministic=false and cite that guard id in
    downgrade_guard_id. You may never raise the tier.
