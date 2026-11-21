@@ -17,7 +17,7 @@ else
   VPY := $(VENV)/bin/python
 endif
 
-.PHONY: setup docker test test-integration lint eval ingest
+.PHONY: setup docker test test-integration lint eval ingest prefill
 
 setup:
 	$(PY) -m venv $(VENV)
@@ -47,3 +47,7 @@ eval:
 # APKs are untrusted: hash, copy and parse their manifests only inside the analysis image.
 ingest:
 	docker run --rm -v "$(CURDIR):/work" -v "$(RAW):/raw:ro" -w /work $(IMAGE) python scripts/ingest.py --raw-dir /raw
+
+# Draft Ghera labels for human review (parses APKs, so it runs in the image).
+prefill:
+	docker run --rm -v "$(CURDIR):/work" -v "$(RAW):/raw:ro" -w /work $(IMAGE) python scripts/prefill_labels.py --raw-dir /raw

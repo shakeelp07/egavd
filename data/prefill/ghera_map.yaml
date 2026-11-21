@@ -1,0 +1,130 @@
+# Ghera benchmark -> label class, used by scripts/prefill_labels.py (docs/DECISIONS.md).
+# Every benchmark folder must appear exactly once: under `benchmarks` or under `out_of_scope`.
+#   class_id / cwe : label class and CWEs (must be allowed by configs/default.yaml `classes`)
+#   anchor         : regex on the Java source line that is the root cause (searched in Benign*)
+#   file           : optional regex on the Java file name, to pick the right one when the anchor repeats
+#   component      : literal component name (only for APKs without source)
+# Labels are drafts until a human confirms them.
+
+benchmarks:
+  # --- Crypto ---
+  Crypto/BlockCipher-ECB-InformationExposure-Lean:
+    {class_id: weak_crypto, cwe: [CWE-327], anchor: 'Cipher\.getInstance\('}
+  Crypto/BlockCipher-NonRandomIV-InformationExposure-Lean:
+    {class_id: weak_crypto, cwe: [CWE-329], anchor: 'new IvParameterSpec\('}
+  Crypto/ConstantKey-ForgeryAttack-Lean:
+    {class_id: weak_crypto, cwe: [CWE-321], anchor: 'new SecretKeySpec\('}
+  Crypto/ExposedCredentials-InformationExposure-Lean:
+    {class_id: insecure_storage, cwe: [CWE-922], anchor: '\.setEntry\('}
+  Crypto/PBE-ConstantSalt-InformationExposure-Lean:
+    {class_id: weak_crypto, cwe: [CWE-327], anchor: 'new PBEKeySpec\('}
+
+  # --- ICC ---
+  ICC/DynamicRegBroadcastReceiver-UnrestrictedAccess-Lean:
+    {class_id: exported_component, cwe: [CWE-926], anchor: 'extends BroadcastReceiver'}
+  ICC/EmptyPendingIntent-PrivEscalation-Lean:
+    {class_id: intent_redirection, cwe: [CWE-926], anchor: 'PendingIntent\.get(Activity|Service|Broadcast)\('}
+  ICC/ImplicitPendingIntent-IntentHijack-Lean:
+    {class_id: intent_redirection, cwe: [CWE-926], anchor: 'PendingIntent\.get(Activity|Service|Broadcast)\('}
+  ICC/InadequatePathPermission-InformationExposure-Lean:
+    {class_id: exported_component, cwe: [CWE-926], anchor: 'extends ContentProvider'}
+  ICC/IncorrectHandlingImplicitIntent-UnauthorizedAccess-Lean:
+    {class_id: exported_component, cwe: [CWE-926], anchor: 'class SensitiveActivity'}
+  ICC/NoValidityCheckOnBroadcastMsg-UnintendedInvocation-Lean:
+    {class_id: exported_component, cwe: [CWE-926], anchor: 'extends BroadcastReceiver'}
+  ICC/UnprotectedBroadcastRecv-PrivEscalation-Fat:
+    {class_id: exported_component, cwe: [CWE-926], component: com.android.mms.transaction.SmsReceiver}
+  ICC/UnprotectedBroadcastRecv-PrivEscalation-Lean:
+    {class_id: exported_component, cwe: [CWE-926], anchor: 'extends BroadcastReceiver'}
+  ICC/WeakChecksOnDynamicInvocation-DataInjection-Lean:
+    {class_id: exported_component, cwe: [CWE-926], anchor: 'extends ContentProvider'}
+
+  # --- Networking ---
+  Networking/CheckValidity-InformationExposure-Lean:
+    {class_id: insecure_tls, cwe: [CWE-295], anchor: 'void checkServerTrusted\('}
+  Networking/IncorrectHostNameVerification-MITM-Lean:
+    {class_id: insecure_tls, cwe: [CWE-295], anchor: 'boolean verify\('}
+  Networking/InsecureSSLSocket-MITM-Lean:
+    {class_id: insecure_tls, cwe: [CWE-295], anchor: '\.createSocket\('}
+  Networking/InsecureSSLSocketFactory-MITM-Lean:
+    {class_id: insecure_tls, cwe: [CWE-295], anchor: 'getInsecure\('}
+  Networking/InvalidCertificateAuthority-MITM-Lean:
+    {class_id: insecure_tls, cwe: [CWE-295], anchor: 'void checkServerTrusted\('}
+  Networking/UnEncryptedSocketComm-MITM-Lean:
+    {class_id: cleartext_traffic, cwe: [CWE-319], anchor: 'new Socket\('}
+  Networking/UnpinnedCertificates-MITM-Lean:
+    {class_id: insecure_tls, cwe: [CWE-295], anchor: '\.openConnection\('}
+
+  # --- Permission ---
+  Permission/WeakPermission-UnauthorizedAccess-Lean:
+    {class_id: exported_component, cwe: [CWE-926], anchor: 'extends ContentProvider'}
+
+  # --- Storage ---
+  Storage/ExternalStorage-DataInjection-Lean:
+    {class_id: insecure_storage, cwe: [CWE-922], anchor: 'getExternal(StorageDirectory|FilesDir|StoragePublicDirectory)\('}
+  Storage/ExternalStorage-InformationLeak-Lean:
+    {class_id: insecure_storage, cwe: [CWE-312], anchor: 'getExternal(StorageDirectory|FilesDir|StoragePublicDirectory)\('}
+  Storage/InternalToExternalStorage-InformationLeak-Lean:
+    {class_id: insecure_storage, cwe: [CWE-922], anchor: 'getExternal(StorageDirectory|FilesDir|StoragePublicDirectory)\('}
+  Storage/SQLite-execSQL-Lean:
+    {class_id: sqli, cwe: [CWE-89], anchor: '\.execSQL\(', file: 'MiddleActivity\.java'}
+  Storage/SQLlite-RawQuery-SQLInjection-Lean:
+    {class_id: sqli, cwe: [CWE-89], anchor: '\.rawQuery\('}
+  Storage/SQLlite-SQLInjection-Lean:
+    {class_id: sqli, cwe: [CWE-89], anchor: '\.(query|update|delete)\(', file: 'MiddleActivity\.java'}
+
+  # --- System: runtime permission checks that grant too much ---
+  System/CheckCallingOrSelfPermission-PrivilegeEscalation-Lean:
+    {class_id: exported_component, cwe: [CWE-926], anchor: 'checkCallingOrSelfPermission\('}
+  System/CheckPermission-PrivilegeEscalation-Lean:
+    {class_id: exported_component, cwe: [CWE-926], anchor: 'checkPermission\(', file: 'MyService\.java'}
+  System/EnforceCallingOrSelfPermission-PrivilegeEscalation-Lean:
+    {class_id: exported_component, cwe: [CWE-926], anchor: 'enforceCallingOrSelfPermission\('}
+  System/EnforcePermission-PrivilegeEscalation-Lean:
+    {class_id: exported_component, cwe: [CWE-926], anchor: 'enforcePermission\('}
+
+  # --- Web ---
+  Web/HttpConnection-MITM-Lean:
+    {class_id: cleartext_traffic, cwe: [CWE-319], anchor: '\.openConnection\('}
+  Web/JavaScriptExecution-CodeInjection-Lean:
+    {class_id: webview, cwe: [CWE-749], anchor: 'setJavaScriptEnabled\(true\)'}
+  Web/UnsafeIntentURLImpl-InformationExposure-Lean:
+    {class_id: intent_redirection, cwe: [CWE-940], anchor: 'Intent\.parseUri\('}
+  Web/WebView-CookieOverwrite-Lean:
+    {class_id: webview, cwe: [CWE-749], anchor: 'CookieManager\.getInstance\('}
+  Web/WebView-NoUserPermission-InformationExposure-Lean:
+    {class_id: webview, cwe: [CWE-749], anchor: 'addJavascriptInterface\('}
+  Web/WebViewAllowContentAccess-UnauthorizedFileAccess-Lean:
+    {class_id: webview, cwe: [CWE-749], anchor: 'setJavaScriptEnabled\(true\)'}
+  Web/WebViewAllowFileAccess-UnauthorizedFileAccess-Lean:
+    {class_id: webview, cwe: [CWE-749], anchor: 'setJavaScriptEnabled\(true\)'}
+  Web/WebViewIgnoreSSLWarning-MITM-Lean:
+    {class_id: insecure_tls, cwe: [CWE-295], anchor: 'void onReceivedSslError\('}
+  Web/WebViewInterceptRequest-MITM-Lean:
+    {class_id: webview, cwe: [CWE-749], anchor: 'shouldInterceptRequest\('}
+  Web/WebViewLoadDataWithBaseUrl-UnauthorizedFileAccess-Lean:
+    {class_id: webview, cwe: [CWE-749], anchor: 'loadDataWithBaseURL\('}
+  Web/WebViewOverrideUrl-MITM-Lean:
+    {class_id: webview, cwe: [CWE-749], anchor: 'boolean shouldOverrideUrlLoading\('}
+  Web/WebViewProceed-UnauthorizedAccess-Lean:
+    {class_id: webview, cwe: [CWE-749], anchor: 'void onReceivedHttpAuthRequest\('}
+
+out_of_scope:
+  ICC/FragmentInjection-PrivEscalation-Lean: CWE-470 fragment injection; no class fits
+  ICC/HighPriority-ActivityHijack-Lean: activity hijack via intent-filter priority; no class fits
+  ICC/OrderedBroadcast-DataInjection-Lean: broadcast ordering; no single root-cause method
+  ICC/StickyBroadcast-DataInjection-Lean: sticky broadcast; no single root-cause method
+  ICC/TaskAffinity-ActivityHijack-Lean: task affinity; manifest/UI behaviour, no class fits
+  ICC/TaskAffinity-LauncherActivity-PhishingAttack-Lean: task affinity; no class fits
+  ICC/TaskAffinity-PhishingAttack-Lean: task affinity; no class fits
+  ICC/TaskAffinityAndReparenting-PhishingAndDoSAttack-Lean: task affinity; no class fits
+  ICC/UnhandledException-DOS-Lean: denial of service; no class fits
+  Networking/OpenSocket-InformationLeak-Lean: listening port, not cleartext transport
+  NonAPI/MergeManifest-UnintendedBehavior-Lean: build-time manifest merge; no class fits
+  NonAPI/OutdatedLibrary-DirectoryTraversal-Lean: vulnerable dependency; no class fits
+  Permission/UnnecesaryPerms-PrivEscalation-Lean: over-privilege; no class fits
+  Storage/InternalStorage-DirectoryTraversal-Lean: CWE-22 path traversal; no class fits
+  System/ClipboardUse-InformationExposure-Lean: clipboard; no class fits
+  System/DynamicCodeLoading-CodeInjection-Lean: dynamic code loading; no class fits
+  System/UniqueIDs-IdentityLeak-Lean: device identifiers; no class fits
+  TemplateCategory/TemplateBenchmark: Ghera's template for new benchmarks, not a vulnerability
