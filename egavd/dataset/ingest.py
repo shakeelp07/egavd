@@ -34,7 +34,7 @@ ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 MAX_MANIFEST_BYTES = 8 * 1024 * 1024  # refuse to inflate larger manifests (zip-bomb guard)
 INDEX_COLUMNS = ("sha256", "source", "app_name", "version", "family", "has_source", "variant", "package",
                  "raw_path")
-SKIP_ROOTS = frozenset({"standards"})
+SKIP_ROOTS = frozenset({"standards", "diva-android"})  # diva dropped (docs/DECISIONS.md)
 
 Source = Literal["ghera", "droidbench", "iccbench", "diva", "insecurebank", "mastg", "fdroid", "other"]
 Variant = Literal["benign", "secure", "malicious", ""]
@@ -132,17 +132,12 @@ def _vulstotal(raw: Path, parts: tuple[str, ...]) -> Classified:
     return Classified("other", f"vulstotal/{stem}", "", False)
 
 
-def _diva(raw: Path, parts: tuple[str, ...]) -> Classified:
-    return Classified("diva", "diva", "benign", True)
-
-
 _ROOTS = {
     "ghera": _ghera,
     "droidbench": _droidbench,
     "icc-bench": _iccbench,
     "insecurebankv2": _insecurebank,
     "vulstotal": _vulstotal,
-    "diva-android": _diva,
 }
 
 
