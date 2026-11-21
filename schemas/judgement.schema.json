@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "judgement.schema.json",
+  "title": "LLM judge output per candidate (judgements/<candidate_id>.json)",
+  "type": "object",
+  "required": ["candidate_id", "model", "status", "raw_response", "parsed", "error", "cache_key", "attempts"],
+  "additionalProperties": false,
+  "properties": {
+    "candidate_id": {"type": "string"},
+    "model": {"type": "string"},
+    "status": {"type": "string", "enum": ["ok", "parse_failed", "llm_error"]},
+    "raw_response": {"type": "string"},
+    "parsed": {"type": ["object", "null"], "description": "A finding (schemas/finding.schema.json) when status is ok"},
+    "error": {"type": ["string", "null"]},
+    "cache_key": {"type": ["string", "null"]},
+    "attempts": {"type": "integer", "minimum": 0},
+    "prompt_tokens": {"type": ["integer", "null"]},
+    "completion_tokens": {"type": ["integer", "null"]},
+    "duration_s": {"type": ["number", "null"]}
+  }
+}

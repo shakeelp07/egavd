@@ -95,11 +95,11 @@ file and lines; the integration test on 3 Ghera APKs passes.
 (**USER** confirms the root cause is inside at least 90% of them).
 
 ## M6: LLM judge (weeks 12–17)
-- [ ] `reasoning/llm_client.py`: OpenAI-compatible client (vLLM local, or a hosted API). Use guided/structured JSON
+- [x] `reasoning/llm_client.py`: OpenAI-compatible client (vLLM local, or a hosted API). Use guided/structured JSON
       output against `schemas/finding.schema.json`, temperature 0, a seed when supported, and a disk cache.
-- [ ] `reasoning/judge.py`: render `egavd/reasoning/prompts/judge.md` with the slice and standards, call the model,
+- [x] `reasoning/judge.py`: render `egavd/reasoning/prompts/judge.md` with the slice and standards, call the model,
       and parse and validate the result. On invalid JSON, retry once with the error message, then record `parse_failed`.
-- [ ] Verdicts: `vulnerable | not_vulnerable | insufficient_evidence`. The model must state what it checked for
+- [x] Verdicts: `vulnerable | not_vulnerable | insufficient_evidence`. The model must state what it checked for
       sanitisation, permission checks and crypto parameters.
 - [ ] The model may propose a reachability **downgrade** only by citing a `guard` evidence ID.
 - [ ] Optional (only if time remains before the week-18 gate): a GraphCodeBERT/GNN scorer in `reasoning/scorer/`.

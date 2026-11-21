@@ -147,6 +147,26 @@ def batch(split: str = "val", config: str = "configs/default.yaml", stage: str =
             write_status(paths, sha, stages)
         typer.echo(f"slices={total}")
         return
+    if stage == "judge":
+        from egavd.extract.pipeline import read_status, write_status
+        from egavd.reasoning.judge import run_judging
+        from egavd.reasoning.llm_client import LLMClient
+
+        client = LLMClient(cfg.llm)
+        totals: dict[str, int] = {}
+        for sha, _ in split_apks(split):
+            paths = run.apk(sha)
+            st = read_status(paths)
+            if not st:
+                continue
+            counts = run_judging(paths, cfg, client, force=force)
+            stages = dict(st["stages"])
+            stages["judge"] = {"usable": True, **counts}
+            write_status(paths, sha, stages)
+            for k, v in counts.items():
+                totals[k] = totals.get(k, 0) + v
+        typer.echo(" ".join(f"{k}={v}" for k, v in sorted(totals.items())))
+        return
     raise typer.Exit(code=_todo(f"batch --stage {stage}"))
 
 

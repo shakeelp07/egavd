@@ -344,7 +344,26 @@ class ManifestFindings(Record):
     findings: list[ManifestFinding]
 
 
+# --- judgement.schema.json ------------------------------------------------------------------------
+
+
+class Judgement(Record):
+    SCHEMA: ClassVar[str] = "judgement"
+
+    candidate_id: str
+    model: str
+    status: Literal["ok", "parse_failed", "llm_error"]
+    raw_response: str
+    parsed: dict[str, Any] | None
+    error: str | None
+    cache_key: str | None
+    attempts: int = Field(ge=0)
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+    duration_s: float | None = None
+
+
 ALL_RECORDS: tuple[type[Record], ...] = (
-    CallGraph, Candidate, Finding, FlowDroidPaths, Label, Manifest, ManifestFindings, Method, Reachability,
-    Slice, Status, StringRef,
+    CallGraph, Candidate, Finding, FlowDroidPaths, Judgement, Label, Manifest, ManifestFindings, Method,
+    Reachability, Slice, Status, StringRef,
 )

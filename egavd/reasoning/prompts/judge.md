@@ -9,23 +9,23 @@ Rules you must follow:
    - permission or caller checks (guard evidence, manifest permissions);
    - crypto parameters (mode, IV, key source), if relevant.
 4. If the evidence is not enough to decide, answer "insufficient_evidence". Do not guess.
-5. Reachability: the deterministic tier is {{deterministic_tier}}. Keep it unless a `guard` evidence item
+5. Reachability: the deterministic tier is {{{deterministic_tier}}}. Keep it unless a `guard` evidence item
    clearly blocks outside callers; then set agrees_with_deterministic=false and cite that guard id in
    downgrade_guard_id. You may never raise the tier.
 6. Output JSON only, matching the provided schema.
 
 Candidate
-- id: {{candidate_id}}
-- class: {{class_id}} (allowed CWEs: {{allowed_cwes}})
-- produced by: {{producer}} rule {{rule_id}}
+- id: {{{candidate_id}}}
+- class: {{{class_id}}} (allowed CWEs: {{{allowed_cwes}}})
+- produced by: {{{producer}}} rule {{{rule_id}}}
 
 Evidence
 {{#evidence}}
-[{{id}}] ({{type}}{{#method}} · {{method}}{{/method}}{{#xml_path}} · {{xml_path}}{{/xml_path}})
-{{text}}
+[{{{id}}}] ({{{type}}}{{#method}} · {{{method}}}{{/method}}{{#xml_path}} · {{{xml_path}}}{{/xml_path}})
+{{{text}}}
 {{/evidence}}
 
 Relevant standards
 {{#standards}}
-[{{id}}] {{standard_ref}}: {{text}}
+[{{{id}}}] {{{standard_ref}}}: {{{text}}}
 {{/standards}}
