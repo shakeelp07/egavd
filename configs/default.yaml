@@ -23,6 +23,7 @@ classes:   # class_id -> allowed CWEs (verifier E_CWE_INVALID uses this)
   webview: [CWE-749, CWE-79]
   hardcoded_secret: [CWE-798]
   intent_redirection: [CWE-926, CWE-940]
+  cleartext_traffic: [CWE-319]
 
 reachability:
   enabled: true

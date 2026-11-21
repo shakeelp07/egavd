@@ -12,6 +12,7 @@
 | `webview` | JS interface, file access, loadUrl from intent | CWE-749, CWE-79 | MASVS-PLATFORM |
 | `hardcoded_secret` | Hardcoded keys/tokens | CWE-798 | MASVS-STORAGE |
 | `intent_redirection` | Untrusted Intent forwarded | CWE-926, CWE-940 | MASVS-PLATFORM |
+| `cleartext_traffic` | Unencrypted HTTP/socket traffic, `usesCleartextTraffic`, permissive network security config | CWE-319 | MASVS-NETWORK |
 
 ## Matching rule
 A predicted finding is a **true positive** if it matches an unmatched label on the same APK with:
