@@ -41,8 +41,41 @@ def check_config(config: str = "configs/default.yaml") -> None:
 
 @app.command()
 def run(apk: str, config: str = "configs/default.yaml", out: str = "runs/dev") -> None:
-    """Run the full pipeline on one APK (implemented across M2-M7)."""
-    raise typer.Exit(code=_todo("run"))
+    """Run the full pipeline on one APK: extract, analysis, reachability, slice, judge, verify, report."""
+    import threading
+
+    from egavd.analysis.flowdroid import load_categories
+    from egavd.analysis.pipeline import analyze_apk
+    from egavd.extract.pipeline import extract_apk, read_status, write_status
+    from egavd.grounding.rag import default_retriever
+    from egavd.grounding.slicer import run_slicing
+    from egavd.reachability.tiers import run_reachability
+    from egavd.reasoning.judge import run_judging
+    from egavd.reasoning.llm_client import LLMClient
+    from egavd.verify.citation_verifier import run_verification
+    from egavd.verify.report import write_report
+
+    cfg = _load(config)
+    rp = RunPaths(Path(out))
+    started = utc_now()
+    st = extract_apk(Path(apk), rp, cfg)
+    sha = st["apk_sha256"]
+    paths = rp.apk(sha)
+    if not st["complete"]:
+        log.error("%s: extraction incomplete; see %s", sha[:12], paths.status)
+        raise typer.Exit(code=1)
+    analyze_apk(Path(apk), rp, sha, cfg, load_categories(), threading.Semaphore(1))
+    stages = dict((read_status(paths) or {"stages": {}})["stages"])
+    stages["reachability"] = {"usable": True, **run_reachability(paths, cfg.reachability.max_path_depth)}
+    retriever = default_retriever(cfg.grounding.rag.corpus_dir) if cfg.grounding.rag.enabled else None
+    stages["slice"] = {"usable": True, "slices": run_slicing(paths, cfg, retriever)}
+    stages["judge"] = {"usable": True, **run_judging(paths, cfg, LLMClient(cfg.llm))}
+    stages["verify"] = {"usable": True, **run_verification(paths, sha, cfg.classes,
+                                                           tuple(cfg.verify.soft_checks), cfg.verify.enabled)}
+    stages["report"] = {"usable": True, **write_report(paths, sha)}
+    write_status(paths, sha, stages)
+    write_run_json(rp, cfg, started_at=started, ended_at=utc_now(), extra={"stage": "run", "apk": sha})
+    typer.echo(f"{sha}: report at {paths.report_html}")
 
 
 def _load(config: str) -> Config:
