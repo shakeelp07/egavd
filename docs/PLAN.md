@@ -26,7 +26,7 @@ Legend: `[ ]` todo · `[x]` done · **(USER)** = needs a human (data download, l
       apps with Gradle inside Docker (`scripts/build_ghera.sh`).
 - [x] `scripts/ingest.py`: copy each APK to `data/apks/<sha256>.apk` and write `data/apk_index.csv`
       (sha256, source, app_name, version, family, has_source).
-- [ ] Label format = `schemas/label.schema.json`. Write `scripts/validate_labels.py`.
+- [x] Label format = `schemas/label.schema.json`. Write `scripts/validate_labels.py`.
 - [ ] **(USER, with assist)** Label method-level ground truth. Claude Code can pre-fill candidate labels from
       Ghera/DroidBench READMEs, but a human confirms each one. Include each vulnerable app's secure twin.
 - [ ] Reachability tier label for every vulnerable instance (T1/T2/T3, `docs/REACHABILITY.md`).

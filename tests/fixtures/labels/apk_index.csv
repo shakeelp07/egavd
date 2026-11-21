@@ -1,0 +1,4 @@
+sha256,source,app_name,version,family,has_source,variant,package,raw_path
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,ghera,ecb-benign,1.0,ghera/Crypto/ECB-Lean,true,benign,edu.ksu.cs.benign,ghera/Crypto/ECB-Lean/Benign/b.apk
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,ghera,ecb-secure,1.0,ghera/Crypto/ECB-Lean,true,secure,edu.ksu.cs.secure,ghera/Crypto/ECB-Lean/Secure/s.apk
+cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc,ghera,ecb-malicious,1.0,ghera/Crypto/ECB-Lean,true,malicious,edu.ksu.cs.malicious,ghera/Crypto/ECB-Lean/Malicious/m.apk
