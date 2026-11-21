@@ -240,7 +240,7 @@ def render_tables(r: dict[str, Any]) -> str:
         "",
         f"deterministic: {rt['deterministic']}",
         "",
-        f"naive exported⇒reachable: {rt['naive_exported_baseline']}",
+        f"naive exported=>reachable: {rt['naive_exported_baseline']}",
         "",
         "## Cost",
         "",
