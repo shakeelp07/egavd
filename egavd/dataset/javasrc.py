@@ -61,8 +61,10 @@ def blank_comments_and_literals(src: str, *, literals: bool = True) -> str:
 class Scope:
     kind: str  # class | anon | method | block
     name: str
-    start: int
+    start: int  # offset of the opening brace
     end: int  # offset of the closing brace (or len(src) if unbalanced)
+    header_start: int = 0  # offset where the declaration header begins
+    params: tuple[str, ...] = ()  # simple parameter type names, for methods
 
 
 @dataclass(frozen=True)
@@ -71,20 +73,69 @@ class Location:
     class_path: tuple[str, ...]  # named classes and ANON markers, outermost first
     method: str | None  # None when the offset is not inside a method body
     line: int
+    params: tuple[str, ...] | None = None  # simple parameter types of ``method``
+    span: tuple[int, int] = (0, 0)  # first/last line of the innermost method (or class) declaration
 
     @property
     def top_class(self) -> str:
         return f"{self.package}.{self.class_path[0]}" if self.package else self.class_path[0]
 
 
+def _split_top(text: str, sep: str = ",") -> list[str]:
+    parts: list[str] = []
+    cur: list[str] = []
+    depth = 0
+    for ch in text:
+        if ch in "<([":
+            depth += 1
+        elif ch in ">)]":
+            depth -= 1
+        if ch == sep and depth == 0:
+            parts.append("".join(cur))
+            cur = []
+        else:
+            cur.append(ch)
+    if "".join(cur).strip():
+        parts.append("".join(cur))
+    return parts
+
+
+def simple_type(t: str) -> str:
+    """``java.util.List<String>`` -> ``List``; ``a.Outer.Inner[]`` -> ``Inner[]``; ``T...`` -> ``T[]``."""
+    t = re.sub(r"@\w+(?:\([^()]*\))?", "", t)
+    while re.search(r"<[^<>]*>", t):
+        t = re.sub(r"<[^<>]*>", "", t)
+    t = t.replace("...", "[]").replace(" ", "")
+    dims = t.count("[]")
+    base = t.replace("[]", "")
+    return re.split(r"[.$]", base)[-1] + "[]" * dims
+
+
+def parse_params(header: str) -> tuple[str, ...]:
+    """Simple parameter type names from a method header such as ``void f(final List<A> a, int[] b)``."""
+    m = re.search(r"\((.*)\)", header, re.S)
+    if not m or not m.group(1).strip():
+        return ()
+    out = []
+    for p in _split_top(m.group(1)):
+        p = re.sub(r"@\w+(?:\([^()]*\))?|\bfinal\b", " ", p).strip()
+        p = re.sub(r"\s*\.\.\.\s*", "... ", p)
+        typ = p.rsplit(None, 1)[0] if len(p.split()) > 1 else p
+        out.append(simple_type(typ))
+    return tuple(out)
+
+
 def scan_scopes(src: str) -> list[Scope]:
     code = blank_comments_and_literals(src)
     scopes: list[Scope] = []
-    stack: list[tuple[str, str, int]] = []
+    stack: list[tuple[str, str, int, int, tuple[str, ...]]] = []
     last = 0  # offset just after the last ; { or }
     for i, c in enumerate(code):
         if c == "{":
-            header = code[last:i].strip()
+            raw = code[last:i]
+            header = raw.strip()
+            hstart = last + len(raw) - len(raw.lstrip())
+            params: tuple[str, ...] = ()
             if header.endswith("->"):
                 kind, name = "block", ""
             elif _ANON_RE.search(header):
@@ -94,19 +145,24 @@ def scan_scopes(src: str) -> list[Scope]:
             elif (m := _METHOD_RE.search(header)) and m.group(1) not in _KEYWORDS and not re.search(
                     r"\bnew\s+$", header[:m.start()]):
                 kind, name = "method", m.group(1)
+                params = parse_params(m.group(0))
             else:
                 kind, name = "block", ""
-            stack.append((kind, name, i))
+            stack.append((kind, name, i, hstart, params))
             last = i + 1
         elif c == "}":
             if stack:
-                kind, name, start = stack.pop()
-                scopes.append(Scope(kind, name, start, i))
+                kind, name, start, hstart, params = stack.pop()
+                scopes.append(Scope(kind, name, start, i, hstart, params))
             last = i + 1
         elif c == ";":
             last = i + 1
-    scopes.extend(Scope(kind, name, start, len(code)) for kind, name, start in stack)
+    scopes.extend(Scope(k, n, st, len(code), hs, ps) for k, n, st, hs, ps in stack)
     return sorted(scopes, key=lambda s: s.start)
+
+
+def _line(src: str, offset: int) -> int:
+    return src.count("\n", 0, offset) + 1
 
 
 def locate(src: str, offset: int, scopes: list[Scope] | None = None) -> Location | None:
@@ -118,16 +174,19 @@ def locate(src: str, offset: int, scopes: list[Scope] | None = None) -> Location
         return None
     methods = [s for s in enclosing if s.kind == "method"]
     method = None
+    params: tuple[str, ...] | None = None
     path_end = len(enclosing)
+    inner = classes[-1]
     if methods:
         inner = methods[-1]
-        method = inner.name
+        method, params = inner.name, inner.params
         path_end = enclosing.index(inner)
     class_path = tuple(s.name for s in enclosing[:path_end] if s.kind in ("class", "anon"))
     if method is not None and class_path and method == class_path[-1]:
         method = "<init>"
     pkg = _PACKAGE_RE.search(blank_comments_and_literals(src))
-    return Location(pkg.group(1) if pkg else "", class_path, method, src.count("\n", 0, offset) + 1)
+    return Location(pkg.group(1) if pkg else "", class_path, method, _line(src, offset), params,
+                    (_line(src, inner.header_start), _line(src, inner.end)))
 
 
 def find_anchor(src: str, pattern: re.Pattern[str]) -> list[tuple[Location, str]]:

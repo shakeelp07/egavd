@@ -44,3 +44,14 @@ def test_nested_class_and_braces_in_literals() -> None:
 def test_declaration_anchor_resolves_into_body() -> None:
     assert _hits(r"extends BroadcastReceiver") == [(("Sample", "Receiver"), None, 30)]
     assert _hits(r"void onClick\(") == [(("Sample", ANON), "onClick", 21)]
+
+
+def test_parse_params_and_spans() -> None:
+    from egavd.dataset.javasrc import parse_params, simple_type
+
+    assert parse_params("void f(final java.util.Map<String, List<Integer>> m, int[] a, String... s)") == (
+        "Map", "int[]", "String[]")
+    assert parse_params("void f()") == ()
+    assert simple_type("Outer.Inner") == "Inner" and simple_type("a.B$C[]") == "C[]"
+    (loc, _), = find_anchor(SRC, re.compile(r"\.execSQL\("))
+    assert loc.params == ("Context", "Intent") and loc.span == (31, 37)

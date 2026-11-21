@@ -27,6 +27,7 @@ from egavd.dataset.prefill import (
     load_ghera_map,
     prefill_ghera,
 )
+from egavd.dataset.review import render_review_html
 
 log = logging.getLogger("prefill_labels")
 
@@ -39,6 +40,7 @@ def main(
     config: Annotated[Path, typer.Option(help="Config with the class list")] = Path("configs/default.yaml"),
     out: Annotated[Path, typer.Option(help="Draft labels JSONL")] = Path("data/labels.draft.jsonl"),
     review_dir: Annotated[Path, typer.Option(help="Where review files go")] = Path("data/review"),
+    previous: Annotated[Path | None, typer.Option(help="Earlier review CSV to carry comments from")] = None,
 ) -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     raw = raw_dir or Path(os.environ.get("EGAVD_RAW_DIR", "data/raw"))
@@ -57,7 +59,18 @@ def main(
     res = prefill_ghera(raw, records, ghera_map, loader)
     store.write_jsonl(out, res.labels, "label")
 
+    if previous is not None:
+        with previous.open(encoding="utf-8-sig", newline="") as fh:
+            prev = {r["label_id"]: r for r in csv.DictReader(fh)}
+        for row in res.review:
+            old_row = prev.get(row["label_id"])
+            if old_row and old_row.get("location") == row["location"]:
+                row["round1_decision"] = old_row.get("decision", "")
+                row["round1_comment"] = old_row.get("comment", "")
+
     review_dir.mkdir(parents=True, exist_ok=True)
+    html_page = render_review_html(raw, res)
+    (review_dir / "ghera_review.html").write_text(html_page, encoding="utf-8", newline="\n")
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=REVIEW_COLUMNS, lineterminator="\n")
     w.writeheader()

@@ -140,3 +140,22 @@ def test_map_validation_and_coverage(tmp_path: Path) -> None:
 def test_repo_map_is_valid() -> None:
     gm = load_ghera_map(ROOT / "data" / "prefill" / "ghera_map.yaml", CLASSES)
     assert len(gm.benchmarks) + len(gm.out_of_scope) == 62
+
+
+def test_overloads_resolved_by_parameter_types(tmp_path: Path) -> None:
+    from egavd.dataset.javasrc import find_anchor
+    from egavd.dataset.prefill import resolve_method
+
+    src = """package p;
+class C {
+    boolean go(WebView w, String u) { return a(); }
+    boolean go(WebView w, WebResourceRequest r) { return a(); }
+}
+"""
+    s1 = "<p.C: boolean go(android.webkit.WebView,java.lang.String)>"
+    s2 = "<p.C: boolean go(android.webkit.WebView,android.webkit.WebResourceRequest)>"
+    view = ApkView([DexMethod("p.C", "go", s1), DexMethod("p.C", "go", s2)], frozenset())
+    import re as _re
+
+    hits = find_anchor(src, _re.compile(r"boolean go\("))
+    assert [resolve_method(loc, view) for loc, _ in hits] == [[s1], [s2]]

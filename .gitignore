@@ -13,3 +13,4 @@ data/standards/
 .mypy_cache/
 .ruff_cache/
 .pytest_cache/
+data/review/*.html

@@ -17,8 +17,8 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, ConfigDict, model_validator
 
-from egavd.dataset.ingest import ApkRecord
-from egavd.dataset.javasrc import ANON, Location, find_anchor
+from egavd.dataset.ingest import ANDROID_NS, ApkRecord
+from egavd.dataset.javasrc import ANON, Location, find_anchor, simple_type
 from egavd.extract.soot import class_name_from_dalvik, soot_signature
 
 log = logging.getLogger(__name__)
@@ -103,6 +103,8 @@ class DexMethod:
 class ApkView:
     methods: list[DexMethod]
     components: frozenset[str]  # manifest activities/services/receivers/providers
+    manifest: dict[str, str] = field(default_factory=dict)  # component name -> its manifest XML
+    target_sdk: int | None = None
 
     @property
     def classes(self) -> frozenset[str]:
@@ -126,7 +128,19 @@ def load_apk_view(apk: Path) -> ApkView:  # pragma: no cover - needs androguard 
                 methods.append(DexMethod(class_name_from_dalvik(cname), m.get_name(),
                                          soot_signature(cname, m.get_name(), m.get_descriptor())))
     comps = [*a.get_activities(), *a.get_services(), *a.get_receivers(), *a.get_providers()]
-    return ApkView(sorted(set(methods), key=lambda d: d.signature), frozenset(comps))
+    manifest: dict[str, str] = {}
+    root = a.get_android_manifest_xml()
+    pkg = a.get_package() or ""
+    if root is not None:
+        from lxml import etree
+
+        for el in root.iter("activity", "activity-alias", "service", "receiver", "provider"):
+            name = el.get(f"{ANDROID_NS}name") or ""
+            full = pkg + name if name.startswith(".") else (name if "." in name else f"{pkg}.{name}")
+            manifest[full] = etree.tostring(el, pretty_print=True).decode()
+    sdk = a.get_target_sdk_version()
+    return ApkView(sorted(set(methods), key=lambda d: d.signature), frozenset(comps), manifest,
+                   int(sdk) if sdk else None)
 
 
 # --- resolution -------------------------------------------------------------------------------------
@@ -149,11 +163,22 @@ def named_class(loc: Location) -> str:
     return "$".join([head, *path[1:]])
 
 
+def soot_param_types(sig: str) -> tuple[str, ...]:
+    inside = sig[sig.index("(") + 1:sig.rindex(")")]
+    return tuple(simple_type(p) for p in inside.split(",")) if inside else ()
+
+
 def resolve_method(loc: Location, view: ApkView) -> list[str]:
+    """Soot signatures for ``loc``'s method; overloads are told apart by simple parameter type names."""
     if loc.method is None:
         return []
     rx = class_regex(loc)
-    return sorted({m.signature for m in view.methods if m.name == loc.method and rx.fullmatch(m.class_name)})
+    sigs = sorted({m.signature for m in view.methods if m.name == loc.method and rx.fullmatch(m.class_name)})
+    if loc.params is not None and len(sigs) > 1:
+        exact = [s for s in sigs if soot_param_types(s) == loc.params]
+        if exact:
+            return exact
+    return sigs
 
 
 # --- sources ----------------------------------------------------------------------------------------
@@ -209,6 +234,9 @@ class Draft:
     component: str | None
     source_ref: str
     snippet: str
+    file: str | None = None  # raw-relative Java file the label points into
+    line: int = 0
+    span: tuple[int, int] = (0, 0)
 
     @property
     def location(self) -> str:
@@ -219,11 +247,13 @@ class Draft:
 class PrefillResult:
     labels: list[dict[str, Any]] = field(default_factory=list)
     review: list[dict[str, str]] = field(default_factory=list)
+    drafts: dict[str, tuple[str, Draft]] = field(default_factory=dict)  # label_id -> (benchmark, draft)
+    views: dict[str, ApkView] = field(default_factory=dict)  # sha256 -> parsed APK
     misses: list[str] = field(default_factory=list)
 
 
 REVIEW_COLUMNS = ("label_id", "benchmark", "variant", "class_id", "cwe", "location", "source_ref", "snippet",
-                  "readme_summary", "decision", "comment")
+                  "readme_summary", "decision", "comment", "round1_decision", "round1_comment")
 
 
 def _variant_dir(raw_dir: Path, apk: ApkRecord) -> Path | None:
@@ -271,8 +301,12 @@ def _drafts_for(raw_dir: Path, bench: str, entry: MapEntry, apks: list[ApkRecord
             # anchor still matches there, otherwise point back to the vulnerable line.
             for d in same:
                 mine = own_by_loc.get(d.location)
-                d.source_ref, d.snippet = ((mine.source_ref, mine.snippet) if mine
-                                           else (f"fixed version of {d.source_ref}", ""))
+                if mine:
+                    d.source_ref, d.snippet, d.file, d.line, d.span = (
+                        mine.source_ref, mine.snippet, mine.file, mine.line, mine.span)
+                else:
+                    d.source_ref, d.snippet, d.file, d.line, d.span = (
+                        f"fixed version of {d.source_ref}", "", None, 0, (0, 0))
         else:
             same = own
         if not same:
@@ -289,7 +323,8 @@ def _resolve_hits(bench: str, a: ApkRecord, entry: MapEntry, hits: list[Hit], v:
         if manifest_only:
             comp = named_class(h.loc)
             if comp in v.components or comp in v.classes:
-                out.setdefault(comp, Draft(a, entry.class_id, entry.cwe, None, comp, ref, h.snippet))
+                out.setdefault(comp, Draft(a, entry.class_id, entry.cwe, None, comp, ref, h.snippet, h.file,
+                                           h.loc.line, h.loc.span))
             else:
                 misses.append(f"{bench} [{a.variant}] {a.app_name}: class {comp} not in APK ({ref})")
             continue
@@ -298,7 +333,8 @@ def _resolve_hits(bench: str, a: ApkRecord, entry: MapEntry, hits: list[Hit], v:
             misses.append(f"{bench} [{a.variant}] {a.app_name}: {h.loc.method} in {named_class(h.loc)} "
                           f"not in dex ({ref})")
         for s in sigs:
-            out.setdefault(s, Draft(a, entry.class_id, entry.cwe, s, None, ref, h.snippet))
+            out.setdefault(s, Draft(a, entry.class_id, entry.cwe, s, None, ref, h.snippet, h.file, h.loc.line,
+                                    h.loc.span))
     return list(out.values())
 
 
@@ -337,14 +373,17 @@ def prefill_ghera(raw_dir: Path, index: Iterable[ApkRecord], gmap: GheraMap,
             "method_signature": d.method_signature, "sink_api": None, "manifest_xml_path": None,
             "reachability_tier": None, "notes": note, "labelled_by": "prefill", "confirmed": False,
         })
+        res.drafts[lid] = (bench, d)
         res.review.append({
             "label_id": lid, "benchmark": bench, "variant": d.apk.variant if vuln else "secure (fixed)",
             "class_id": d.class_id, "cwe": " ".join(d.cwe), "location": d.location,
             "source_ref": d.source_ref, "snippet": d.snippet,
             "readme_summary": readme_summary(raw_dir / "ghera" / bench), "decision": "", "comment": "",
+            "round1_decision": "", "round1_comment": "",
         })
     res.labels.sort(key=lambda lab: (lab["family"], not lab["is_vulnerable"], lab["apk_sha256"],
                                      lab["label_id"]))
+    res.views = cache
     order = {lab["label_id"]: i for i, lab in enumerate(res.labels)}
     res.review.sort(key=lambda r: order[r["label_id"]])
     return res
