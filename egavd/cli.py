@@ -167,6 +167,33 @@ def batch(split: str = "val", config: str = "configs/default.yaml", stage: str =
                 totals[k] = totals.get(k, 0) + v
         typer.echo(" ".join(f"{k}={v}" for k, v in sorted(totals.items())))
         return
+    if stage in ("verify", "report"):
+        from egavd.extract.pipeline import read_status, write_status
+        from egavd.verify.citation_verifier import run_verification
+        from egavd.verify.report import write_report
+
+        totals = {}
+        for sha, _ in split_apks(split):
+            paths = run.apk(sha)
+            st = read_status(paths)
+            if not st or not paths.candidates.is_file():
+                continue
+            stages = dict(st["stages"])
+            try:
+                if stage == "verify":
+                    counts = run_verification(paths, sha, cfg.classes, tuple(cfg.verify.soft_checks),
+                                              enabled=cfg.verify.enabled)
+                else:
+                    counts = write_report(paths, sha)
+                stages[stage] = {"usable": True, **counts}
+                for k, v in counts.items():
+                    totals[k] = totals.get(k, 0) + v
+            except Exception as exc:  # golden rule 6
+                log.exception("%s: %s failed", sha[:8], stage)
+                stages[stage] = {"usable": False, "post_error": f"{type(exc).__name__}: {exc}"[-2000:]}
+            write_status(paths, sha, stages)
+        typer.echo(" ".join(f"{k}={v}" for k, v in sorted(totals.items())))
+        return
     raise typer.Exit(code=_todo(f"batch --stage {stage}"))
 
 

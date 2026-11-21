@@ -363,7 +363,33 @@ class Judgement(Record):
     duration_s: float | None = None
 
 
+# --- verified_finding.schema.json -----------------------------------------------------------------
+
+
+class CheckOutcome(_Closed):
+    code: str
+    passed: bool
+    hard: bool
+    reason: str
+
+
+class Verification(_Closed):
+    verified: bool
+    checks: list[CheckOutcome]
+    hard_failed: list[str]
+    soft_failed: list[str]
+
+
+class VerifiedFinding(Record):
+    SCHEMA: ClassVar[str] = "verified_finding"
+
+    apk_sha256: Sha256
+    class_id: str = ""
+    finding: dict[str, Any]
+    verification: Verification
+
+
 ALL_RECORDS: tuple[type[Record], ...] = (
     CallGraph, Candidate, Finding, FlowDroidPaths, Judgement, Label, Manifest, ManifestFindings, Method,
-    Reachability, Slice, Status, StringRef,
+    Reachability, Slice, Status, StringRef, VerifiedFinding,
 )

@@ -101,21 +101,21 @@ file and lines; the integration test on 3 Ghera APKs passes.
       and parse and validate the result. On invalid JSON, retry once with the error message, then record `parse_failed`.
 - [x] Verdicts: `vulnerable | not_vulnerable | insufficient_evidence`. The model must state what it checked for
       sanitisation, permission checks and crypto parameters.
-- [ ] The model may propose a reachability **downgrade** only by citing a `guard` evidence ID.
+- [x] The model may propose a reachability **downgrade** only by citing a `guard` evidence ID.
 - [ ] Optional (only if time remains before the week-18 gate): a GraphCodeBERT/GNN scorer in `reasoning/scorer/`.
 
 **Acceptance:** an end-to-end run on val gives a schema-valid judgement for 100% of candidates
 (parse_failed under 2%).
 
 ## M7: Citation verifier and report (weeks 14–18)
-- [ ] `verify/citation_verifier.py` implements every check in `docs/ARCHITECTURE.md#verifier`. Each check
+- [x] `verify/citation_verifier.py` implements every check in `docs/ARCHITECTURE.md#verifier`. Each check
       returns pass/fail plus a reason code. A finding is **verified** only if all hard checks pass.
-- [ ] Write `findings.verified.jsonl` and `findings.rejected.jsonl` (with reason codes, used for faithfulness metrics).
-- [ ] Reachability: the verifier re-checks that the tier is consistent with the cited manifest/ICC evidence, and that any
+- [x] Write `findings.verified.jsonl` and `findings.rejected.jsonl` (with reason codes, used for faithfulness metrics).
+- [x] Reachability: the verifier re-checks that the tier is consistent with the cited manifest/ICC evidence, and that any
       LLM downgrade cites a real guard.
-- [ ] `verify/report.py`: a self-contained HTML + JSON report per APK. Group findings by tier (T1 first), show CWE,
+- [x] `verify/report.py`: a self-contained HTML + JSON report per APK. Group findings by tier (T1 first), show CWE,
       MASVS, snippet, taint path, ICC path, and the patch suggestion labelled "unverified suggestion".
-- [ ] Unit tests: deliberately corrupted findings (wrong line, fake method, wrong manifest attr, fake evidence ID)
+- [x] Unit tests: deliberately corrupted findings (wrong line, fake method, wrong manifest attr, fake evidence ID)
       must each be rejected with the right reason code.
 
 **Acceptance:** corruption tests pass; 5 demo reports render; **gate (week 18):** full pipeline F1 on val is
