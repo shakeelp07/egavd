@@ -1,0 +1,111 @@
+"""Family-based, class-stratified train/val/test splits (M1). Rules in docs/DECISIONS.md."""
+
+from __future__ import annotations
+
+import hashlib
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Mapping
+from pathlib import Path
+from typing import Any
+
+from egavd.dataset.ingest import ApkRecord
+
+SPLITS = ("train", "val", "test")
+FRACTIONS = {"train": 0.6, "val": 0.2, "test": 0.2}
+
+
+def split_members(labels: Iterable[dict[str, Any]], index: Iterable[ApkRecord]) -> dict[str, set[str]]:
+    """family -> APK sha256s in the splits: labelled APKs + secure twins of families that have one."""
+    recs = list(index)
+    by_sha = {r.sha256: r for r in recs}
+    members: dict[str, set[str]] = defaultdict(set)
+    for lab in labels:
+        rec = by_sha.get(lab["apk_sha256"])
+        if rec is None:
+            raise ValueError(f"label {lab['label_id']}: APK not in the index")
+        members[rec.family].add(rec.sha256)
+    for r in recs:
+        if r.variant == "secure" and r.family in members:
+            members[r.family].add(r.sha256)
+    return dict(members)
+
+
+def _distance(counts: Mapping[str, Counter[str]], totals: Counter[str]) -> float:
+    return sum(abs(counts[s][c] - FRACTIONS[s] * totals[c]) for s in SPLITS for c in totals)
+
+
+def assign_families(family_classes: Mapping[str, Counter[str]], seed: int) -> dict[str, str]:
+    """family -> split. Largest families first; each goes where per-class counts stay closest to 60/20/20.
+
+    ``family_classes`` counts vulnerable labels per class for each family (empty Counter for families with
+    only secure twins). Deterministic: ties are ordered by sha256(seed + family).
+    """
+    totals: Counter[str] = Counter()
+    for c in family_classes.values():
+        totals.update(c)
+    order = sorted(family_classes, key=lambda f: (-sum(family_classes[f].values()),
+                                                  hashlib.sha256(f"{seed}:{f}".encode()).hexdigest()))
+    counts: dict[str, Counter[str]] = {s: Counter() for s in SPLITS}
+    sizes: Counter[str] = Counter()
+    out: dict[str, str] = {}
+    n_fam = len(order)
+    for fam in order:
+        fc = family_classes[fam]
+
+        def cost(s: str, fc: Counter[str] = fc) -> tuple[float, float, int]:
+            trial = {k: (v + fc if k == s else v) for k, v in counts.items()}
+            # tie-break (and label-free families): fill splits in proportion to their target share
+            return (_distance(trial, totals), (sizes[s] + 1) / (FRACTIONS[s] * n_fam), SPLITS.index(s))
+
+        best = min(SPLITS, key=cost)
+        out[fam] = best
+        counts[best] = counts[best] + fc
+        sizes[best] += 1
+    return out
+
+
+def make_splits(labels: list[dict[str, Any]], index: list[ApkRecord], seed: int
+                ) -> tuple[dict[str, list[str]], dict[str, str]]:
+    """(split -> sorted APK sha256s, family -> split)."""
+    members = split_members(labels, index)
+    fam_of = {r.sha256: r.family for r in index}
+    family_classes: dict[str, Counter[str]] = {f: Counter() for f in members}
+    for lab in labels:
+        if lab["is_vulnerable"]:
+            family_classes[fam_of[lab["apk_sha256"]]][lab["class_id"]] += 1
+    assignment = assign_families(family_classes, seed)
+    splits: dict[str, list[str]] = {s: [] for s in SPLITS}
+    for fam, shas in members.items():
+        splits[assignment[fam]].extend(shas)
+    return {s: sorted(v) for s, v in splits.items()}, assignment
+
+
+def read_splits(split_dir: Path) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {}
+    for s in SPLITS:
+        f = split_dir / f"{s}.txt"
+        if f.is_file():
+            out[s] = [x.strip() for x in f.read_text(encoding="utf-8").splitlines() if x.strip()]
+    return out
+
+
+def family_leaks(splits: Mapping[str, list[str]], index: Iterable[ApkRecord]) -> list[str]:
+    """Families whose APKs appear in more than one split (must be empty)."""
+    fam_of = {r.sha256: r.family for r in index}
+    where: dict[str, set[str]] = defaultdict(set)
+    for s, shas in splits.items():
+        for sha in shas:
+            where[fam_of.get(sha, sha)].add(s)
+    return sorted(f for f, ss in where.items() if len(ss) > 1)
+
+
+def write_splits(split_dir: Path, splits: Mapping[str, list[str]], *, allow_refreeze: bool = False) -> str:
+    """Write the split files; returns sha256 of test.txt. Refuses to replace an existing test split."""
+    split_dir.mkdir(parents=True, exist_ok=True)
+    test = split_dir / "test.txt"
+    if test.exists() and not allow_refreeze:
+        raise FileExistsError(f"{test} exists and is frozen (golden rule 5); not overwriting")
+    for s in SPLITS:
+        text = "".join(x + "\n" for x in splits[s])
+        (split_dir / f"{s}.txt").write_text(text, encoding="utf-8", newline="\n")
+    return hashlib.sha256(test.read_bytes()).hexdigest()
