@@ -151,6 +151,8 @@ def scan_scopes(src: str) -> list[Scope]:
             params: tuple[str, ...] = ()
             if header.endswith("->"):
                 kind, name = "block", ""
+            elif header == "static":
+                kind, name = "method", "<clinit>"  # static initializer
             elif _is_anon_header(header):
                 kind, name = "anon", ANON
             elif m := _CLASS_RE.search(header):

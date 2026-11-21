@@ -24,6 +24,7 @@ classes:   # class_id -> allowed CWEs (verifier E_CWE_INVALID uses this)
   hardcoded_secret: [CWE-798]
   intent_redirection: [CWE-926, CWE-940, CWE-927]
   cleartext_traffic: [CWE-319]
+  data_leak: [CWE-359, CWE-200]
 
 reachability:
   enabled: true

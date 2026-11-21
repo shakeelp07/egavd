@@ -34,7 +34,12 @@ SINK_CALLS: dict[str, re.Pattern[str]] = {
     "file": re.compile(r"\.write\s*\(|\bFileOutputStream\s*\("),
     "icc": re.compile(r"\b(?:startActivity|startService|sendBroadcast|setResult|putExtra)\s*\("),
 }
-CATEGORY_CLASS: dict[str, tuple[str, list[str]]] = {"log": ("log_leak", ["CWE-532"])}
+CATEGORY_CLASS: dict[str, tuple[str, list[str]]] = {
+    "log": ("log_leak", ["CWE-532"]),
+    "sms": ("data_leak", ["CWE-359"]),
+    "network": ("data_leak", ["CWE-359"]),
+    "file": ("data_leak", ["CWE-359"]),
+}
 _LEAKS = re.compile(r"@number_of_leaks\s+(\d+)")
 _DESC = re.compile(r"@description\s+(.*?)(?=\n\s*\*\s*@|\*/)", re.S)
 

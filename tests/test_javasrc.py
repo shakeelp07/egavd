@@ -57,6 +57,12 @@ def test_parse_params_and_spans() -> None:
     assert loc.params == ("Context", "Intent") and loc.span == (34, 40)
 
 
+def test_static_initializer_is_clinit() -> None:
+    src = "package p;\nclass A {\n    static String s;\n    static {\n        s = leak();\n    }\n}\n"
+    (loc, _), = find_anchor(src, re.compile(r"leak\(\)"))
+    assert loc.method == "<clinit>" and loc.params == ()
+
+
 def test_anonymous_classes_numbered_like_javac() -> None:
     src = """package p;
 class A {

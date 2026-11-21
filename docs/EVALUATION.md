@@ -12,6 +12,7 @@
 | `webview` | JS interface, file access, loadUrl from intent | CWE-749, CWE-79 | MASVS-PLATFORM |
 | `hardcoded_secret` | Hardcoded keys/tokens | CWE-798 | MASVS-STORAGE |
 | `intent_redirection` | Untrusted Intent forwarded, implicit/empty PendingIntent | CWE-926, CWE-940, CWE-927 | MASVS-PLATFORM |
+| `data_leak` | Sensitive data (device ids, location, contacts...) sent off the device via SMS, network or files | CWE-359, CWE-200 | MASVS-PRIVACY |
 | `cleartext_traffic` | Unencrypted HTTP/socket traffic, `usesCleartextTraffic`, permissive network security config | CWE-319 | MASVS-NETWORK |
 
 ## Matching rule

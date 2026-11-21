@@ -35,7 +35,7 @@ def test_nested_new_is_anonymous() -> None:
     assert loc.class_path == ("MainActivity", ANON + "1") and loc.method == "run"
 
 
-def test_prefill_droidbench_labels_log_sinks_only(tmp_path: Path) -> None:
+def test_prefill_droidbench_labels(tmp_path: Path) -> None:
     raw = _raw(tmp_path)
     apk = ApkRecord(sha256="d" * 64, source="droidbench", app_name="Fixture1",
                     family="droidbench/Threading/Fixture", has_source=True,
@@ -45,7 +45,8 @@ def test_prefill_droidbench_labels_log_sinks_only(tmp_path: Path) -> None:
     res, cats = prefill_droidbench(raw, [apk], lambda a: view)
     assert cats == {"log": 1, "sms": 1}
     assert [(lab["class_id"], lab["method_signature"], lab["is_vulnerable"]) for lab in res.labels] == [
-        ("log_leak", sig, True)]
+        ("log_leak", sig, True)]  # the SMS sink's method (onCreate) is not in this fake dex
+    assert any("onCreate" in m for m in res.misses)
     assert "@number_of_leaks=2, commented sinks=2" in res.labels[0]["notes"]
 
 
