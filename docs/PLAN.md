@@ -67,17 +67,17 @@ file and lines; the integration test on 3 Ghera APKs passes.
 - [x] `reachability/manifest_resolver.py`: effective `exported` per component following the targetSdk rules,
       effective permission and its protection level, deep-link (BROWSABLE) filters.
       **Make `tests/test_reachability_spec.py` pass.**
-- [ ] Dynamic receivers: detect `registerReceiver` call sites and their flags (`RECEIVER_EXPORTED`,
+- [x] Dynamic receivers: detect `registerReceiver` call sites and their flags (`RECEIVER_EXPORTED`,
       `RECEIVER_NOT_EXPORTED`) from the method index.
-- [ ] `reachability/icc.py`: an ICC edge list from ICCBot or IccTA output, falling back to Androguard matching of explicit
+- [x] `reachability/icc.py`: an ICC edge list from ICCBot or IccTA output, falling back to Androguard matching of explicit
       `setClass/setComponent/new Intent(ctx, X.class)` and action strings against intent filters.
       Mark intent redirection (an Intent extra passed into `startActivity`/`sendBroadcast`) and mutable
       `PendingIntent` as forwarding edges.
-- [ ] `reachability/tiers.py`: for each candidate, search from entry points (exported components, dynamic
+- [x] `reachability/tiers.py`: for each candidate, search from entry points (exported components, dynamic
       receivers) over call-graph and ICC edges to the candidate's sink method, then assign the tier and record the path
       as evidence. Detect code guards (`checkCallingPermission`, `checkCallingOrSelfPermission`,
       `getCallingPackage`/signature checks, `enforce*Permission`) on the path. Guards are recorded, not auto-applied.
-- [ ] Write `reachability.jsonl` (`schemas/reachability.schema.json`).
+- [x] Write `reachability.jsonl` (`schemas/reachability.schema.json`).
 
 **Acceptance:** spec tests pass; tier agreement with hand labels on **val** is 85% or more (`scripts/tier_agreement.py`).
 

@@ -114,6 +114,16 @@ def batch(split: str = "val", config: str = "configs/default.yaml", stage: str =
                        extra={"stage": "analysis", "split": split, "counts": counts})
         typer.echo(" ".join(f"{k}={v}" for k, v in counts.items()))
         return
+    if stage == "reachability":
+        from egavd.reachability.tiers import batch_reachability
+
+        started = utc_now()
+        counts = batch_reachability([s for s, _ in split_apks(split)], Path(out),
+                                    cfg.reachability.max_path_depth)
+        write_run_json(run, cfg, started_at=started, ended_at=utc_now(),
+                       extra={"stage": "reachability", "split": split, "counts": counts})
+        typer.echo(" ".join(f"{k}={v}" for k, v in sorted(counts.items())))
+        return
     raise typer.Exit(code=_todo(f"batch --stage {stage}"))
 
 
