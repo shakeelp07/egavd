@@ -28,7 +28,9 @@ def main(
 ) -> None:
     rp = RunPaths(run)
     shas = {s for s, _ in split_apks(split)}
-    labels, _ = load_eval_labels(REPO_ROOT)
+    labels, _ = load_eval_labels(
+        REPO_ROOT, (REPO_ROOT / "data" / "review" / "ghera_decisions.round2.remapped.csv",)
+    )
     labels = [lab for lab in labels if lab["apk_sha256"] in shas and lab["is_vulnerable"]]
     if reference == "suggestions":
         with (REPO_ROOT / "data" / "review" / "tier_review.csv").open(encoding="utf-8-sig") as fh:
