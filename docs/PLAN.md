@@ -45,7 +45,7 @@ printed by `scripts/dataset_stats.py`; splits are committed.
       `callgraph.json`.
 - [x] Map Soot/FlowDroid signatures to JADX file and line ranges (`extract/sigmap.py`). Unit-test it on a fixture.
 - [x] `status.json` per APK: per-tool exit code, duration, timeout flag, error tail, `obfuscation_suspected`.
-- [ ] `egavd extract --apk ...` and `egavd batch --stage extract`.
+- [x] `egavd extract --apk ...` and `egavd batch --stage extract`.
 
 **Acceptance:** at least 95% of dataset APKs produce a complete artifact store; `egavd lookup --sig "<sig>"` returns the
 file and lines; the integration test on 3 Ghera APKs passes.
