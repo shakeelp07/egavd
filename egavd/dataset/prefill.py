@@ -110,6 +110,8 @@ class ApkView:
     components: frozenset[str]  # manifest activities/services/receivers/providers
     manifest: dict[str, str] = field(default_factory=dict)  # component name -> its manifest XML
     target_sdk: int | None = None
+    manifest_xml: str = ""  # the whole decoded AndroidManifest.xml
+    min_sdk: int | None = None
 
     @property
     def classes(self) -> frozenset[str]:
@@ -134,6 +136,7 @@ def load_apk_view(apk: Path) -> ApkView:  # pragma: no cover - needs androguard 
                                          soot_signature(cname, m.get_name(), m.get_descriptor())))
     comps = [*a.get_activities(), *a.get_services(), *a.get_receivers(), *a.get_providers()]
     manifest: dict[str, str] = {}
+    full_xml = ""
     root = a.get_android_manifest_xml()
     pkg = a.get_package() or ""
     if root is not None:
@@ -143,9 +146,11 @@ def load_apk_view(apk: Path) -> ApkView:  # pragma: no cover - needs androguard 
             name = el.get(f"{ANDROID_NS}name") or ""
             full = pkg + name if name.startswith(".") else (name if "." in name else f"{pkg}.{name}")
             manifest[full] = etree.tostring(el, pretty_print=True).decode()
+        full_xml = etree.tostring(root, pretty_print=True).decode()
     sdk = a.get_target_sdk_version()
+    msdk = a.get_min_sdk_version()
     return ApkView(sorted(set(methods), key=lambda d: d.signature), frozenset(comps), manifest,
-                   int(sdk) if sdk else None)
+                   int(sdk) if sdk else None, full_xml, int(msdk) if msdk else None)
 
 
 # --- resolution -------------------------------------------------------------------------------------

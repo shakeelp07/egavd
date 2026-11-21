@@ -116,3 +116,40 @@ def spotcheck_sample(labels: list[dict[str, Any]], fraction: float = 0.25) -> li
     ai = [lab["label_id"] for lab in labels if lab.get("review_method") == "ai"]
     ranked = sorted(ai, key=lambda lid: hashlib.sha256(lid.encode()).hexdigest())
     return sorted(ranked[:math.ceil(fraction * len(ranked))])
+
+
+TIERS = frozenset({"T1", "T2", "T3", "UNKNOWN"})
+
+
+def read_tier_decisions(path: Path) -> dict[str, tuple[str, str]]:
+    with path.open(encoding="utf-8-sig", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    out: dict[str, tuple[str, str]] = {}
+    for r in rows:
+        lid = (r.get("label_id") or "").strip()
+        tier = (r.get("decision") or "").strip().upper()
+        if not lid or not tier:
+            continue
+        if tier not in TIERS:
+            raise ValueError(f"{path}: {lid}: tier must be T1, T2, T3 or UNKNOWN, not {tier!r}")
+        out[lid] = (tier, (r.get("comment") or "").strip())
+    return out
+
+
+def apply_tiers(labels: list[dict[str, Any]], decisions: dict[str, tuple[str, str]], reviewer: str
+                ) -> tuple[list[dict[str, Any]], int]:
+    """Set ``reachability_tier`` on vulnerable labels with a decision; the reviewer is noted. Returns
+    (labels, number changed)."""
+    who = reviewer.strip()
+    if not who:
+        raise ValueError("name who reviewed the tiers (initials, or ai:<model>)")
+    changed = 0
+    out = []
+    for lab in labels:
+        if lab["is_vulnerable"] and lab["label_id"] in decisions:
+            tier, comment = decisions[lab["label_id"]]
+            note = f" | tier {tier} reviewed by {who}" + (f": {comment}" if comment else "")
+            lab = dict(lab, reachability_tier=tier, notes=(lab.get("notes", "") + note)[:1000])
+            changed += 1
+        out.append(lab)
+    return out, changed

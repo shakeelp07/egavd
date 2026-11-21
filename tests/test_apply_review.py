@@ -64,3 +64,17 @@ def test_spotcheck_sample_is_deterministic_and_sized() -> None:
     labs.append(dict(_draft(99), review_method="human"))
     s = spotcheck_sample(labs)
     assert len(s) == 10 and s == spotcheck_sample(list(reversed(labs))) and "L-aaaaaaaa-99" not in s
+
+
+def test_apply_tiers(tmp_path: Path) -> None:
+    from egavd.dataset.apply_review import apply_tiers, read_tier_decisions
+
+    p = tmp_path / "t.csv"
+    p.write_text("label_id,decision,comment\nL-aaaaaaaa-1,t2,exported\nL-aaaaaaaa-2,,\n", encoding="utf-8")
+    dec = read_tier_decisions(p)
+    assert dec == {"L-aaaaaaaa-1": ("T2", "exported")}
+    labs, n = apply_tiers([_draft(1), _draft(2), dict(_draft(3), is_vulnerable=False)], dec, "ai:gpt-pro")
+    assert n == 1 and labs[0]["reachability_tier"] == "T2" and "reviewed by ai:gpt-pro" in labs[0]["notes"]
+    p.write_text("label_id,decision\nL-aaaaaaaa-1,T9\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="T1, T2"):
+        read_tier_decisions(p)

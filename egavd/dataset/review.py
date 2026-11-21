@@ -256,3 +256,45 @@ def render_review_html(raw_dir: Path, res: PrefillResult, title: str = "Ghera la
         "__DOWNLOAD__", download)
     out.append(f"</main><script>{js}</script></body></html>")
     return "\n".join(out)
+
+
+TIER_INTRO = """<div class="box"><b>Pick the reachability tier for each vulnerable label</b>
+(docs/REACHABILITY.md):
+<ul><li><b>T1</b> a web page / link can trigger it (BROWSABLE deep link on the path) ·
+<b>T2</b> another installed app can trigger it via an exported entry point (the launcher activity counts) ·
+<b>T3</b> no exported entry reaches it, or every entry needs a signature permission ·
+<b>UNKNOWN</b> evidence incomplete (reflection, unresolved intent).</li>
+<li>The suggestion only uses the label's own component in the manifest and benchmark evidence; it never
+follows call paths. For <code>UNKNOWN</code> suggestions you decide whether an exported component (including
+the launcher) reaches the method.</li></ul></div>"""
+
+
+def render_tier_html(rows: list[dict[str, str]], title: str = "Reachability tier review",
+                     download: str = "tier_decisions.csv") -> str:
+    """Tier review page: one box per vulnerable label with the suggestion, its basis and manifest evidence."""
+    out = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' "
+           f"content='width=device-width,initial-scale=1'><title>{html.escape(title)}</title>"
+           f"<style>{_CSS}</style></head><body><main><h1>{html.escape(title)}</h1>{TIER_INTRO}"
+           "<div class='bar'><b id='progress'></b><button id='next'>Next undecided</button>"
+           "<button id='export' class='primary'>Download decisions</button>"
+           f"<span class='meta'>saves {html.escape(download)} to your Downloads folder</span></div>"]
+    for r in rows:
+        lid = r["label_id"]
+        src = html.escape(r["source"])
+        out.append(f"<div class='box' data-label='{lid}'><div><b>{lid}</b> <span class='meta'>{src}"
+                   f" · {html.escape(r['benchmark'])} · {html.escape(r['class_id'])}</span></div>"
+                   f"<div><code>{html.escape(r['location'])}</code></div>"
+                   f"<p>Suggested: <b>{html.escape(r['suggested_tier'])}</b> - {html.escape(r['basis'])}</p>")
+        if r.get("manifest"):
+            out.append("<details><summary>Manifest entry</summary><pre>" + "".join(
+                f"<span>{html.escape(x)}</span>" for x in r["manifest"].splitlines()) + "</pre></details>")
+        if r.get("notes"):
+            out.append(f"<p class='meta'>{html.escape(r['notes'])}</p>")
+        radios = "".join(f"<label><input type='radio' name='d-{lid}' value='{v}'> {v}</label>"
+                         for v in ("T1", "T2", "T3", "UNKNOWN"))
+        out.append(f"<div class='decide'><b>Tier:</b>{radios}<textarea placeholder='comment (why, if you "
+                   f"change the suggestion)'></textarea></div></div>")
+    js = _JS.replace("__STORE_KEY__", "egavd-review-" + re.sub(r"\W", "-", download)).replace(
+        "__DOWNLOAD__", download)
+    out.append(f"</main><script>{js}</script></body></html>")
+    return "\n".join(out)
