@@ -24,7 +24,7 @@ Legend: `[ ]` todo · `[x]` done · **(USER)** = needs a human (data download, l
 ## M1: Dataset and ground truth (weeks 2–7)
 - [ ] **(USER)** Get the APKs or source into `data/raw/` (see `docs/DATASETS.md`). Ghera ships source, so build its
       apps with Gradle inside Docker (`scripts/build_ghera.sh`).
-- [ ] `scripts/ingest.py`: copy each APK to `data/apks/<sha256>.apk` and write `data/apk_index.csv`
+- [x] `scripts/ingest.py`: copy each APK to `data/apks/<sha256>.apk` and write `data/apk_index.csv`
       (sha256, source, app_name, version, family, has_source).
 - [ ] Label format = `schemas/label.schema.json`. Write `scripts/validate_labels.py`.
 - [ ] **(USER, with assist)** Label method-level ground truth. Claude Code can pre-fill candidate labels from
