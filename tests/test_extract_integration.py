@@ -91,3 +91,12 @@ def test_index_on_ghera(tmp_path: Path) -> None:
             outs.append(tuple((paths.artifacts / n).read_bytes()
                               for n in ("methods.jsonl", "strings.jsonl", "callgraph.json")))
         assert outs[0] == outs[1], f"{rec.raw_path}: index is not reproducible"
+
+
+def test_semgrep_rules_fixture() -> None:
+    import subprocess
+
+    res = subprocess.run(["semgrep", "--test", "--config", str(ROOT / "rules" / "semgrep"),
+                          str(ROOT / "tests" / "fixtures" / "semgrep"), "--metrics=off", "--disable-version-check"],
+                         capture_output=True, text=True, timeout=600)
+    assert "All tests passed" in res.stdout + res.stderr, res.stdout[-2000:] + res.stderr[-2000:]

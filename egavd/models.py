@@ -298,5 +298,53 @@ class Status(Record):
     updated_at: str
 
 
-ALL_RECORDS: tuple[type[Record], ...] = (CallGraph, Candidate, Finding, Label, Manifest, Method, Reachability,
-                                         Slice, Status, StringRef)
+# --- flowdroid_paths.schema.json ------------------------------------------------------------------
+
+
+class FlowStep(_Closed):
+    method: str
+    statement: str
+
+
+class FlowPath(_Closed):
+    sink_method: str
+    sink_statement: str
+    sink_api: str
+    sink_line: int | None = None
+    source_method: str
+    source_statement: str
+    source_api: str
+    source_line: int | None = None
+    steps: list[FlowStep]
+
+
+class FlowDroidPaths(Record):
+    SCHEMA: ClassVar[str] = "flowdroid_paths"
+
+    termination_state: str
+    paths: list[FlowPath]
+
+
+# --- manifest_findings.schema.json ----------------------------------------------------------------
+
+
+class ManifestFinding(_Closed):
+    rule_id: str
+    class_id: str | None
+    component: str | None = None
+    xml_path: str
+    attribute: str
+    value: str | None
+    detail: str = ""
+
+
+class ManifestFindings(Record):
+    SCHEMA: ClassVar[str] = "manifest_findings"
+
+    findings: list[ManifestFinding]
+
+
+ALL_RECORDS: tuple[type[Record], ...] = (
+    CallGraph, Candidate, Finding, FlowDroidPaths, Label, Manifest, ManifestFindings, Method, Reachability,
+    Slice, Status, StringRef,
+)

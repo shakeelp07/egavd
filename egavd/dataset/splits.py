@@ -43,8 +43,10 @@ def assign_families(family_classes: Mapping[str, Counter[str]], seed: int) -> di
     totals: Counter[str] = Counter()
     for c in family_classes.values():
         totals.update(c)
-    order = sorted(family_classes, key=lambda f: (-sum(family_classes[f].values()),
-                                                  hashlib.sha256(f"{seed}:{f}".encode()).hexdigest()))
+    order = sorted(
+        family_classes,
+        key=lambda f: (-sum(family_classes[f].values()), hashlib.sha256(f"{seed}:{f}".encode()).hexdigest()),
+    )
     counts: dict[str, Counter[str]] = {s: Counter() for s in SPLITS}
     sizes: Counter[str] = Counter()
     out: dict[str, str] = {}
@@ -64,8 +66,9 @@ def assign_families(family_classes: Mapping[str, Counter[str]], seed: int) -> di
     return out
 
 
-def make_splits(labels: list[dict[str, Any]], index: list[ApkRecord], seed: int
-                ) -> tuple[dict[str, list[str]], dict[str, str]]:
+def make_splits(
+    labels: list[dict[str, Any]], index: list[ApkRecord], seed: int
+) -> tuple[dict[str, list[str]], dict[str, str]]:
     """(split -> sorted APK sha256s, family -> split)."""
     members = split_members(labels, index)
     fam_of = {r.sha256: r.family for r in index}
@@ -109,3 +112,33 @@ def write_splits(split_dir: Path, splits: Mapping[str, list[str]], *, allow_refr
         text = "".join(x + "\n" for x in splits[s])
         (split_dir / f"{s}.txt").write_text(text, encoding="utf-8", newline="\n")
     return hashlib.sha256(test.read_bytes()).hexdigest()
+
+
+DRAFT_FILES = (
+    "data/labels.draft.jsonl",
+    "data/labels.draft.droidbench.jsonl",
+    "data/labels.draft.iccbench.jsonl",
+    "data/labels.draft.insecurebank.jsonl",
+    "data/labels.jsonl",
+)
+
+
+def provisional_splits(root: Path | None = None) -> dict[str, list[str]]:
+    """Same assignment make_splits.py would freeze (draft + confirmed labels, run.seed), computed in memory.
+
+    Used only until data/splits/ is frozen; never written to disk (docs/DECISIONS.md).
+    """
+    from egavd import store
+    from egavd.config import load_config
+    from egavd.dataset.ingest import read_index
+    from egavd.store import REPO_ROOT
+
+    base = root or REPO_ROOT
+    by_id: dict[str, dict[str, Any]] = {}
+    for name in DRAFT_FILES:
+        f = base / name
+        if f.is_file():
+            by_id.update({lab["label_id"]: lab for lab in store.read_jsonl(f, "label")})
+    seed = load_config(base / "configs" / "default.yaml").run.seed
+    splits, _ = make_splits(list(by_id.values()), read_index(base / "data" / "apk_index.csv"), seed)
+    return splits

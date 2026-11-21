@@ -60,11 +60,17 @@ def split_apks(split: str, apks_dir: Path = Path("data/apks"), index: Path = Pat
         shas = [r.sha256 for r in read_index(index)]
     else:
         f = split_dir / f"{split}.txt"
-        if not f.is_file():
-            raise FileNotFoundError(f"no split file {f}")
-        if split == "test":
-            log.warning("Using the FROZEN test split (only for the final M8 run)")
-        shas = [x.strip() for x in f.read_text(encoding="utf-8").split() if x.strip()]
+        if f.is_file():
+            if split == "test":
+                log.warning("Using the FROZEN test split (only for the final M8 run)")
+            shas = [x.strip() for x in f.read_text(encoding="utf-8").split() if x.strip()]
+        elif split in ("train", "val"):
+            from egavd.dataset.splits import provisional_splits
+
+            log.warning("%s not frozen yet: using the provisional in-memory %s split", f, split)
+            shas = provisional_splits()[split]
+        else:
+            raise FileNotFoundError(f"no split file {f} (the test split must be frozen before use)")
     return [(s, apks_dir / f"{s}.apk") for s in sorted(shas)]
 
 
@@ -84,7 +90,8 @@ def extract(apk: str, config: str = "configs/default.yaml", out: str = "runs/dev
 
 @app.command()
 def batch(split: str = "val", config: str = "configs/default.yaml", stage: str = "all",
-          out: str = "runs/dev", workers: int = 4, force: bool = False) -> None:
+          out: str = "runs/dev", workers: int = 4, force: bool = False,
+          flowdroid_parallel: int = 1) -> None:
     """Run a stage or the full pipeline over a split (M2+)."""
     cfg = _load(config)
     run = RunPaths(Path(out))
@@ -95,6 +102,16 @@ def batch(split: str = "val", config: str = "configs/default.yaml", stage: str =
         counts = batch_extract(split_apks(split), run, cfg, workers=workers, force=force)
         write_run_json(run, cfg, started_at=started, ended_at=utc_now(),
                        extra={"stage": "extract", "split": split, "counts": counts})
+        typer.echo(" ".join(f"{k}={v}" for k, v in counts.items()))
+        return
+    if stage == "analysis":
+        from egavd.analysis.pipeline import batch_analysis
+
+        started = utc_now()
+        counts = batch_analysis(split_apks(split), run, cfg, workers=workers,
+                                flowdroid_parallel=flowdroid_parallel, force=force)
+        write_run_json(run, cfg, started_at=started, ended_at=utc_now(),
+                       extra={"stage": "analysis", "split": split, "counts": counts})
         typer.echo(" ".join(f"{k}={v}" for k, v in counts.items()))
         return
     raise typer.Exit(code=_todo(f"batch --stage {stage}"))

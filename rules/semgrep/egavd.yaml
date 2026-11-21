@@ -1,0 +1,360 @@
+# Semgrep rules for JADX Java output (M3). metadata.class_id maps each rule to a label class; metadata.cwe is
+# informational. Rules favour recall: the LLM judge and the verifier decide. Fixtures with `// ruleid:` / `// ok:`
+# annotations live in tests/fixtures/semgrep/ and are checked with `semgrep --test` (integration test).
+rules:
+  # ---------------- weak_crypto ----------------
+  - id: weak-crypto-ecb
+    languages: [java]
+    severity: WARNING
+    message: Cipher in ECB mode or provider-default mode (AES/DES without mode = ECB)
+    metadata: {class_id: weak_crypto, cwe: CWE-327}
+    pattern-either:
+      - pattern: Cipher.getInstance("=~/^[A-Za-z0-9]+\/ECB(\/.*)?$/")
+      - pattern: Cipher.getInstance("=~/^(AES|DES|DESede|Blowfish|RC2|RC4)$/")
+      - pattern: Cipher.getInstance("=~/^(DES|DESede|RC2|RC4|Blowfish)\/.*$/")
+  - id: weak-crypto-constant-iv
+    languages: [java]
+    severity: WARNING
+    message: IvParameterSpec built from a constant or a fixed field
+    metadata: {class_id: weak_crypto, cwe: CWE-329}
+    pattern-either:
+      - pattern: new IvParameterSpec("...".getBytes(...))
+      - pattern: new IvParameterSpec(new byte[]{...})
+      - patterns:
+          - pattern: new IvParameterSpec($C.getBytes(...))
+          - metavariable-regex: {metavariable: $C, regex: '^[A-Z_][A-Z0-9_]*$'}
+      - patterns:
+          - pattern: new IvParameterSpec($F)
+          - metavariable-regex: {metavariable: $F, regex: '(?i)^(this\.)?(iv|ivbytes|iv_bytes|initvector)$'}
+  - id: weak-crypto-constant-key
+    languages: [java]
+    severity: WARNING
+    message: Secret key built from a literal or a constant
+    metadata: {class_id: weak_crypto, cwe: CWE-321}
+    pattern-either:
+      - pattern: new SecretKeySpec("...".getBytes(...), ...)
+      - patterns:
+          - pattern-either:
+              - pattern: new SecretKeySpec($K, ...)
+              - pattern: new SecretKeySpec($K.getBytes(...), ...)
+              - pattern: $K.getBytes(...)
+          - metavariable-regex: {metavariable: $K, regex: '(?i)^(\w+\.)?([A-Z_]*KEY[A-Z_]*|key|secretkey|aeskey)$'}
+  - id: weak-crypto-pbe-salt
+    languages: [java]
+    severity: INFO
+    message: Password-based key derivation; check that the salt is random
+    metadata: {class_id: weak_crypto, cwe: CWE-760}
+    pattern-either:
+      - pattern: new PBEKeySpec($P, $S, $N, $L)
+      - pattern: new PBEKeySpec($P, $S, $N)
+
+  # ---------------- hardcoded_secret ----------------
+  - id: hardcoded-credential-compare
+    languages: [java]
+    severity: WARNING
+    message: Credential compared against a hard-coded value (backdoor)
+    metadata: {class_id: hardcoded_secret, cwe: CWE-798}
+    patterns:
+      - pattern-either:
+          - pattern: $U.equals("$LIT")
+          - pattern: '"$LIT".equals($U)'
+      - metavariable-regex: {metavariable: $U, regex: '(?i)^(\w+\.)?(user(name)?|login|uname|account|pass(word)?|pwd)$'}
+
+  # ---------------- insecure_tls ----------------
+  - id: tls-trustmanager-no-validation
+    languages: [java]
+    severity: ERROR
+    message: checkServerTrusted neither validates the chain nor throws
+    metadata: {class_id: insecure_tls, cwe: CWE-295}
+    patterns:
+      - pattern: |
+          public void checkServerTrusted($T[] $C, String $A) { ... }
+      - pattern-not: |
+          public void checkServerTrusted($T[] $C, String $A) { ... throw $E; ... }
+      - pattern-not: |
+          public void checkServerTrusted($T[] $C, String $A) { ... $TM.checkServerTrusted(...); ... }
+  - id: tls-trustmanager-partial-check
+    languages: [java]
+    severity: WARNING
+    message: checkServerTrusted skips certificate validity checks
+    metadata: {class_id: insecure_tls, cwe: CWE-295}
+    patterns:
+      - pattern: |
+          public void checkServerTrusted($T[] $C, String $A) { ... }
+      - pattern-not: |
+          public void checkServerTrusted($T[] $C, String $A) { ... $X.checkValidity(...); ... }
+  - id: tls-hostname-verifier-weak
+    languages: [java]
+    severity: ERROR
+    message: HostnameVerifier.verify does not delegate to a real verifier
+    metadata: {class_id: insecure_tls, cwe: CWE-295}
+    patterns:
+      - pattern: |
+          public boolean verify(String $H, SSLSession $S) { ... }
+      - pattern-not: |
+          public boolean verify(String $H, SSLSession $S) { ... $V.verify($H2, $S2); ... }
+  - id: tls-allow-all-hostnames
+    languages: [java]
+    severity: ERROR
+    message: ALLOW_ALL hostname verifier
+    metadata: {class_id: insecure_tls, cwe: CWE-295}
+    pattern-either:
+      - pattern: SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER
+      - pattern: new AllowAllHostnameVerifier()
+  - id: tls-insecure-socket-factory
+    languages: [java]
+    severity: ERROR
+    message: SSLCertificateSocketFactory without hostname/certificate checks
+    metadata: {class_id: insecure_tls, cwe: CWE-295}
+    pattern-either:
+      - pattern: SSLCertificateSocketFactory.getInsecure(...)
+      - patterns:
+          - pattern: $F.createSocket($A, $P)
+          - pattern-inside: |
+              $T $F = ($X) SSLCertificateSocketFactory.$M(...);
+              ...
+      - patterns:
+          - pattern: $F.createSocket($A, $P)
+          - pattern-inside: |
+              $T $F = SSLCertificateSocketFactory.$M(...);
+              ...
+  - id: tls-webview-ssl-error-proceed
+    languages: [java]
+    severity: ERROR
+    message: WebView ignores SSL errors (handler.proceed)
+    metadata: {class_id: insecure_tls, cwe: CWE-295}
+    pattern: |
+      public void onReceivedSslError($W $V, $H $HANDLER, $E $ERR) { ... $HANDLER.proceed(); ... }
+  - id: tls-unpinned-https
+    languages: [java]
+    severity: INFO
+    message: HTTPS connection without certificate pinning
+    metadata: {class_id: insecure_tls, cwe: CWE-295}
+    pattern: (HttpsURLConnection) $U.openConnection()
+
+  # ---------------- cleartext_traffic ----------------
+  - id: cleartext-http-connection
+    languages: [java]
+    severity: WARNING
+    message: Plain HTTP connection
+    metadata: {class_id: cleartext_traffic, cwe: CWE-319}
+    pattern-either:
+      - pattern: (HttpURLConnection) $U.openConnection()
+      - pattern: new HttpPost($X)
+      - pattern: new HttpGet($X)
+      - pattern: new URL("=~/^http:\/\//")
+  - id: cleartext-plain-socket
+    languages: [java]
+    severity: WARNING
+    message: Unencrypted TCP socket
+    metadata: {class_id: cleartext_traffic, cwe: CWE-319}
+    pattern-either:
+      - pattern: new Socket()
+      - pattern: new Socket($H, $P)
+
+  # ---------------- webview ----------------
+  - id: webview-javascript-enabled
+    languages: [java]
+    severity: WARNING
+    message: WebView with JavaScript enabled
+    metadata: {class_id: webview, cwe: CWE-749}
+    pattern: $S.setJavaScriptEnabled(true)
+  - id: webview-js-interface
+    languages: [java]
+    severity: WARNING
+    message: WebView exposes a JavaScript interface
+    metadata: {class_id: webview, cwe: CWE-749}
+    pattern-either:
+      - pattern: $WV.addJavascriptInterface(...)
+      - pattern: |
+          @JavascriptInterface
+          $RET $M(...) { ... }
+  - id: webview-file-content-access
+    languages: [java]
+    severity: WARNING
+    message: WebView allows file/content access
+    metadata: {class_id: webview, cwe: CWE-749}
+    pattern-either:
+      - pattern: $S.setAllowFileAccess(true)
+      - pattern: $S.setAllowContentAccess(true)
+      - pattern: $S.setAllowFileAccessFromFileURLs(true)
+      - pattern: $S.setAllowUniversalAccessFromFileURLs(true)
+  - id: webview-file-base-url
+    languages: [java]
+    severity: WARNING
+    message: loadDataWithBaseURL with a file:// base URL
+    metadata: {class_id: webview, cwe: CWE-749}
+    pattern: $W.loadDataWithBaseURL("=~/^file:/", ...)
+  - id: webview-unvalidated-navigation
+    languages: [java]
+    severity: INFO
+    message: WebViewClient navigation/resource callback (check URL validation)
+    metadata: {class_id: webview, cwe: CWE-749}
+    pattern-either:
+      - pattern: |
+          public boolean shouldOverrideUrlLoading(...) { ... }
+      - pattern: |
+          public WebResourceResponse shouldInterceptRequest(...) { ... }
+  - id: webview-http-auth-proceed
+    languages: [java]
+    severity: WARNING
+    message: HTTP auth request answered with stored credentials
+    metadata: {class_id: webview, cwe: CWE-749}
+    pattern: |
+      public void onReceivedHttpAuthRequest($W $V, $H $HANDLER, $A $HOST, $R $REALM) { ... $HANDLER.proceed(...); ... }
+  - id: webview-cookies
+    languages: [java]
+    severity: INFO
+    message: WebView cookie handling
+    metadata: {class_id: webview, cwe: CWE-749}
+    pattern-either:
+      - pattern: CookieManager.getInstance()
+      - pattern: $C.setAcceptCookie(true)
+
+  # ---------------- insecure_storage ----------------
+  - id: storage-world-readable
+    languages: [java]
+    severity: WARNING
+    message: File or preferences opened world-readable/writeable
+    metadata: {class_id: insecure_storage, cwe: CWE-922}
+    pattern-either:
+      - pattern: $CTX.openFileOutput($N, 1)
+      - pattern: $CTX.openFileOutput($N, 2)
+      - pattern: $CTX.getSharedPreferences($N, 1)
+      - pattern: $CTX.getSharedPreferences($N, 2)
+      - pattern: $CTX.openFileOutput($N, Context.MODE_WORLD_READABLE)
+      - pattern: $CTX.openFileOutput($N, Context.MODE_WORLD_WRITEABLE)
+      - pattern: $CTX.getSharedPreferences($N, Context.MODE_WORLD_READABLE)
+      - pattern: $CTX.getSharedPreferences($N, Context.MODE_WORLD_WRITEABLE)
+  - id: storage-external
+    languages: [java]
+    severity: WARNING
+    message: Data written to or read from external storage
+    metadata: {class_id: insecure_storage, cwe: CWE-922}
+    pattern-either:
+      - pattern: Environment.getExternalStorageDirectory()
+      - pattern: Environment.getExternalStoragePublicDirectory(...)
+      - pattern: $C.getExternalFilesDir(...)
+      - pattern: getExternalFilesDir(...)
+  - id: storage-keystore-unprotected
+    languages: [java]
+    severity: WARNING
+    message: KeyStore entry stored without a protection parameter
+    metadata: {class_id: insecure_storage, cwe: CWE-922}
+    pattern: $KS.setEntry($A, $E, null)
+
+  # ---------------- sqli ----------------
+  - id: sqli-concatenated-query
+    languages: [java]
+    severity: ERROR
+    message: SQL built by string concatenation / from a variable
+    metadata: {class_id: sqli, cwe: CWE-89}
+    pattern-either:
+      - pattern: $DB.rawQuery("..." + $X, ...)
+      - pattern: $DB.execSQL("..." + $X)
+      - pattern: $DB.rawQuery($Q, null)
+      - patterns:
+          - pattern: $DB.execSQL($Q)
+          - pattern-not: $DB.execSQL("...")
+          - metavariable-regex: {metavariable: $Q, regex: '^[a-z]\w*$'}
+  - id: sqli-selection-without-args
+    languages: [java]
+    severity: WARNING
+    message: Query with a selection string but no selectionArgs
+    metadata: {class_id: sqli, cwe: CWE-89}
+    patterns:
+      - pattern-either:
+          - pattern: $R.query($U, $P, $SEL, null, $O)
+          - pattern: $DB.query($T, $P, $SEL, null, $G, $H, $O)
+      - pattern-not: $R.query($U, $P, null, null, $O)
+      - pattern-not: $DB.query($T, $P, null, null, $G, $H, $O)
+
+  # ---------------- intent_redirection ----------------
+  - id: intent-pending-intent
+    languages: [java]
+    severity: WARNING
+    message: PendingIntent created (check that the base intent is explicit and immutable)
+    metadata: {class_id: intent_redirection, cwe: CWE-927}
+    pattern-either:
+      - pattern: PendingIntent.getActivity(...)
+      - pattern: PendingIntent.getService(...)
+      - pattern: PendingIntent.getBroadcast(...)
+  - id: intent-parse-uri
+    languages: [java]
+    severity: WARNING
+    message: Intent parsed from a URI
+    metadata: {class_id: intent_redirection, cwe: CWE-940}
+    pattern: Intent.parseUri(...)
+  - id: intent-forwarded-from-extras
+    languages: [java]
+    severity: WARNING
+    message: Intent taken from extras and started
+    metadata: {class_id: intent_redirection, cwe: CWE-926}
+    pattern-either:
+      - pattern: $C.startActivity((Intent) $I.getParcelableExtra(...))
+      - pattern: startActivity((Intent) $I.getParcelableExtra(...))
+
+  # ---------------- exported_component (code side) ----------------
+  - id: component-runtime-permission-check
+    languages: [java]
+    severity: WARNING
+    message: Access control via a runtime permission check that grants too much
+    metadata: {class_id: exported_component, cwe: CWE-926}
+    pattern-either:
+      - pattern: checkCallingOrSelfPermission(...)
+      - pattern: enforceCallingOrSelfPermission(...)
+      - pattern: checkPermission($P, $PID, $UID)
+      - pattern: enforcePermission($P, $PID, $UID, $M)
+      - pattern: $C.checkCallingOrSelfPermission(...)
+      - pattern: $C.enforceCallingOrSelfPermission(...)
+  - id: component-dynamic-receiver-unprotected
+    languages: [java]
+    severity: WARNING
+    message: Receiver registered at runtime without a permission
+    metadata: {class_id: exported_component, cwe: CWE-926}
+    pattern-either:
+      - pattern: registerReceiver($R, $F)
+      - pattern: $C.registerReceiver($R, $F)
+  - id: component-receiver-no-action-check
+    languages: [java]
+    severity: INFO
+    message: onReceive does not check the intent action
+    metadata: {class_id: exported_component, cwe: CWE-925}
+    patterns:
+      - pattern: |
+          public void onReceive(Context $C, Intent $I) { ... }
+      - pattern-not: |
+          public void onReceive(Context $C, Intent $I) { ... $I.getAction(); ... }
+      - pattern-not: |
+          public void onReceive(Context $C, Intent $I) { ... if (<... $I.getAction() ...>) $BODY; ... }
+      - pattern-not: |
+          public void onReceive(Context $C, Intent $I) { ... $T $V = <... $I.getAction() ...>; ... }
+  - id: component-provider-call
+    languages: [java]
+    severity: INFO
+    message: ContentProvider.call() reachable without per-method permission checks
+    metadata: {class_id: exported_component, cwe: CWE-926}
+    pattern: |
+      public Bundle call(String $M, String $A, Bundle $E) { ... }
+
+  # ---------------- data_leak / log_leak fallbacks (FlowDroid is primary) ----------------
+  - id: leak-sms-send
+    languages: [java]
+    severity: INFO
+    message: Data sent by SMS
+    metadata: {class_id: data_leak, cwe: CWE-359}
+    pattern-either:
+      - pattern: $SM.sendTextMessage(...)
+      - pattern: $SM.sendMultipartTextMessage(...)
+  - id: leak-log-variable
+    languages: [java]
+    severity: INFO
+    message: Non-constant data written to the log
+    metadata: {class_id: log_leak, cwe: CWE-532}
+    patterns:
+      - pattern-either:
+          - pattern: Log.$L($T, $X)
+          - pattern: Log.$L($T, $X, $E)
+      - pattern-not: Log.$L($T, "...")
+      - pattern-not: Log.$L($T, "...", $E)
+      - metavariable-regex: {metavariable: $L, regex: '^(d|i|v|w|e|wtf)$'}

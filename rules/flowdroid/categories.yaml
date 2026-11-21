@@ -1,0 +1,104 @@
+# FlowDroid sources/sinks by category (single source of truth). rules/flowdroid/sources_sinks.txt is generated
+# from this file by scripts/gen_sources_sinks.py (tests/test_analysis_flowdroid.py checks they are in sync).
+# A flow's class comes from (source category, sink category) via `flows` below.
+
+sources:
+  sensitive:   # private data of the user / device
+    - '<android.telephony.TelephonyManager: java.lang.String getDeviceId()>'
+    - '<android.telephony.TelephonyManager: java.lang.String getDeviceId(int)>'
+    - '<android.telephony.TelephonyManager: java.lang.String getImei()>'
+    - '<android.telephony.TelephonyManager: java.lang.String getMeid()>'
+    - '<android.telephony.TelephonyManager: java.lang.String getSubscriberId()>'
+    - '<android.telephony.TelephonyManager: java.lang.String getSimSerialNumber()>'
+    - '<android.telephony.TelephonyManager: java.lang.String getLine1Number()>'
+    - '<android.telephony.TelephonyManager: java.lang.String getVoiceMailNumber()>'
+    - '<android.telephony.TelephonyManager: android.telephony.CellLocation getCellLocation()>'
+    - '<android.location.LocationManager: android.location.Location getLastKnownLocation(java.lang.String)>'
+    - '<android.location.Location: double getLatitude()>'
+    - '<android.location.Location: double getLongitude()>'
+    - '<android.net.wifi.WifiInfo: java.lang.String getMacAddress()>'
+    - '<android.net.wifi.WifiInfo: java.lang.String getSSID()>'
+    - '<android.accounts.AccountManager: android.accounts.Account[] getAccounts()>'
+    - '<android.content.ContentResolver: android.database.Cursor query(android.net.Uri,java.lang.String[],java.lang.String,java.lang.String[],java.lang.String)>'
+    - '<android.content.SharedPreferences: java.lang.String getString(java.lang.String,java.lang.String)>'
+    - '<android.widget.EditText: android.text.Editable getText()>'
+    - '<android.provider.Settings$Secure: java.lang.String getString(android.content.ContentResolver,java.lang.String)>'
+  untrusted:   # data another app, a web page or the user controls
+    - '<android.app.Activity: android.content.Intent getIntent()>'
+    - '<android.content.Intent: java.lang.String getStringExtra(java.lang.String)>'
+    - '<android.content.Intent: android.os.Bundle getExtras()>'
+    - '<android.content.Intent: android.net.Uri getData()>'
+    - '<android.content.Intent: java.lang.String getDataString()>'
+    - '<android.content.Intent: android.os.Parcelable getParcelableExtra(java.lang.String)>'
+    - '<android.content.Intent: java.lang.String getAction()>'
+    - '<android.os.Bundle: java.lang.String getString(java.lang.String)>'
+    - '<android.os.Bundle: android.os.Parcelable getParcelable(java.lang.String)>'
+    - '<android.net.Uri: java.lang.String getQueryParameter(java.lang.String)>'
+    - '<android.net.Uri: java.lang.String getLastPathSegment()>'
+    - '<android.net.Uri: java.lang.String getPath()>'
+    - '<android.widget.EditText: android.text.Editable getText()>'
+
+sinks:
+  log:
+    - '<android.util.Log: int d(java.lang.String,java.lang.String)>'
+    - '<android.util.Log: int d(java.lang.String,java.lang.String,java.lang.Throwable)>'
+    - '<android.util.Log: int i(java.lang.String,java.lang.String)>'
+    - '<android.util.Log: int i(java.lang.String,java.lang.String,java.lang.Throwable)>'
+    - '<android.util.Log: int v(java.lang.String,java.lang.String)>'
+    - '<android.util.Log: int v(java.lang.String,java.lang.String,java.lang.Throwable)>'
+    - '<android.util.Log: int w(java.lang.String,java.lang.String)>'
+    - '<android.util.Log: int w(java.lang.String,java.lang.String,java.lang.Throwable)>'
+    - '<android.util.Log: int e(java.lang.String,java.lang.String)>'
+    - '<android.util.Log: int e(java.lang.String,java.lang.String,java.lang.Throwable)>'
+    - '<android.util.Log: int wtf(java.lang.String,java.lang.String)>'
+    - '<java.io.PrintStream: void println(java.lang.String)>'
+    - '<java.io.PrintStream: void println(java.lang.Object)>'
+  sms:
+    - '<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>'
+    - '<android.telephony.SmsManager: void sendMultipartTextMessage(java.lang.String,java.lang.String,java.util.ArrayList,java.util.ArrayList,java.util.ArrayList)>'
+    - '<android.telephony.SmsManager: void sendDataMessage(java.lang.String,java.lang.String,short,byte[],android.app.PendingIntent,android.app.PendingIntent)>'
+  network:
+    - '<java.net.URL: void <init>(java.lang.String)>'
+    - '<java.net.URLConnection: void setRequestProperty(java.lang.String,java.lang.String)>'
+    - '<org.apache.http.client.methods.HttpPost: void <init>(java.lang.String)>'
+    - '<org.apache.http.client.methods.HttpGet: void <init>(java.lang.String)>'
+    - '<org.apache.http.message.BasicNameValuePair: void <init>(java.lang.String,java.lang.String)>'
+    - '<java.io.OutputStreamWriter: void write(java.lang.String)>'
+  file:
+    - '<java.io.FileOutputStream: void write(byte[])>'
+    - '<java.io.OutputStream: void write(byte[])>'
+    - '<java.io.FileWriter: void write(java.lang.String)>'
+    - '<java.io.Writer: void write(java.lang.String)>'
+    - '<java.io.BufferedWriter: void write(java.lang.String)>'
+  sql:
+    - '<android.database.sqlite.SQLiteDatabase: android.database.Cursor rawQuery(java.lang.String,java.lang.String[])>'
+    - '<android.database.sqlite.SQLiteDatabase: void execSQL(java.lang.String)>'
+    - '<android.database.sqlite.SQLiteDatabase: void execSQL(java.lang.String,java.lang.Object[])>'
+    - '<android.database.sqlite.SQLiteDatabase: android.database.Cursor query(java.lang.String,java.lang.String[],java.lang.String,java.lang.String[],java.lang.String,java.lang.String,java.lang.String)>'
+    - '<android.database.sqlite.SQLiteDatabase: int delete(java.lang.String,java.lang.String,java.lang.String[])>'
+    - '<android.database.sqlite.SQLiteDatabase: int update(java.lang.String,android.content.ContentValues,java.lang.String,java.lang.String[])>'
+    - '<android.content.ContentResolver: int delete(android.net.Uri,java.lang.String,java.lang.String[])>'
+  webview:
+    - '<android.webkit.WebView: void loadUrl(java.lang.String)>'
+    - '<android.webkit.WebView: void loadUrl(java.lang.String,java.util.Map)>'
+    - '<android.webkit.WebView: void loadData(java.lang.String,java.lang.String,java.lang.String)>'
+    - '<android.webkit.WebView: void loadDataWithBaseURL(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String)>'
+    - '<android.webkit.WebView: void evaluateJavascript(java.lang.String,android.webkit.ValueCallback)>'
+  icc:
+    - '<android.content.Context: void startActivity(android.content.Intent)>'
+    - '<android.app.Activity: void startActivity(android.content.Intent)>'
+    - '<android.app.Activity: void startActivityForResult(android.content.Intent,int)>'
+    - '<android.content.Context: android.content.ComponentName startService(android.content.Intent)>'
+    - '<android.content.Context: void sendBroadcast(android.content.Intent)>'
+    - '<android.content.Context: void sendOrderedBroadcast(android.content.Intent,java.lang.String)>'
+    - '<android.app.Activity: void setResult(int,android.content.Intent)>'
+
+# (source category, sink category) -> class_id. Pairs not listed produce no candidate.
+flows:
+  - {source: sensitive, sink: log, class_id: log_leak}
+  - {source: sensitive, sink: sms, class_id: data_leak}
+  - {source: sensitive, sink: network, class_id: data_leak}
+  - {source: sensitive, sink: file, class_id: data_leak}
+  - {source: untrusted, sink: sql, class_id: sqli}
+  - {source: untrusted, sink: webview, class_id: webview}
+  - {source: untrusted, sink: icc, class_id: intent_redirection}

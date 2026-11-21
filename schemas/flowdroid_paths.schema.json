@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "flowdroid_paths.schema.json",
+  "title": "Parsed FlowDroid results (analysis/flowdroid_paths.json)",
+  "type": "object",
+  "required": ["termination_state", "paths"],
+  "additionalProperties": false,
+  "$defs": {
+    "step": {
+      "type": "object",
+      "required": ["method", "statement"],
+      "additionalProperties": false,
+      "properties": {"method": {"type": "string"}, "statement": {"type": "string"}}
+    },
+    "path": {
+      "type": "object",
+      "required": ["sink_method", "sink_statement", "sink_api", "source_method", "source_statement", "source_api",
+                   "steps"],
+      "additionalProperties": false,
+      "properties": {
+        "sink_method": {"type": "string"},
+        "sink_statement": {"type": "string"},
+        "sink_api": {"type": "string"},
+        "sink_line": {"type": ["integer", "null"]},
+        "source_method": {"type": "string"},
+        "source_statement": {"type": "string"},
+        "source_api": {"type": "string"},
+        "source_line": {"type": ["integer", "null"]},
+        "steps": {"type": "array", "items": {"$ref": "#/$defs/step"}}
+      }
+    }
+  },
+  "properties": {
+    "termination_state": {"type": "string"},
+    "paths": {"type": "array", "items": {"$ref": "#/$defs/path"}}
+  }
+}

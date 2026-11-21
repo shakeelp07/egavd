@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "manifest_findings.schema.json",
+  "title": "Manifest rule hits (analysis/manifest_findings.json)",
+  "type": "object",
+  "required": ["findings"],
+  "additionalProperties": false,
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule_id", "class_id", "xml_path", "attribute", "value"],
+        "additionalProperties": false,
+        "properties": {
+          "rule_id": {"type": "string"},
+          "class_id": {"type": ["string", "null"], "description": "null for rules without a label class (debuggable, allowBackup)"},
+          "component": {"type": ["string", "null"]},
+          "xml_path": {"type": "string"},
+          "attribute": {"type": "string"},
+          "value": {"type": ["string", "null"]},
+          "detail": {"type": "string"}
+        }
+      }
+    }
+  }
+}
