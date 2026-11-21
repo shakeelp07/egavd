@@ -10,4 +10,6 @@ ablations:
   no_sanitisation_prompt: {llm: {prompt_variant: no_sanitisation}}
   no_reachability: {reachability: {enabled: false}}
   api_model: {llm: {provider: hosted, model: CHANGE_ME}}
+  # B4 approximation: same output schema, but whole class, no taint facts, no standards, no verifier
+  b4_ungrounded: {grounding: {whole_class: true, use_taint_facts: false, rag: {enabled: false}}, verify: {enabled: false}}
 # Keys used only by ablations (use_taint_facts, whole_class, prompt_variant) must be added to the config model in M5/M6.
