@@ -121,6 +121,7 @@ class Label(Record):
     notes: str = ""
     labelled_by: str = ""
     confirmed: bool = False
+    review_method: Literal["human", "ai", "ai_spotchecked"] | None = None
 
 
 # --- method.schema.json ----------------------------------------------------------------------------

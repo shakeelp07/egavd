@@ -41,10 +41,21 @@ def read_decisions(path: Path) -> dict[str, tuple[str, str]]:
     return out
 
 
+REVIEW_METHODS = ("human", "ai", "ai_spotchecked")
+
+
 def apply_review(drafts: list[dict[str, Any]], decisions: dict[str, tuple[str, str]], reviewer: str,
-                 existing: list[dict[str, Any]] | None = None) -> ApplyResult:
+                 existing: list[dict[str, Any]] | None = None, method: str = "human") -> ApplyResult:
+    """Apply decisions. ``method="ai"``: ``reviewer`` names the model (labelled_by ``ai:<model>``);
+    ``human`` / ``ai_spotchecked``: ``reviewer`` is the human's initials."""
+    if method not in REVIEW_METHODS:
+        raise ValueError(f"method must be one of {REVIEW_METHODS}")
     who = reviewer.strip()
-    if who.lower() in NOT_HUMAN:
+    if method == "ai":
+        if not who:
+            raise ValueError("name the AI model that reviewed, e.g. gpt-pro")
+        who = who if who.startswith("ai:") else f"ai:{who}"
+    elif who.lower() in NOT_HUMAN or who.startswith("ai:"):
         raise ValueError("reviewer must identify the human who made the decisions")
     res = ApplyResult()
     by_id = {d["label_id"]: d for d in drafts}
@@ -54,7 +65,7 @@ def apply_review(drafts: list[dict[str, Any]], decisions: dict[str, tuple[str, s
     for lid, draft in by_id.items():
         dec, comment = decisions.get(lid, ("", ""))
         if dec == "y":
-            lab = dict(draft, confirmed=True, labelled_by=who)
+            lab = dict(draft, confirmed=True, labelled_by=who, review_method=method)
             if comment:
                 lab["notes"] = (lab.get("notes", "") + f" | review: {comment}")[:1000]
             new.append(lab)
@@ -91,3 +102,17 @@ def remap_decisions(old_drafts: list[dict[str, Any]], decisions: dict[str, tuple
         else:
             out[d["label_id"]] = hit
     return out, fresh
+
+
+def spotcheck_sample(labels: list[dict[str, Any]], fraction: float = 0.25) -> list[str]:
+    """Deterministic, unbiased sample of AI-reviewed labels for the human spot-check.
+
+    Labels are ranked by sha256(label_id) (not by anything a reviewer could choose) and the first
+    ceil(fraction * n) are taken.
+    """
+    import hashlib
+    import math
+
+    ai = [lab["label_id"] for lab in labels if lab.get("review_method") == "ai"]
+    ranked = sorted(ai, key=lambda lid: hashlib.sha256(lid.encode()).hexdigest())
+    return sorted(ranked[:math.ceil(fraction * len(ranked))])

@@ -91,8 +91,19 @@ def _check_label(lab: dict[str, Any], index: Mapping[str, ApkRecord],
     if sig and not SOOT_SIG.match(sig):
         errors.append(f"method_signature is not Soot format: {sig!r}")
 
-    if lab.get("confirmed") and not lab.get("labelled_by"):
-        errors.append("confirmed label needs labelled_by")
+    who = lab.get("labelled_by") or ""
+    method = lab.get("review_method")
+    if lab.get("confirmed"):
+        if not who:
+            errors.append("confirmed label needs labelled_by")
+        if method is None:
+            errors.append("confirmed label needs review_method (human / ai / ai_spotchecked)")
+        elif method == "ai" and not who.startswith("ai:"):
+            errors.append("review_method ai needs labelled_by 'ai:<model>'")
+        elif method in ("human", "ai_spotchecked") and (who.startswith("ai:") or who == "prefill"):
+            errors.append(f"review_method {method} needs a human labelled_by, not {who!r}")
+    elif method is not None:
+        errors.append("review_method is only set on confirmed labels")
     if not lab.get("confirmed"):
         warnings.append("not confirmed by a human")
     if lab["is_vulnerable"] and lab.get("reachability_tier") is None:

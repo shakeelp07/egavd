@@ -55,6 +55,10 @@ def test_good_fixture_passes_strict() -> None:
     (_bad(method_signature="MainActivity.encrypt"), "not Soot format"),
     (_bad(is_vulnerable=False), "contradicts APK variant"),
     (_bad(labelled_by=None), "needs labelled_by"),
+    (_bad(review_method=None), "needs review_method"),
+    (_bad(review_method="ai"), "ai:<model>"),
+    (_bad(labelled_by="ai:gpt-pro"), "needs a human"),
+    (_bad(confirmed=False, review_method="human"), "only set on confirmed"),
     (_bad(producer="x"), "schema"),
     (_bad(label_id="L-cccccccc-1", apk_sha256="c" * 64), "malicious"),
     ("{not json", "invalid JSON"),
@@ -81,7 +85,7 @@ def test_duplicates(tmp_path: Path) -> None:
 
 
 def test_warnings_become_errors_when_strict(tmp_path: Path) -> None:
-    lab = _bad(confirmed=False, reachability_tier=None)
+    lab = _bad(confirmed=False, reachability_tier=None, review_method=None)
     rep = _run(tmp_path, [lab])
     assert rep.ok and len(rep.warnings) == 2 and len(rep.labels) == 1
     rep = _run(tmp_path, [lab], strict=True)

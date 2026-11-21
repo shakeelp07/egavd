@@ -34,9 +34,17 @@ def test_rejects_bad_input(tmp_path: Path) -> None:
     p.write_text("label_id,decision,comment\nL-aaaaaaaa-1,maybe,\n", encoding="utf-8")
     with pytest.raises(ValueError, match="y, n or fix"):
         read_decisions(p)
-    for who in ("", "prefill", "GPT"):
+    for who in ("", "prefill", "GPT", "ai:gpt-pro"):
         with pytest.raises(ValueError, match="human"):
             apply_review([_draft(1)], {}, who)
+
+
+def test_ai_review_method() -> None:
+    res = apply_review([_draft(1)], {"L-aaaaaaaa-1": ("y", "")}, "gpt-pro", method="ai")
+    lab = res.labels[0]
+    assert (lab["labelled_by"], lab["review_method"], lab["confirmed"]) == ("ai:gpt-pro", "ai", True)
+    spot = apply_review([lab], {"L-aaaaaaaa-1": ("y", "")}, "AB", method="ai_spotchecked").labels[0]
+    assert (spot["labelled_by"], spot["review_method"]) == ("AB", "ai_spotchecked")
 
 
 def test_remap_decisions_by_content() -> None:
@@ -47,3 +55,12 @@ def test_remap_decisions_by_content() -> None:
     new = [dict(_draft(5), method_signature=m), dict(_draft(6), method_signature=o)]
     got, fresh = remap_decisions(old, {"L-aaaaaaaa-1": ("y", "ok"), "L-aaaaaaaa-2": ("n", "")}, new)
     assert got == {"L-aaaaaaaa-5": ("y", "ok")} and fresh == ["L-aaaaaaaa-6"]
+
+
+def test_spotcheck_sample_is_deterministic_and_sized() -> None:
+    from egavd.dataset.apply_review import spotcheck_sample
+
+    labs = [dict(_draft(n), review_method="ai") for n in range(1, 41)]
+    labs.append(dict(_draft(99), review_method="human"))
+    s = spotcheck_sample(labs)
+    assert len(s) == 10 and s == spotcheck_sample(list(reversed(labs))) and "L-aaaaaaaa-99" not in s

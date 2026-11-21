@@ -41,6 +41,8 @@ def main(
     out: Annotated[Path, typer.Option(help="Draft labels JSONL")] = Path("data/labels.draft.jsonl"),
     review_dir: Annotated[Path, typer.Option(help="Where review files go")] = Path("data/review"),
     previous: Annotated[Path | None, typer.Option(help="Earlier review CSV to carry comments from")] = None,
+    only_ids: Annotated[Path | None, typer.Option(help="Also write a page for just these label IDs")] = None,
+    page_name: Annotated[str, typer.Option(help="Base name for the --only-ids page")] = "ghera_subset",
 ) -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     raw = raw_dir or Path(os.environ.get("EGAVD_RAW_DIR", "data/raw"))
@@ -71,6 +73,11 @@ def main(
     review_dir.mkdir(parents=True, exist_ok=True)
     html_page = render_review_html(raw, res)
     (review_dir / "ghera_review.html").write_text(html_page, encoding="utf-8", newline="\n")
+    if only_ids is not None:
+        ids = {x.strip() for x in only_ids.read_text(encoding="utf-8").split() if x.strip()}
+        sub = render_review_html(raw, res, title=f"Ghera {page_name.replace('_', ' ')}", only=ids,
+                                 download=f"{page_name}_decisions.csv")
+        (review_dir / f"{page_name}.html").write_text(sub, encoding="utf-8", newline="\n")
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=REVIEW_COLUMNS, lineterminator="\n")
     w.writeheader()

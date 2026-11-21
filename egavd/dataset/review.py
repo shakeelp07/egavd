@@ -47,7 +47,7 @@ padding:4px 8px}
 """
 
 _JS = r"""
-const KEY = 'egavd-ghera-review-v1';
+const KEY = '__STORE_KEY__';
 let state = {};
 try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { state = {}; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
@@ -83,7 +83,7 @@ document.getElementById('export').addEventListener('click', () => {
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.join('\n') + '\n'], {type: 'text/csv'}));
-  a.download = 'ghera_decisions.csv';
+  a.download = '__DOWNLOAD__';
   a.click();
 });
 document.getElementById('next').addEventListener('click', () => {
@@ -188,13 +188,18 @@ def _manifest_block(draft: Draft, view: ApkView | None, raw_dir: Path) -> str:
             f"({sdk}); runtime registrations in the source:</p><pre>{body}</pre>")
 
 
-def render_review_html(raw_dir: Path, res: PrefillResult, title: str = "Ghera label review") -> str:
+def render_review_html(raw_dir: Path, res: PrefillResult, title: str = "Ghera label review",
+                       only: set[str] | None = None, download: str = "ghera_decisions.csv") -> str:
+    """Review page for all drafts, or only the label IDs in ``only`` (e.g. a spot-check sample)."""
+    if only is not None:
+        res = PrefillResult(labels=res.labels, review=[r for r in res.review if r["label_id"] in only],
+                            drafts=res.drafts, views=res.views, misses=res.misses)
     out = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' "
            f"content='width=device-width,initial-scale=1'><title>{html.escape(title)}</title>"
            f"<style>{_CSS}</style></head><body><main><h1>{html.escape(title)}</h1>{INTRO}"
            "<div class='bar'><b id='progress'></b><button id='next'>Next undecided</button>"
            "<button id='export' class='primary'>Download decisions</button>"
-           "<span class='meta'>saves ghera_decisions.csv to your Downloads folder</span></div>"]
+           f"<span class='meta'>saves {html.escape(download)} to your Downloads folder</span></div>"]
     by_bench: dict[str, list[str]] = {}
     for row in res.review:
         by_bench.setdefault(row["benchmark"], []).append(row["label_id"])
@@ -247,5 +252,7 @@ def render_review_html(raw_dir: Path, res: PrefillResult, title: str = "Ghera la
             out.append(f"<div class='decide'><b>Your decision:</b>{radios}"
                        f"<textarea placeholder='comment (needed for fix / n)'></textarea></div>")
             out.append("</div>")
-    out.append(f"</main><script>{_JS}</script></body></html>")
+    js = _JS.replace("__STORE_KEY__", "egavd-review-" + re.sub(r"\W", "-", download)).replace(
+        "__DOWNLOAD__", download)
+    out.append(f"</main><script>{js}</script></body></html>")
     return "\n".join(out)

@@ -19,7 +19,8 @@
     "manifest_xml_path": {"type": ["string", "null"]},
     "reachability_tier": {"type": ["string", "null"], "enum": ["T1", "T2", "T3", "UNKNOWN", null]},
     "notes": {"type": "string"},
-    "labelled_by": {"type": "string"},
-    "confirmed": {"type": "boolean", "description": "true only after human review"}
+    "labelled_by": {"type": "string", "description": "Reviewer: human initials, or ai:<model> for AI review"},
+    "confirmed": {"type": "boolean", "description": "true only after review under the protocol in docs/DECISIONS.md (human review, or AI review audited by a human spot-check)"},
+    "review_method": {"type": ["string", "null"], "enum": ["human", "ai", "ai_spotchecked", null], "description": "How a confirmed label was reviewed; ai_spotchecked = AI-reviewed and re-checked by a human in the spot-check sample"}
   }
 }
