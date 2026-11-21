@@ -265,4 +265,24 @@ class Manifest(Record):
     components: list[Component]
 
 
-ALL_RECORDS: tuple[type[Record], ...] = (Candidate, Finding, Label, Manifest, Method, Reachability, Slice)
+# --- string_ref.schema.json / callgraph.schema.json --------------------------------------------------
+
+
+class StringRef(Record):
+    SCHEMA: ClassVar[str] = "string_ref"
+
+    value: str
+    method_sig: str
+    file: str | None = None
+    line: int | None = Field(default=None, ge=1)
+
+
+class CallGraph(Record):
+    SCHEMA: ClassVar[str] = "callgraph"
+
+    nodes: list[str]
+    edges: list[Annotated[list[str], Field(min_length=2, max_length=2)]]
+
+
+ALL_RECORDS: tuple[type[Record], ...] = (CallGraph, Candidate, Finding, Label, Manifest, Method, Reachability,
+                                         Slice, StringRef)

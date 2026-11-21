@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "string_ref.schema.json",
+  "title": "String constant record (artifacts/strings.jsonl)",
+  "type": "object",
+  "required": ["value", "method_sig"],
+  "additionalProperties": false,
+  "properties": {
+    "value": {"type": "string"},
+    "method_sig": {"type": "string", "description": "Soot signature of the method using the constant"},
+    "file": {"type": ["string", "null"], "description": "Path relative to artifacts/sources/"},
+    "line": {"type": ["integer", "null"], "minimum": 1}
+  }
+}

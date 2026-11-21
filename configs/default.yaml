@@ -6,6 +6,7 @@ run:
 tools:
   jadx: {timeout_s: 600, args: ["--show-bad-code", "--no-res"]}
   apktool: {timeout_s: 300}
+  androguard: {timeout_s: 600}
   flowdroid:
     timeout_s: 900            # wall clock for the whole process
     dataflow_timeout_s: 600   # pass to FlowDroid's own timeout flags (check names with --help)

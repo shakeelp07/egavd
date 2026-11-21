@@ -47,9 +47,14 @@ class SemgrepCfg(_Strict):
     rules_dir: str
 
 
+class AndroguardCfg(_Strict):
+    timeout_s: int = Field(default=600, gt=0, description="seconds")
+
+
 class ToolsCfg(_Strict):
     jadx: JadxCfg
     apktool: ApktoolCfg
+    androguard: AndroguardCfg = Field(default_factory=AndroguardCfg)
     flowdroid: FlowDroidCfg
     semgrep: SemgrepCfg
 

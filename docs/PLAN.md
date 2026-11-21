@@ -40,10 +40,10 @@ printed by `scripts/dataset_stats.py`; splits are committed.
 - [x] `extract/apktool.py`: decode the manifest and resources, then produce `artifacts/manifest.xml`, plus `artifacts/manifest.json`
       (components, intent filters, permissions incl. declared `protectionLevel`, sdk versions, flags).
 - [x] `extract/jadx.py`: decompile to `artifacts/sources/`, with a fixed JADX version and flags recorded.
-- [ ] `extract/androguard_index.py`: write `methods.jsonl` (one record per method: signature in Soot format,
+- [x] `extract/androguard_index.py`: write `methods.jsonl` (one record per method: signature in Soot format,
       class, file, start/end line in JADX output, body SHA-256, whether decompiled OK), `strings.jsonl`, and
       `callgraph.json`.
-- [ ] Map Soot/FlowDroid signatures to JADX file and line ranges (`extract/sigmap.py`). Unit-test it on a fixture.
+- [x] Map Soot/FlowDroid signatures to JADX file and line ranges (`extract/sigmap.py`). Unit-test it on a fixture.
 - [ ] `status.json` per APK: per-tool exit code, duration, timeout flag, error tail, `obfuscation_suspected`.
 - [ ] `egavd extract --apk ...` and `egavd batch --stage extract`.
 

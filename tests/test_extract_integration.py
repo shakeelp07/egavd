@@ -58,3 +58,36 @@ def test_jadx_on_ghera(tmp_path: Path) -> None:
             assert any(pkg_dir.rglob("*.java")), f"{rec.raw_path}: no sources for {rec.package}"
             trees.append(_tree(paths.sources))
         assert trees[0] == trees[1], f"{rec.raw_path}: JADX output is not reproducible"
+
+
+def test_index_on_ghera(tmp_path: Path) -> None:
+    from egavd.config import load_config
+    from egavd.extract.androguard_index import build_index
+    from egavd.extract.jadx import decompile
+
+    cfg = load_config(ROOT / "configs" / "default.yaml").tools
+    drafts = ROOT / "data" / "labels.draft.jsonl"
+    label_sigs: dict[str, set[str]] = {}
+    if drafts.is_file():
+        for lab in store.read_jsonl(drafts, "label"):
+            if lab.get("method_signature"):
+                label_sigs.setdefault(lab["apk_sha256"], set()).add(lab["method_signature"])
+    for rec in _ghera_apks():
+        outs = []
+        for i in range(2):
+            paths = RunPaths(tmp_path / f"i{i}").apk(rec.sha256)
+            apk = APKS / f"{rec.sha256}.apk"
+            assert extract_manifest(apk, paths, cfg.apktool.timeout_s).ok
+            assert decompile(apk, paths, cfg.jadx.timeout_s, cfg.jadx.args).usable
+            res = build_index(apk, paths, cfg.androguard.timeout_s)
+            assert res.usable, (rec.raw_path, res.run.error_tail, res.run.post_error)
+            meths = {m["signature"]: m for m in store.read_jsonl(paths.methods, "method")}
+            own = [m for m in meths.values() if m["class_name"].startswith(rec.package + ".")
+                   and "$" not in m["signature"].split("(")[0].split(" ")[-1]]  # skip access$NNN etc.
+            mapped = sum(1 for m in own if m["file"])
+            assert own and mapped / len(own) >= 0.9, (rec.raw_path, mapped, len(own))
+            for sig in label_sigs.get(rec.sha256, set()):
+                assert sig in meths and meths[sig]["file"], (rec.raw_path, sig)
+            outs.append(tuple((paths.artifacts / n).read_bytes()
+                              for n in ("methods.jsonl", "strings.jsonl", "callgraph.json")))
+        assert outs[0] == outs[1], f"{rec.raw_path}: index is not reproducible"

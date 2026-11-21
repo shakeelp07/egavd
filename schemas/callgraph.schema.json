@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "callgraph.schema.json",
+  "title": "Declared call graph (artifacts/callgraph.json)",
+  "type": "object",
+  "required": ["nodes", "edges"],
+  "additionalProperties": false,
+  "properties": {
+    "nodes": {"type": "array", "items": {"type": "string"}, "description": "Soot signatures"},
+    "edges": {
+      "type": "array",
+      "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2},
+      "description": "[caller, callee] from declared invoke instructions"
+    }
+  }
+}
