@@ -124,6 +124,29 @@ def batch(split: str = "val", config: str = "configs/default.yaml", stage: str =
                        extra={"stage": "reachability", "split": split, "counts": counts})
         typer.echo(" ".join(f"{k}={v}" for k, v in sorted(counts.items())))
         return
+    if stage == "slice":
+        from egavd.extract.pipeline import read_status, write_status
+        from egavd.grounding.rag import default_retriever
+        from egavd.grounding.slicer import run_slicing
+
+        retriever = default_retriever(cfg.grounding.rag.corpus_dir) if cfg.grounding.rag.enabled else None
+        total = 0
+        for sha, _ in split_apks(split):
+            paths = run.apk(sha)
+            st = read_status(paths)
+            if not st:
+                continue
+            stages = dict(st["stages"])
+            try:
+                n = run_slicing(paths, cfg, retriever)
+                stages["slice"] = {"usable": True, "slices": n}
+                total += n
+            except Exception as exc:  # golden rule 6
+                log.exception("%s: slicing failed", sha[:8])
+                stages["slice"] = {"usable": False, "post_error": f"{type(exc).__name__}: {exc}"[-2000:]}
+            write_status(paths, sha, stages)
+        typer.echo(f"slices={total}")
+        return
     raise typer.Exit(code=_todo(f"batch --stage {stage}"))
 
 

@@ -82,13 +82,13 @@ file and lines; the integration test on 3 Ghera APKs passes.
 **Acceptance:** spec tests pass; tier agreement with hand labels on **val** is 85% or more (`scripts/tier_agreement.py`).
 
 ## M5: Grounding: slicing, evidence IDs, RAG (weeks 9–13)
-- [ ] `grounding/slicer.py`: per candidate, collect the sink method, its callers up to depth 2, the taint path statements,
+- [x] `grounding/slicer.py`: per candidate, collect the sink method, its callers up to depth 2, the taint path statements,
       the related manifest component, the reachability path, and any guard/sanitiser statements found. Token budget
       comes from the config (default 6000). Trim callers before path statements.
-- [ ] `grounding/evidence.py`: assign IDs `E1..En` per slice. Each evidence item has a type
+- [x] `grounding/evidence.py`: assign IDs `E1..En` per slice. Each evidence item has a type
       (`code|manifest|taint_step|icc_edge|guard`), an exact location, and the exact text. Write `slices/<cid>.json`
       (`schemas/slice.schema.json`).
-- [ ] `grounding/rag/`: build an index from the MASVS, MASTG and CWE texts in `data/standards/` (**USER** downloads).
+- [x] `grounding/rag/`: build an index from the MASVS, MASTG and CWE texts in `data/standards/` (**USER** downloads).
       Use sentence-transformers + FAISS. Retrieve the top-k by CWE + sink API. Store the retrieved chunk IDs in the slice.
 
 **Acceptance:** every val candidate has a valid slice; `scripts/slice_audit.py` samples 30 for manual review
