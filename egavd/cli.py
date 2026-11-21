@@ -213,11 +213,17 @@ def lookup(sig: str, run: str = "runs/dev", apk: str | None = None) -> None:
 
 
 @app.command(name="eval")
-def eval_(config: str = "configs/default.yaml", split: str = "val") -> None:
-    """Score a run against labels (M8)."""
+def eval_(config: str = "configs/default.yaml", split: str = "val", run: str = "runs/dev") -> None:
+    """Score a run against labels and write results/<config>/<date>/ (M8)."""
+    from egavd.eval.runner import evaluate, write_results
+
     if split == "test":
         log.warning("Running on the FROZEN test split (only for the final M8 run)")
-    raise typer.Exit(code=_todo("eval"))
+    _load(config)
+    shas = [s for s, _ in split_apks(split)]
+    res = evaluate(Path(run), shas, split)
+    out = write_results(res, Path(config).stem)
+    typer.echo((out / f"tables_{split}.md").read_text(encoding="utf-8"))
 
 
 def _todo(name: str) -> int:

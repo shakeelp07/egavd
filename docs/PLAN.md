@@ -125,8 +125,8 @@ above B2 (FlowDroid + manifest rules). If not, drop optional work and iterate on
 - [ ] Baselines in `eval/baselines/`: B1 MobSF (**USER** runs MobSF via Docker, Claude parses its JSON), B2
       FlowDroid + manifest rules, B3 Semgrep only, B4 ungrounded LLM (whole classes, no evidence IDs,
       no verifier), B5 learned scorer (if built), plus a naive "exported means reachable" tier baseline.
-- [ ] `eval/match.py`: matching rule from `docs/EVALUATION.md`.
-- [ ] `eval/metrics.py`: P/R/F1 per class and macro, FPR on secure twins, citation validity, root-cause
+- [x] `eval/match.py`: matching rule from `docs/EVALUATION.md`.
+- [x] `eval/metrics.py`: P/R/F1 per class and macro, FPR on secure twins, citation validity, root-cause
       accuracy, hallucination rate, tier confusion matrix, precision@k by tier, cost (time, tokens, timeouts).
 - [ ] `eval/ablations.py` driven by `configs/ablations.yaml`; 3 repeats for LLM settings; McNemar tests.
 - [ ] `make eval SPLIT=test` runs **once** per final config and writes `results/<config>/<date>/`.
