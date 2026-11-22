@@ -1,0 +1,19 @@
+label_id,decision,comment
+L-2fb6f855-1,y,root-cause location/CWE consistent with the benchmark README and the benign/secure diff
+L-b784bf86-1,y,root-cause location/CWE consistent with the benchmark README and the benign/secure diff
+L-b6718759-1,y,root-cause location/CWE consistent with the benchmark README and the benign/secure diff
+L-43e8ee2b-1,y,root-cause location/CWE consistent with the benchmark README and the benign/secure diff
+L-24f4d77b-1,y,root-cause location/CWE consistent with the benchmark README and the benign/secure diff
+L-44f639de-1,y,root-cause location/CWE consistent with the benchmark README and the benign/secure diff
+L-0362f276-1,y,root-cause location/CWE consistent with the benchmark README and the benign/secure diff
+L-2cb5c078-1,y,root-cause location/CWE consistent with the benchmark README and the benign/secure diff
+L-aff8f169-1,y,root-cause location/CWE consistent with the benchmark README and the benign/secure diff
+L-6c937db5-1,y,root-cause location/CWE consistent with the benchmark README and the benign/secure diff
+L-2a72c330-1,y,root-cause location/CWE consistent with the benchmark README and the benign/secure diff
+L-018349e8-1,y,root-cause location/CWE consistent with the benchmark README and the benign/secure diff
+L-8312a8a0-1,fix,"secure call() diff is cosmetic; the fix is likely in the manifest, not this method"
+L-54d0f971-1,y,root-cause location/CWE consistent with the benchmark README and the benign/secure diff
+L-34f4d31c-1,y,root-cause location/CWE consistent with the benchmark README and the benign/secure diff
+L-1ff0c80c-1,y,root-cause location/CWE consistent with the benchmark README and the benign/secure diff
+L-fdb64b9b-1,y,root-cause location/CWE consistent with the benchmark README and the benign/secure diff
+L-c7d545f1-1,y,root-cause location/CWE consistent with the benchmark README and the benign/secure diff

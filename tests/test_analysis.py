@@ -196,3 +196,14 @@ def test_semgrep_candidates_map_lines_to_methods() -> None:
     got = semgrep_candidates(findings, loc, {"a.B"})
     assert len(got) == 1 and got[0]["sink_method"] == "<a.B: void f()>" and got[0]["component"] == "a.B"
     assert json.dumps(got[0]["raw"])  # raw tool output kept
+
+
+def test_semgrep_code_read_from_sources_when_redacted(tmp_path: Path) -> None:
+    src = tmp_path / "sources" / "com" / "ex"
+    src.mkdir(parents=True)
+    (src / "A.java").write_text("package com.ex;\nclass A {\n    void f() { Log.d(t, id); }\n}\n", encoding="utf-8")
+    data = {"results": [{"check_id": "x.leak-log-variable", "path": "/runs/m2/abc/artifacts/sources/com/ex/A.java",
+                         "start": {"line": 3}, "end": {"line": 3},
+                         "extra": {"lines": "requires login", "metadata": {"class_id": "log_leak"}}}]}
+    got = parse_results(data, (tmp_path / "sources").resolve())
+    assert got[0]["file"] == "com/ex/A.java" and got[0]["code"] == "void f() { Log.d(t, id); }"

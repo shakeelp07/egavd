@@ -79,8 +79,17 @@ def match(preds: Sequence[Pred], labels: Sequence[dict[str, Any]]) -> MatchResul
     return res
 
 
+def default_decision_files(root: Path) -> list[Path]:
+    """Every review-decision file whose n/fix verdicts exclude a draft from evaluation."""
+    review = root / "data" / "review"
+    return [
+        review / "ghera_decisions.round2.remapped.csv",
+        *sorted((review / "ai_claude").glob("*_decisions.csv")),
+    ]
+
+
 def load_eval_labels(
-    root: Path, decisions: Iterable[Path] = ()
+    root: Path, decisions: Iterable[Path] | None = None
 ) -> tuple[list[dict[str, Any]], dict[str, int]]:
     """Best available labels: confirmed labels.jsonl + unreviewed drafts (drafts decided n/fix excluded).
 
@@ -88,7 +97,7 @@ def load_eval_labels(
     from egavd.dataset.apply_review import read_decisions
 
     rejected: set[str] = set()
-    for d in decisions:
+    for d in default_decision_files(root) if decisions is None else decisions:
         if d.is_file():
             rejected |= {lid for lid, (dec, _c) in read_decisions(d).items() if dec in ("n", "fix")}
     confirmed: dict[str, dict[str, Any]] = {}

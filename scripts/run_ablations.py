@@ -28,7 +28,7 @@ def main(
     if split == "test":
         raise typer.BadParameter("ablations are tuned and reported on val only")
     shas = [s for s, _ in split_apks(split)]
-    labels, _ = load_eval_labels(REPO_ROOT, DECISIONS)
+    labels, _ = load_eval_labels(REPO_ROOT)
     res = run_ablations(
         REPO_ROOT / "configs" / "ablations.yaml",
         run,

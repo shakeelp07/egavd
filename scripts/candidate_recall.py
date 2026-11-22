@@ -29,7 +29,7 @@ def main(
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     rp = RunPaths(run)
     shas = {s for s, _ in split_apks(split)}
-    labels, counts = load_eval_labels(REPO_ROOT, DECISIONS)
+    labels, counts = load_eval_labels(REPO_ROOT)
     labels = [lab for lab in labels if lab["apk_sha256"] in shas and lab["is_vulnerable"]]
     missing_runs = sorted(
         {lab["apk_sha256"] for lab in labels if not rp.apk(lab["apk_sha256"]).candidates.is_file()}

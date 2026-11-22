@@ -56,6 +56,15 @@ def semgrep_cmd(rules_dir: Path, out_json: Path, targets: list[Path]) -> list[st
     ]
 
 
+def _source_lines(sources: Path, rel: str, start: int, end: int) -> str:
+    """Matched code read from the JADX file (semgrep OSS redacts `extra.lines` as "requires login")."""
+    try:
+        lines = (sources / rel).read_text(encoding="utf-8", errors="replace").split("\n")
+    except OSError:
+        return ""
+    return "\n".join(lines[start - 1 : end]).strip()
+
+
 def parse_results(data: dict[str, Any], sources: Path) -> list[dict[str, Any]]:
     """Semgrep JSON -> [{rule_id, class_id, cwe, file, line, end_line, code}], paths relative to sources."""
     out = []
@@ -66,7 +75,11 @@ def parse_results(data: dict[str, Any], sources: Path) -> list[dict[str, Any]]:
         try:
             rel = path.resolve().relative_to(sources).as_posix()
         except ValueError:
-            rel = path.as_posix()
+            posix = (
+                path.as_posix()
+            )  # e.g. produced inside the container: /runs/<run>/<sha>/artifacts/sources/...
+            marker = "/artifacts/sources/"
+            rel = posix.split(marker, 1)[1] if marker in posix else posix
         out.append(
             {
                 "rule_id": str(r.get("check_id", "")).rsplit(".", 1)[-1],
@@ -75,7 +88,8 @@ def parse_results(data: dict[str, Any], sources: Path) -> list[dict[str, Any]]:
                 "file": rel,
                 "line": r["start"]["line"],
                 "end_line": r["end"]["line"],
-                "code": extra.get("lines", ""),
+                "code": _source_lines(sources, rel, r["start"]["line"], r["end"]["line"])
+                or extra.get("lines", ""),
             }
         )
     out.sort(key=lambda x: (x["file"], x["line"], x["rule_id"]))

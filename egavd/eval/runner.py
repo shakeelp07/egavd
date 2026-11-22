@@ -54,7 +54,7 @@ def _apk_data(run: RunPaths, sha: str) -> dict[str, Any]:
 
 def evaluate(run_root: Path, shas: list[str], split: str) -> dict[str, Any]:
     run = RunPaths(run_root)
-    labels_all, provenance = load_eval_labels(REPO_ROOT, DECISIONS)
+    labels_all, provenance = load_eval_labels(REPO_ROOT)
     sset = set(shas)
     labels = [lab for lab in labels_all if lab["apk_sha256"] in sset]
     data = {sha: _apk_data(run, sha) for sha in shas}
