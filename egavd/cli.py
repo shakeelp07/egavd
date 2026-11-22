@@ -91,6 +91,13 @@ def split_apks(split: str, apks_dir: Path = Path("data/apks"), index: Path = Pat
     """(sha256, apk path) for a split name, or every indexed APK for ``all``."""
     if split == "all":
         shas = [r.sha256 for r in read_index(index)]
+    elif split == "test_sub":
+        # fixed, content-blind subsample of the frozen test split for LLM judging (docs/DECISIONS.md)
+        import hashlib
+
+        log.warning("Using the FROZEN test split subsample (only for the final M8 run)")
+        test = [x.strip() for x in (split_dir / "test.txt").read_text(encoding="utf-8").split() if x.strip()]
+        shas = sorted(test, key=lambda s: hashlib.sha256(f"13:{s}".encode()).hexdigest())[:20]
     else:
         f = split_dir / f"{split}.txt"
         if f.is_file():

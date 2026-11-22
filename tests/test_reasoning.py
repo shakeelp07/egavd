@@ -94,3 +94,23 @@ def test_request_schema_restricts_ids_to_the_slice() -> None:
     assert p["taint_path"]["items"]["enum"] == ["E1"]  # only taint/code evidence
     assert p["reachability"]["properties"]["downgrade_guard_id"] == {"type": "null"}  # no guard in this slice
     assert p["quotes"]["items"]["properties"]["evidence_id"]["enum"] == ["E1", "E2"]
+
+
+def test_group_judging_shares_slice_and_judgement(tmp_path: Path) -> None:
+    from egavd.reasoning.judge import judgement_groups, run_judging
+    from egavd.store import RunPaths
+
+    cfg = _cfg(tmp_path)
+    p = RunPaths(tmp_path / "run").apk("1" * 64)
+    c1 = dict(CAND, candidate_id="C-11111111-1", producer="semgrep")
+    c2 = dict(CAND, candidate_id="C-11111111-2", producer="flowdroid")  # richer -> representative
+    store.write_jsonl(p.candidates, [c1, c2], "candidate")
+    for cid in ("C-11111111-1", "C-11111111-2"):
+        store.write_json(p.slice(cid), dict(SLICE, candidate_id=cid), "slice")
+    assert [c["candidate_id"] for c in judgement_groups([c1, c2])[0]] == ["C-11111111-2", "C-11111111-1"]
+    t = FakeTransport([json.dumps(GOOD)])
+    counts = run_judging(p, cfg, LLMClient(cfg.llm, t))
+    assert counts["ok"] == 1 and counts["shared"] == 1 and len(t.calls) == 1
+    m = store.read_json(p.judgement("C-11111111-1"), "judgement")
+    assert m["shared_from"] == "C-11111111-2" and m["parsed"]["candidate_id"] == "C-11111111-1"
+    assert store.read_json(p.slice("C-11111111-1"), "slice")["candidate_id"] == "C-11111111-1"

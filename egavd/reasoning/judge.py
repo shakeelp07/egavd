@@ -201,23 +201,56 @@ def judge_candidate(
     }
 
 
+PRODUCER_RANK = {"flowdroid": 0, "semgrep": 1, "manifest_rules": 2}
+
+
+def judgement_groups(cands: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
+    """Candidates sharing (class, sink method, component); representative (richest evidence) first."""
+    groups: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
+    for c in cands:
+        groups.setdefault((c["class_id"], c.get("sink_method"), c.get("component")), []).append(c)
+    out = []
+    for members in groups.values():
+        members.sort(key=lambda c: (PRODUCER_RANK.get(c["producer"], 9), c["candidate_id"]))
+        out.append(members)
+    return sorted(out, key=lambda g: g[0]["candidate_id"])
+
+
 def run_judging(paths: ApkPaths, cfg: Config, client: LLMClient, force: bool = False) -> dict[str, int]:
-    counts = {"ok": 0, "parse_failed": 0, "llm_error": 0, "skipped": 0}
+    """Judge one representative per group; copy its slice and judgement to the other members."""
+    counts = {"ok": 0, "parse_failed": 0, "llm_error": 0, "skipped": 0, "shared": 0}
     if not paths.candidates.is_file():
         return counts
-    for cand in store.read_jsonl(paths.candidates, "candidate"):
-        cid = cand["candidate_id"]
+    for members in judgement_groups(store.read_jsonl(paths.candidates, "candidate")):
+        rep = members[0]
+        cid = rep["candidate_id"]
         out = paths.judgement(cid)
-        if out.is_file() and not force:
-            prev = store.read_json(out, "judgement")
-            if prev["status"] == "ok":
-                counts["skipped"] += 1
-                continue
         sf = paths.slice(cid)
         if not sf.is_file():
             continue
-        j = judge_candidate(cand, store.read_json(sf, "slice"), client, cfg)
-        store.write_json(out, j, "judgement")
-        counts[j["status"]] += 1
-        log.info("%s %s -> %s", cid, cand["class_id"], j["parsed"]["verdict"] if j["parsed"] else j["status"])
+        sl = store.read_json(sf, "slice")
+        if out.is_file() and not force and store.read_json(out, "judgement")["status"] == "ok":
+            j = store.read_json(out, "judgement")
+            counts["skipped"] += 1
+        else:
+            j = judge_candidate(rep, sl, client, cfg)
+            store.write_json(out, j, "judgement")
+            counts[j["status"]] += 1
+            log.info(
+                "%s %s -> %s (+%d shared)",
+                cid,
+                rep["class_id"],
+                j["parsed"]["verdict"] if j["parsed"] else j["status"],
+                len(members) - 1,
+            )
+        for m in members[1:]:
+            mid = m["candidate_id"]
+            store.write_json(paths.slice(mid), {**sl, "candidate_id": mid}, "slice")
+            parsed = {**j["parsed"], "candidate_id": mid} if j["parsed"] else None
+            store.write_json(
+                paths.judgement(mid),
+                {**j, "candidate_id": mid, "parsed": parsed, "shared_from": cid},
+                "judgement",
+            )
+            counts["shared"] += 1
     return counts
