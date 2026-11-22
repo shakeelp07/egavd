@@ -112,3 +112,17 @@ def test_retriever_and_masvs(tmp_path: Path) -> None:
     y.write_text("groups:\n- id: MASVS-CODE\n  controls:\n  - id: MASVS-CODE-4\n    statement: Validates input.\n"
                  "    description: Injection flaws.\n", encoding="utf-8")
     assert masvs_chunks(y)[0].id == "MASVS-CODE-4"
+
+
+def test_taint_evidence_drops_flowdroid_harness_steps() -> None:
+    from egavd.grounding.slicer import taint_evidence
+
+    cand = {"taint_path": [
+        {"method": "<dummyMainClass: android.app.Activity dummyMainMethod_a_B(android.content.Intent)>",
+         "statement": "$r0 = new a.B"},
+        {"method": "<a.B: void onCreate(android.os.Bundle)>", "statement": "$r1 = getDeviceId()"},
+        {"method": "<a.B: void onCreate(android.os.Bundle)>", "statement": "sendTextMessage($r1)"},
+    ]}
+    steps = taint_evidence(cand)
+    assert [s["text"] for s in steps] == ["$r1 = getDeviceId()", "sendTextMessage($r1)"]
+    assert all(not s["method"].startswith("<dummyMainClass:") for s in steps)

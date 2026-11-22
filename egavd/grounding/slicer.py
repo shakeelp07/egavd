@@ -158,9 +158,19 @@ def manifest_evidence(cand: dict[str, Any], ctx: ApkContext) -> list[dict[str, A
     return out
 
 
+SYNTHETIC_CLASSES = ("dummyMainClass",)  # FlowDroid's generated entry-point harness (not in the APK)
+
+
+def is_synthetic(sig: str) -> bool:
+    return sig.startswith(tuple(f"<{c}:" for c in SYNTHETIC_CLASSES))
+
+
 def taint_evidence(cand: dict[str, Any]) -> list[dict[str, Any]]:
+    """FlowDroid path steps as evidence; synthetic harness steps are dropped (unverifiable)."""
     steps: list[dict[str, Any]] = []
     for s in cand.get("taint_path") or []:
+        if is_synthetic(s["method"]):
+            continue
         item = {"type": "taint_step", "method": s["method"], "text": s["statement"]}
         if not steps or steps[-1] != item:
             steps.append(item)
