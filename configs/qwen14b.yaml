@@ -1,0 +1,59 @@
+# Default run configuration. Every key is validated by egavd/config.py (unknown keys = error).
+run:
+  workers: 4
+  seed: 13
+
+tools:
+  jadx: {timeout_s: 600, args: ["--show-bad-code", "--no-res"]}
+  apktool: {timeout_s: 300}
+  androguard: {timeout_s: 600}
+  flowdroid:
+    timeout_s: 900            # wall clock for the whole process
+    dataflow_timeout_s: 600   # pass to FlowDroid's own timeout flags (check names with --help)
+    java_xmx: "8g"
+    sources_sinks: rules/flowdroid/sources_sinks.txt
+  semgrep: {timeout_s: 300, rules_dir: rules/semgrep}
+
+classes:   # class_id -> allowed CWEs (verifier E_CWE_INVALID uses this)
+  exported_component: [CWE-926, CWE-925]
+  log_leak: [CWE-532]
+  insecure_storage: [CWE-922, CWE-312]
+  sqli: [CWE-89]
+  weak_crypto: [CWE-327, CWE-321, CWE-329, CWE-760]
+  insecure_tls: [CWE-295]
+  webview: [CWE-749, CWE-79]
+  hardcoded_secret: [CWE-798]
+  intent_redirection: [CWE-926, CWE-940, CWE-927]
+  cleartext_traffic: [CWE-319]
+  data_leak: [CWE-359, CWE-200]
+
+reachability:
+  enabled: true
+  max_path_depth: 12
+  icc_tool: iccbot          # iccbot | iccta | androguard_fallback
+
+grounding:
+  slice_token_budget: 2000   # CPU-only local model (docs/DECISIONS.md); 6000 on a GPU server
+  caller_depth: 2
+  rag:
+    enabled: true
+    embedding_model: BAAI/bge-small-en-v1.5
+    top_k: 3
+    corpus_dir: data/standards
+
+llm:
+  provider: openai_compatible   # openai_compatible (vLLM) | hosted
+  base_url: http://localhost:11434/v1   # Ollama (OpenAI-compatible); vLLM: http://localhost:8000/v1
+  model: egavd-qwen14b-6k  # qwen2.5-coder:14b with num_ctx 6144 (configs/ollama, docs/DECISIONS.md)
+  temperature: 0
+  max_tokens: 700
+  structured_output: true
+  retries_on_invalid_json: 1
+  cache_dir: .cache/llm
+
+verify:
+  enabled: true
+  soft_checks: [W_LINES_OUT_OF_RANGE, W_STANDARD_UNCITED]
+
+report:
+  include_patch_suggestion: true
