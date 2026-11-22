@@ -78,3 +78,45 @@ def test_apply_tiers(tmp_path: Path) -> None:
     p.write_text("label_id,decision\nL-aaaaaaaa-1,T9\n", encoding="utf-8")
     with pytest.raises(ValueError, match="T1, T2"):
         read_tier_decisions(p)
+
+
+def _ai_label(lid: str, notes: str = "") -> dict:
+    return {"apk_sha256": "a" * 64, "class_id": "data_leak", "component": None, "confirmed": True,
+            "cwe": ["CWE-359"], "family": "droidbench/X", "is_vulnerable": True, "label_id": lid,
+            "labelled_by": "ai:claude-opus-5.5", "manifest_xml_path": None,
+            "method_signature": "<a.B: void f()>", "notes": notes, "reachability_tier": None,
+            "review_method": "ai", "sink_api": None, "source": "droidbench"}
+
+
+def test_apply_spotcheck_marks_agreed_and_reports_rate() -> None:
+    import pytest
+
+    from egavd.dataset.apply_review import apply_spotcheck
+
+    labs = [_ai_label("L-1"), _ai_label("L-2"), _ai_label("L-3"), _ai_label("L-4")]
+    dec = {"L-1": ("y", ""), "L-2": ("n", "not the root cause"), "L-3": ("", "")}
+    out, s = apply_spotcheck(labs, dec, ["L-1", "L-2", "L-3"], "PK")
+    by = {x["label_id"]: x for x in out}
+    assert by["L-1"]["review_method"] == "ai_spotchecked" and by["L-1"]["labelled_by"] == "PK"
+    assert "AI review by ai:claude-opus-5.5" in by["L-1"]["notes"]
+    assert by["L-2"]["review_method"] == "ai" and by["L-4"]["review_method"] == "ai"
+    assert s["agreed"] == 1 and s["decided"] == 2 and s["agreement_rate"] == 0.5
+    assert s["undecided"] == ["L-3"] and s["disagreements"][0]["label_id"] == "L-2"
+    from egavd import store
+
+    store.validate(dict(by["L-1"], label_id="L-aaaaaaaa-1"), "label")  # agreed label still matches the schema
+    with pytest.raises(ValueError):
+        apply_spotcheck(labs, dec, ["L-1"], "ai:gpt")
+
+
+def test_spotcheck_page_shows_source_line(tmp_path) -> None:
+    from egavd.dataset.review import render_spotcheck_html, source_ref
+
+    src = tmp_path / "DroidBench" / "A.java"
+    src.parent.mkdir(parents=True)
+    src.write_text("class A {\n  void f() { sms.sendTextMessage(x); }\n}\n", encoding="utf-8")
+    notes = "prefill X/Y: DroidBench/A.java:2: sms.sendTextMessage(x); | review: ok"
+    assert source_ref(notes) == ("DroidBench/A.java", 2)
+    page = render_spotcheck_html([_ai_label("L-1", notes), _ai_label("L-9")], tmp_path, {"L-1"})
+    assert "data-label='L-1'" in page and "L-9" not in page
+    assert "class=\"hit\"" in page and "sendTextMessage" in page and "spotcheck_decisions.csv" in page

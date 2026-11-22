@@ -118,6 +118,52 @@ def spotcheck_sample(labels: list[dict[str, Any]], fraction: float = 0.25) -> li
     return sorted(ranked[:math.ceil(fraction * len(ranked))])
 
 
+def apply_spotcheck(labels: list[dict[str, Any]], decisions: dict[str, tuple[str, str]], sample: list[str],
+                    reviewer: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Human spot-check of AI-reviewed labels.
+
+    ``y``: the label becomes ``review_method: ai_spotchecked`` with the human as ``labelled_by`` (the AI
+    reviewer is kept in the notes). ``n`` / ``fix``: the label is left unchanged and listed as a disagreement
+    to correct. Returns (labels, summary with the agreement rate over decided sample labels).
+    """
+    who = reviewer.strip()
+    if not who or who.lower() in NOT_HUMAN or who.startswith("ai:"):
+        raise ValueError("reviewer must identify the human who did the spot-check (initials)")
+    in_sample = set(sample)
+    agreed, disagreed, undecided = [], [], []
+    out = []
+    for lab in labels:
+        lid = lab["label_id"]
+        if lid in in_sample:
+            dec, comment = decisions.get(lid, ("", ""))
+            if dec == "y" and lab.get("review_method") == "ai":
+                note = f" | spot-checked by {who} (AI review by {lab['labelled_by']})"
+                if comment:
+                    note += f": {comment}"
+                lab = dict(lab, labelled_by=who, review_method="ai_spotchecked",
+                           notes=(lab.get("notes", "") + note)[:1000])
+                agreed.append(lid)
+            elif dec == "y":
+                agreed.append(lid)  # already applied earlier
+            elif dec in ("n", "fix"):
+                disagreed.append({"label_id": lid, "decision": dec, "comment": comment})
+            else:
+                undecided.append(lid)
+        out.append(lab)
+    decided = len(agreed) + len(disagreed)
+    summary = {
+        "reviewer": who,
+        "sample_size": len(in_sample),
+        "decided": decided,
+        "agreed": len(agreed),
+        "agreement_rate": round(len(agreed) / decided, 4) if decided else None,
+        "disagreements": disagreed,
+        "undecided": sorted(undecided),
+        "unknown_ids": sorted(set(decisions) - in_sample),
+    }
+    return out, summary
+
+
 TIERS = frozenset({"T1", "T2", "T3", "UNKNOWN"})
 
 

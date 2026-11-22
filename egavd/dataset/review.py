@@ -11,6 +11,7 @@ import difflib
 import html
 import re
 from pathlib import Path
+from typing import Any
 
 from egavd.dataset.prefill import ApkView, Draft, PrefillResult
 
@@ -252,6 +253,62 @@ def render_review_html(raw_dir: Path, res: PrefillResult, title: str = "Ghera la
             out.append(f"<div class='decide'><b>Your decision:</b>{radios}"
                        f"<textarea placeholder='comment (needed for fix / n)'></textarea></div>")
             out.append("</div>")
+    js = _JS.replace("__STORE_KEY__", "egavd-review-" + re.sub(r"\W", "-", download)).replace(
+        "__DOWNLOAD__", download)
+    out.append(f"</main><script>{js}</script></body></html>")
+    return "\n".join(out)
+
+
+SPOT_INTRO = """<div class="box"><b>Spot-check of AI-reviewed labels.</b> For each label below, an AI already
+decided it is correct; you check whether you agree. Click one answer under each label; answers are kept in
+this browser as you go. When finished, press <b>Download decisions</b>.
+<ul>
+<li><b>Vulnerable</b> labels: <code>y</code> if the highlighted line/method (or manifest component) is where
+the benchmark's vulnerability lives and the class/CWE fit; <code>n</code> if it is not a real root cause;
+<code>fix</code> + comment if the place is right but the class, CWE or method is wrong.</li>
+<li><b>Secure (fixed)</b> labels: <code>y</code> if this is the place the fix was made and it is now
+safe.</li>
+<li>Yellow = the line the label points to. The note under each label is the AI's reason.</li>
+</ul></div>"""
+
+_SRC_REF = re.compile(r": (?P<path>[^\s:|]+\.(?:java|kt)):(?P<line>\d+):")
+
+
+def source_ref(notes: str) -> tuple[str, int] | None:
+    """(path relative to the raw-data dir, line) quoted in a prefilled label's notes."""
+    m = _SRC_REF.search(notes or "")
+    return (m.group("path"), int(m.group("line"))) if m else None
+
+
+def render_spotcheck_html(labels: list[dict[str, Any]], raw_dir: Path, ids: set[str],
+                          title: str = "Label spot-check", download: str = "spotcheck_decisions.csv") -> str:
+    """Spot-check page for the sampled label ids: label facts, the AI's note, and the quoted source line."""
+    out = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' "
+           f"content='width=device-width,initial-scale=1'><title>{html.escape(title)}</title>"
+           f"<style>{_CSS}</style></head><body><main><h1>{html.escape(title)}</h1>{SPOT_INTRO}"
+           "<div class='bar'><b id='progress'></b><button id='next'>Next undecided</button>"
+           "<button id='export' class='primary'>Download decisions</button>"
+           f"<span class='meta'>saves {html.escape(download)} to your Downloads folder</span></div>"]
+    for lab in sorted((x for x in labels if x["label_id"] in ids), key=lambda x: x["label_id"]):
+        lid = lab["label_id"]
+        tag = ("<span class='tag vuln'>vulnerable</span>" if lab["is_vulnerable"]
+               else "<span class='tag sec'>secure (fixed)</span>")
+        where = lab.get("method_signature") or lab.get("component") or "-"
+        out.append(f"<div class='box' data-label='{lid}'><div>{tag}<b>{lid}</b> <span class='meta'>"
+                   f"{html.escape(lab['source'])} · {html.escape(lab.get('family') or '')} · "
+                   f"{html.escape(lab['class_id'])} · "
+                   f"{html.escape(' '.join(lab.get('cwe') or []))}</span></div>"
+                   f"<div><code>{html.escape(where)}</code></div>")
+        ref = source_ref(lab.get("notes", ""))
+        lines = _read_lines(raw_dir, ref[0]) if ref else []
+        if ref and lines:
+            hit = ref[1]
+            out.append(f"<p class='meta'>{html.escape(ref[0])}</p>" + _code_block(lines, hit, (hit, hit)))
+        out.append(f"<p class='meta ai'>{html.escape(lab.get('notes', ''))}</p>")
+        radios = "".join(f"<label><input type='radio' name='d-{lid}' value='{v}'> {v}</label>"
+                         for v in ("y", "n", "fix"))
+        out.append(f"<div class='decide'><b>Do you agree?</b>{radios}"
+                   f"<textarea placeholder='comment (needed for fix / n)'></textarea></div></div>")
     js = _JS.replace("__STORE_KEY__", "egavd-review-" + re.sub(r"\W", "-", download)).replace(
         "__DOWNLOAD__", download)
     out.append(f"</main><script>{js}</script></body></html>")
