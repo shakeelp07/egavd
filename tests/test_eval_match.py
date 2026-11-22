@@ -33,3 +33,14 @@ def test_greedy_one_to_one_and_secure_twins() -> None:
              Pred("C-2", SHA, "sqli", "<a.B: void f()>", confidence=0.5)]
     res = match(preds, labs)
     assert res.tp == [("C-1", "L-aaaaaaaa-1")] and res.fp == ["C-2"] and res.fn == []
+
+
+def test_cost_counts_llm_tokens_once_per_real_call() -> None:
+    from egavd.eval.runner import cost
+
+    data = {
+        "a": {"status": None, "llm": {"calls": 2, "prompt_tokens": 300, "completion_tokens": 50, "seconds": 10.0}},
+        "b": {"status": None, "llm": {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "seconds": 0.0}},
+    }
+    c = cost(data, ["a", "b"])
+    assert c["llm_calls"] == 2 and c["llm_tokens_total"] == 350 and c["llm_mean_seconds_per_call"] == 5.0

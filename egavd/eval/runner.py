@@ -27,6 +27,7 @@ def _apk_data(run: RunPaths, sha: str) -> dict[str, Any]:
         "verified": [],
         "rejected": [],
         "judged": 0,
+        "llm": {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "seconds": 0.0},
         "slices": {},
         "status": read_status(p),
         "entry": set(),
@@ -43,6 +44,12 @@ def _apk_data(run: RunPaths, sha: str) -> dict[str, Any]:
         jf = p.judgement(c["candidate_id"])
         if jf.is_file():
             d["judged"] += 1
+            j = store.read_json(jf, "judgement")
+            if not j.get("shared_from"):  # count each real model call once
+                d["llm"]["calls"] += 1
+                d["llm"]["prompt_tokens"] += j.get("prompt_tokens") or 0
+                d["llm"]["completion_tokens"] += j.get("completion_tokens") or 0
+                d["llm"]["seconds"] += j.get("duration_s") or 0.0
         sf = p.slice(c["candidate_id"])
         if sf.is_file():
             d["slices"][c["candidate_id"]] = store.read_json(sf, "slice")
@@ -171,8 +178,10 @@ def evaluate(run_root: Path, shas: list[str], split: str) -> dict[str, Any]:
 def cost(data: dict[str, dict[str, Any]], apks: list[str]) -> dict[str, Any]:
     secs: dict[str, list[float]] = {}
     timeouts: Counter[str] = Counter()
-    tokens = 0
+    llm = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "seconds": 0.0}
     for s in apks:
+        for k in llm:
+            llm[k] += data[s].get("llm", {}).get(k, 0)
         st = data[s]["status"] or {}
         for name, stage in st.get("stages", {}).items():
             if isinstance(stage.get("duration_s"), int | float):
@@ -181,7 +190,11 @@ def cost(data: dict[str, dict[str, Any]], apks: list[str]) -> dict[str, Any]:
                 timeouts[name] += 1
     out = {f"mean_seconds_{k}": round(sum(v) / len(v), 2) for k, v in sorted(secs.items())}
     out["flowdroid_timeout_rate"] = round(timeouts["flowdroid"] / len(apks), 4) if apks else 0.0
-    out["llm_tokens_total"] = tokens
+    out["llm_calls"] = int(llm["calls"])
+    out["llm_tokens_total"] = int(llm["prompt_tokens"] + llm["completion_tokens"])
+    out["llm_prompt_tokens"] = int(llm["prompt_tokens"])
+    out["llm_completion_tokens"] = int(llm["completion_tokens"])
+    out["llm_mean_seconds_per_call"] = round(llm["seconds"] / llm["calls"], 2) if llm["calls"] else 0.0
     return out
 
 
