@@ -24,7 +24,7 @@ def detection_table(r: dict[str, Any], key: str, caption: str) -> str:
     rows = [
         r"\begin{table}[t]\centering\small",
         r"\begin{tabular}{lrrrrrr}\toprule",
-        r"System & Pred. & P & R & F1 & macro-F1 & FPR$_{\text{twins}}$ \ \midrule",
+        r"System & Pred. & P & R & F1 & macro-F1 & FPR$_{\text{twins}}$ \\ \midrule",
     ]
     for name, s in r[key].items():
         m = s["micro"]
@@ -33,7 +33,7 @@ def detection_table(r: dict[str, Any], key: str, caption: str) -> str:
             f"{tex_escape(name)} & {s['predictions']} & {m['precision']:.2f} & {m['recall']:.2f} & "
             f"{m['f1']:.2f} & {s['macro']['f1']:.2f} & {fpr} \\\\"
         )
-    rows += [r"\bottomrule\end{tabular}", f"\caption{{{caption}}}", r"\end{table}"]
+    rows += [r"\bottomrule\end{tabular}", f"\\caption{{{caption}}}", r"\end{table}"]
     return "\n".join(rows) + "\n"
 
 
@@ -42,7 +42,7 @@ def per_class_table(r: dict[str, Any], system: str) -> str:
     rows = [
         r"\begin{table}[t]\centering\small",
         r"\begin{tabular}{lrrrr}\toprule",
-        r"Class & P & R & F1 & labels \ \midrule",
+        r"Class & P & R & F1 & labels \\ \midrule",
     ]
     for cls, m in s["per_class"].items():
         rows.append(
@@ -51,7 +51,7 @@ def per_class_table(r: dict[str, Any], system: str) -> str:
         )
     rows += [
         r"\bottomrule\end{tabular}",
-        f"\caption{{Per-class results ({tex_escape(system)}, {r['split']}).}}",
+        f"\\caption{{Per-class results ({tex_escape(system)}, {r['split']}).}}",
         r"\end{table}",
     ]
     return "\n".join(rows) + "\n"
@@ -61,12 +61,12 @@ def ablation_table(a: dict[str, Any]) -> str:
     rows = [
         r"\begin{table}[t]\centering\small",
         r"\begin{tabular}{lrrrrr}\toprule",
-        r"Setting & Pred. & P & R & F1 & McNemar $p$ \ \midrule",
+        r"Setting & Pred. & P & R & F1 & McNemar $p$ \\ \midrule",
     ]
     for name, s in a["ablations"].items():
         if "f1" not in s:
             rows.append(
-                f"{tex_escape(name)} & \multicolumn{{5}}{{l}}{{{tex_escape(next(iter(s.values())))}}} \\\\"
+                f"{tex_escape(name)} & \\multicolumn{{5}}{{l}}{{{tex_escape(next(iter(s.values())))}}} \\\\"
             )
             continue
         p = s.get("mcnemar_vs_full", {}).get("p_value", "--")
@@ -76,7 +76,7 @@ def ablation_table(a: dict[str, Any]) -> str:
         )
     rows += [
         r"\bottomrule\end{tabular}",
-        f"\caption{{Ablations on a fixed subsample of {a['subsample_candidates']} val candidates.}}",
+        f"\\caption{{Ablations on a fixed subsample of {a['subsample_candidates']} val candidates.}}",
         r"\end{table}",
     ]
     return "\n".join(rows) + "\n"
