@@ -129,7 +129,7 @@ above B2 (FlowDroid + manifest rules). If not, drop optional work and iterate on
 - [x] `eval/metrics.py`: P/R/F1 per class and macro, FPR on secure twins, citation validity, root-cause
       accuracy, hallucination rate, tier confusion matrix, precision@k by tier, cost (time, tokens, timeouts).
 - [x] `eval/ablations.py` driven by `configs/ablations.yaml`; 3 repeats for LLM settings; McNemar tests.
-- [ ] `make eval SPLIT=test` runs **once** per final config and writes `results/<config>/<date>/`.
+- [x] `make eval SPLIT=test` runs **once** per final config and writes `results/<config>/<date>/`.
 - [ ] **(USER)** Manual review of 50–100 F-Droid findings by two raters; `scripts/kappa.py`.
 
 **Acceptance:** `results/` holds the tables for RQ1–RQ5, produced by one command from a clean checkout.

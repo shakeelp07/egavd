@@ -57,10 +57,50 @@ python scripts/make_tables.py && python scripts/make_figures.py  # paper/tables,
 `--split test` is for the single final run only (golden rule 5).
 
 ## Current status (see `docs/PLAN.md` for the checklist)
-- The split files are not frozen yet (freezing needs the project owner's approval); val/train scripts use the
-  identical provisional split computed in memory and say so.
-- The LLM stage was run with the only model available on the development machine: a 3B model on CPU
-  (`egavd-llama3.2-6k` via Ollama). Its numbers are a lower bound; the client works unchanged with vLLM or a
-  hosted API.
-- Labels: Ghera labels confirmed by AI review (`review_method: ai`), the rest are drafts pending review; every
-  result reports the label provenance it used.
+- Splits are frozen (`data/splits/`, 134/56/54 APKs). The test split was evaluated **once**
+  (`results/default/2026-11-22/`, gitignored; tables in `paper/tables/`).
+- Labels: 270 confirmed by AI review (`review_method: ai`); the 25% human spot-check is still open.
+- LLM: Qwen2.5-Coder-7B (`egavd-qwen7b-6k`, Ollama, CPU, temperature 0, ~90-100 s per call). Treat its
+  numbers as a lower bound; the client works unchanged with vLLM or a hosted API.
+
+### Results
+
+Val (56 APKs, all judged; 171 candidates, 118 LLM calls):
+
+| system | P | R | F1 | FPR secure twins |
+|---|---|---|---|---|
+| ALL candidates | 0.26 | 1.00 | 0.42 | 0.67 |
+| B2 FlowDroid + manifest rules | 0.43 | 0.60 | 0.50 | 0.33 |
+| B3 Semgrep only | 0.42 | 1.00 | 0.59 | 0.44 |
+| **OURS** (judge + verifier) | 0.30 | 0.96 | 0.45 | 0.56 |
+
+Test (frozen; deterministic systems on all 54 APKs, OURS on the 20-APK content-blind subsample `test_sub`
+plus 4 APKs without candidates):
+
+| system (fully judged APKs) | P | R | F1 | FPR secure twins |
+|---|---|---|---|---|
+| ALL candidates | 0.23 | 0.82 | 0.35 | 0.43 |
+| B2 | 0.15 | 0.12 | 0.13 | 0.00 |
+| B3 | 0.27 | 0.76 | 0.39 | 0.43 |
+| **OURS** | 0.20 | 0.59 | 0.30 | 0.14 |
+
+On all 54 test APKs: ALL F1 0.16, B2 0.29, B3 0.16.
+
+Faithfulness (OURS): citation validity 1.00, hallucination rate 0.00 on val and test. Root-cause accuracy is
+0.84 on val and 1.00 on test.
+
+What this shows:
+- **The M7 gate is not met.** On val, OURS reaches F1 0.45 against B2's 0.50. The 7B CPU model calls most
+  candidates "vulnerable" (val: 97 of 118 calls), so it adds little discrimination over the candidate set.
+  On test it rejects more: FPR on secure twins drops from 0.43 to 0.14, but recall falls to 0.59.
+- **The grounding guarantees hold.** Evidence ids are constrained to the slice, and the verifier rejected
+  0 findings after the slicer fix. Before the fix it rejected 8 of 171: 6 cited FlowDroid's synthetic
+  `dummyMainClass` harness, which the slicer had wrongly issued as evidence; 2 cited taint steps out of
+  order. See `docs/DECISIONS.md`.
+- **Ablations (val, all 171 candidates):** `no_verifier` and `no_reachability` are identical to the full
+  system, with McNemar p = 1.0. With no rejections there is nothing for the verifier to remove, and the
+  reachability tiers do not affect detection metrics. Tier accuracy needs the human tier review, which is
+  still open. LLM ablations that need new calls were not run; see `docs/DECISIONS.md`.
+
+Open items: the human spot-check of AI labels, the tier labels, the MobSF baseline (B1), the F-Droid
+two-rater review, and a stronger model (GPU or hosted API) to test whether the judge can beat B2/B3.
