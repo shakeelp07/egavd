@@ -82,9 +82,11 @@ def match(preds: Sequence[Pred], labels: Sequence[dict[str, Any]]) -> MatchResul
 def default_decision_files(root: Path) -> list[Path]:
     """Every review-decision file whose n/fix verdicts exclude a draft from evaluation."""
     review = root / "data" / "review"
+    not_label_reviews = ("tier_", "slice_audit_", "spotcheck_")  # other decision files share the suffix
     return [
         review / "ghera_decisions.round2.remapped.csv",
-        *sorted((review / "ai_claude").glob("*_decisions.csv")),
+        *sorted(p for p in (review / "ai_claude").glob("*_decisions.csv")
+                if not p.name.startswith(not_label_reviews)),
     ]
 
 

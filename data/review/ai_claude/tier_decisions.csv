@@ -1,0 +1,233 @@
+label_id,decision,comment
+L-823cba12-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-e9ca4fed-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-f0ad141f-1,T2,AnotherActivity started by exported launcher MainActivity (MainActivity.java:29)
+L-0c00735c-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-4d09c8fd-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-689c887a-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-18ff78bb-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-17da06ee-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-17da06ee-2,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b3d2f20f-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-e4573ab8-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-62989fc4-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-8eca15ce-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-4a2727f1-1,T2,"MyView is inflated from the launcher's layout (setContentView), onDraw runs when MainActivity shows"
+L-70ba8c61-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-ce4bae52-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-188254ef-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-08c5ebf5-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-e1e9d560-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-535da422-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-570941f1-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-570941f1-2,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-570941f1-3,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-596f09c8-1,T2,"Button2Listener attached by Button1Listener, which the launcher MainActivity attaches (UI callback chain)"
+L-596f09c8-2,T2,"Button2Listener attached by Button1Listener, which the launcher MainActivity attaches (UI callback chain)"
+L-db02ab0c-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-dc768c9a-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-2fe35d5c-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-32692d8f-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-40141cf2-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-1c6248b4-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-f172c928-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-21cb9e3e-1,T2,Application callbacks run whenever any component starts; launcher MainActivity is exported
+L-ec2b2f26-1,T2,Application callbacks run whenever any component starts; launcher MainActivity is exported
+L-c8e041d4-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-123909db-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-a8ac51f2-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-eb0b8fdb-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-7db9998f-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-5a5716c9-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-5a5716c9-2,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-8ea19e1b-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-84af999f-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-294974e9-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-294974e9-2,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-216ccf0b-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-ead6b74b-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-069be0b2-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-07c03ad3-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-07c03ad3-2,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-e35480f4-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-77186550-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-59789a96-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-ab066ca7-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-d160b52e-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-4b5350f7-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-079738c5-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-2350a056-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-3e11eb62-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-587d8c9e-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-fc48e0b1-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-e51e9698-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-49cae892-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-4ad9f307-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-0c268ed8-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-9ee2ea82-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-1f081427-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-5b1a3bc4-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-a3ce3056-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-d30ee565-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-0177a868-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-0d97c28e-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-3e94cc75-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-869c4cb5-1,T2,DataLeak created and used by exported launcher VirtualDispatch1 (line 45)
+L-056e0041-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-0ed1a493-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-57af2b4c-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-5931bb89-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-e1519023-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-e1519023-2,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b154fc48-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-f967cd9d-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-f967cd9d-2,T2,Button1Listener attached by launcher MainActivity (MainActivity.java:30)
+L-2b226f74-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-2c11e3d1-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-2d2e7b8e-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-315b5a9b-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-7909bf83-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-825c2769-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-d753d05f-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-e08303de-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-3c31c21f-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-cfdb26cb-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-2a0b5f0f-1,T2,MessengerService (not exported) is bound by exported launcher ActivityMessenger (line 78)
+L-f4f36136-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-8ae42610-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-5f364bdd-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-5f364bdd-2,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-0d3ad09d-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-c90cc09d-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-e3b878ee-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-383e75ed-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-60eef893-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-62d09161-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-82637917-1,T2,GeneralActivity is the superclass of exported launcher MainActivity
+L-95fd4449-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-8f3536c6-1,T2,Application subclass: its callbacks run whenever any component starts; launcher is exported
+L-e7b467c7-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-f163895b-1,T2,Application subclass onCreate runs when any component (exported launcher/provider) starts
+L-e1b32971-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-0e4378b2-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-d38c7e47-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-fee813be-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-3251c375-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-1124273b-1,T2,ExampleFragment created by launcher MainActivity (line 29)
+L-f280869a-1,T2,ArticleFragment created/updated by launcher MainActivity (lines 68-84)
+L-1ff2efd3-1,T2,Service bound by exported launcher MainActivity (line 40)
+L-4d49b4f3-1,T2,Service started by exported launcher MainActivity (line 34)
+L-def0007f-1,T2,Service bound by exported launcher MainActivity (line 39)
+L-30887c60-1,T2,MainService started by exported launcher MainActivity (line 13)
+L-d2c873c0-1,T2,"MyService started by exported launcher MainActivity (lines 22, 26)"
+L-f9d5dba5-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-f41fbaf2-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-36efaad8-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-39661b94-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-4685ab83-1,T2,Launcher MainActivity loads ConcreteClass by constant-string reflection (line 30); real path exists
+L-8e24c9e3-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-9968dfde-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-aeadaccc-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b3cd5c40-1,T2,Launcher MainActivity instantiates ConcreteClass by constant-string reflection (line 28); real path exists
+L-e4de7202-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-f6818125-1,T2,Launcher MainActivity loads ConcreteClass by constant-string reflection (line 31); real path exists
+L-a0cd3bc6-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-74ddb167-1,T2,Exported Activity2 invokes com.example.sms.send via reflection (Activity2.java:32)
+L-943f8551-1,T2,Activity2 is exported in the source manifest and started from launcher MainActivity
+L-e7fb23b9-1,T2,Activity2 started by launcher MainActivity (line 69); also exported
+L-9ce68873-1,T2,Exported Activity2 invokes com.example.sms.send via reflection (Activity2.java:31)
+L-6d4b5ced-1,T2,Activity2 started by launcher MainActivity (line 69); also exported
+L-d7570a94-1,T2,Activity2 started by launcher MainActivity (line 71); also exported
+L-d7570a94-2,T2,Activity2 started by launcher MainActivity (line 71); also exported
+L-835fdd20-1,T2,Activity2 started by launcher MainActivity (line 71); also exported
+L-6d7cecf6-1,T2,Activity2 started by launcher MainActivity (line 70); also exported
+L-8eb01956-1,T2,Exported AnotherActivity calls read.leak via reflection (AnotherActivity.java:28)
+L-62c962e1-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-71c1ff22-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-4edb7dad-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-dd347aa3-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-abaa0b78-1,T2,"LooperThread created and dispatched to by launcher MainActivity (lines 33, 50)"
+L-dd5f23a2-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-6b5631ec-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-6b5631ec-2,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-d6b4b4ac-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-d6b4b4ac-2,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b60d056c-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-6ca0d015-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-2a64c764-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-2fb6f855-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b6718759-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-24f4d77b-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-0362f276-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b32386bf-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-071e45c1-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-aff8f169-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-2a72c330-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-d9b0d0ca-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-018349e8-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-5a4779bc-1,T2,"MyTrustManager used by MyIntentService, started by launcher MainActivity (line 18)"
+L-d107ada1-1,T2,MyIntentService (not exported) started by exported launcher MainActivity
+L-966c0e69-1,T2,MyIntentService (not exported) started by exported launcher MainActivity
+L-1552e9ad-1,T2,MyIntentService (not exported) started by exported launcher MainActivity
+L-01855d12-1,T2,"MyTrustManager used by MyIntentService, started by launcher MainActivity (line 18)"
+L-1580dbe5-1,T2,MyIntentService (not exported) started by exported launcher MainActivity
+L-70ec0f1e-1,T2,MyIntentService (not exported) started by exported launcher MainActivity
+L-e6fc8459-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-87eb7480-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-a5ce4b18-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-c017ac44-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-a5013b64-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-54d0f971-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-96bc5a57-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-a647af47-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-1dd03194-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-00f2a961-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-a9864612-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-aa9e084d-1,T2,HttpIntentService (not exported) started by exported launcher MainActivity (line 24)
+L-e1dc2b35-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-832b3bc9-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-d2846c6d-1,T2,"WebViewActivity (not exported) started by exported launcher MainActivity (lines 39, 45)"
+L-34f4d31c-1,T2,GPSTracker exposed as JS interface by launcher MainActivity (line 30)
+L-fdb64b9b-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-c7d545f1-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b25f3fa0-1,T2,MyWebViewClient set by launcher MainActivity (line 28)
+L-45af2789-1,T2,MyWebViewClient set by launcher MainActivity (line 28)
+L-5347461b-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-d72e53a6-1,T2,MyWebViewClient set by launcher MainActivity (line 25)
+L-d72e53a6-2,T2,MyWebViewClient set by launcher MainActivity (line 25)
+L-f23af74f-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-33c39a90-1,T2,FooActivity started by exported launcher MainActivity (line 38)
+L-4924baaa-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-35058f71-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-02962ae8-1,T2,Receiver registered at runtime by launcher MainActivity without permission: any app can broadcast com.fgwei
+L-7e2eb625-1,T2,process() called from MyReceiver2.onReceive; receiver registered by launcher without permission
+L-7e2eb625-2,T2,Receiver registered at runtime by launcher MainActivity without permission: any app can broadcast com.ksu
+L-0454b17c-1,T2,FooActivity started by exported launcher MainActivity (line 38)
+L-4c37cce9-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-e410b852-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-1995f3b1-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b91df6e6-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b43979f5-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-e29320e3-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-f075a04d-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-ccca6da4-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-44fb7cff-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-1bd15680-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b18af2a0-1,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b18af2a0-10,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b18af2a0-11,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b18af2a0-12,T2,DoLogin started from launcher LoginActivity (line 169)
+L-b18af2a0-13,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b18af2a0-14,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b18af2a0-15,T2,DoLogin started from launcher LoginActivity (line 169)
+L-b18af2a0-16,T2,"CryptoClass used by exported MyBroadCastReceiver, exported DoTransfer and launcher LoginActivity"
+L-b18af2a0-17,T2,"CryptoClass used by exported MyBroadCastReceiver, exported DoTransfer and launcher LoginActivity"
+L-b18af2a0-18,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b18af2a0-2,T2,DoLogin started from launcher LoginActivity (line 169)
+L-b18af2a0-3,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b18af2a0-4,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b18af2a0-5,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b18af2a0-6,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b18af2a0-7,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b18af2a0-8,T2,confirmed suggestion; no BROWSABLE deep link reaches it
+L-b18af2a0-9,T2,confirmed suggestion; no BROWSABLE deep link reaches it

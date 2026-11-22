@@ -1,0 +1,21 @@
+{
+  "kind": "ai_recheck (NOT a human spot-check)",
+  "rechecked_by": "ai:claude-opus-5.5",
+  "sample_size": 68,
+  "agreed": 68,
+  "agreement_rate": 1.0,
+  "original_reviewers": {
+    "ai:claude-opus-5.5": 49,
+    "ai:gpt-pro": 19
+  },
+  "independence_note": "labels originally reviewed by ai:claude-opus-5.5 were re-checked by the same model (low independence); ai:gpt-pro labels are a cross-model check",
+  "flags": {
+    "L-056e0041-1": "method correct (implicit-flow leaks at lines 38/40 are in this method); anchored line 34 logs a constant",
+    "L-4b5350f7-1": "'// sink' only, but @number_of_leaks equals marked sinks",
+    "L-0d97c28e-1": "'// sink' only, but @number_of_leaks equals marked sinks",
+    "L-5f364bdd-2": "'// sink' only, but @number_of_leaks equals marked sinks",
+    "L-0e4378b2-1": "'// sink' only, but @number_of_leaks equals marked sinks",
+    "L-f6818125-1": "'// sink' only, but @number_of_leaks equals marked sinks",
+    "L-6a69df47-1": "fix is PasswordProtection instead of null on this line; hard-coded demo password is out of the label's scope"
+  }
+}

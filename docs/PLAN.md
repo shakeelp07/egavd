@@ -29,7 +29,10 @@ Legend: `[ ]` todo · `[x]` done · **(USER)** = needs a human (data download, l
 - [x] Label format = `schemas/label.schema.json`. Write `scripts/validate_labels.py`.
 - [ ] **(USER, with assist)** Label method-level ground truth. Claude Code can pre-fill candidate labels from
       Ghera/DroidBench READMEs, but a human confirms each one. Include each vulnerable app's secure twin.
-- [ ] Reachability tier label for every vulnerable instance (T1/T2/T3, `docs/REACHABILITY.md`).
+      *Status: 270 labels confirmed by AI review (user decision, `docs/DECISIONS.md`); AI re-check of the 25%
+      sample agrees 68/68; human confirmation still pending.*
+- [x] Reachability tier label for every vulnerable instance (T1/T2/T3, `docs/REACHABILITY.md`).
+      *AI-reviewed (ai:claude-opus-5.5) from manifests and benchmark source; all 232 are T2.*
 - [x] `scripts/make_splits.py`: split by **family** (no app family in more than one split), 60/20/20, fixed seed.
       Write `data/splits/{train,val,test}.txt`. Freeze: commit and record the hash in `docs/DECISIONS.md`.
 

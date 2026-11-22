@@ -59,7 +59,9 @@ python scripts/make_tables.py && python scripts/make_figures.py  # paper/tables,
 ## Current status (see `docs/PLAN.md` for the checklist)
 - Splits are frozen (`data/splits/`, 134/56/54 APKs). The test split was evaluated **once**
   (`results/default/2026-11-22/`, gitignored; tables in `paper/tables/`).
-- Labels: 270 confirmed by AI review (`review_method: ai`); the 25% human spot-check is still open.
+- Labels: 270 confirmed by AI review (`review_method: ai`). An AI re-check of the 25% sample (68 labels)
+  agrees 68/68. The same model reviewed 49 of them, so this is weak evidence. Reachability tiers are
+  AI-reviewed from manifests and benchmark source: all 232 are T2. **No human has validated labels or tiers.**
 - LLM: Qwen2.5-Coder-7B (`egavd-qwen7b-6k`, Ollama, CPU, temperature 0, ~90-100 s per call). Treat its
   numbers as a lower bound; the client works unchanged with vLLM or a hosted API.
 
@@ -99,8 +101,13 @@ What this shows:
   order. See `docs/DECISIONS.md`.
 - **Ablations (val, all 171 candidates):** `no_verifier` and `no_reachability` are identical to the full
   system, with McNemar p = 1.0. With no rejections there is nothing for the verifier to remove, and the
-  reachability tiers do not affect detection metrics. Tier accuracy needs the human tier review, which is
-  still open. LLM ablations that need new calls were not run; see `docs/DECISIONS.md`.
+  reachability tiers do not affect detection metrics. LLM ablations that need new calls were not run; see
+  `docs/DECISIONS.md`.
+- **Reachability (matched vulnerable labels):** the deterministic tier engine agrees with the reference on
+  0.98 of val labels (n=45) and 0.88 of test labels (n=42). The naive "exported means reachable" baseline
+  scores 0.78 and 0.67, and wrongly demotes 22% and 33% of true positives to T3, because it ignores calls
+  from exported components into non-exported ones. Every reference tier is T2, so this measures whether
+  the engine avoids wrong demotions and promotions, not whether it separates the tiers.
 
-Open items: the human spot-check of AI labels, the tier labels, the MobSF baseline (B1), the F-Droid
+Open items: human validation of the AI-reviewed labels and tiers, the MobSF baseline (B1), the F-Droid
 two-rater review, and a stronger model (GPU or hosted API) to test whether the judge can beat B2/B3.

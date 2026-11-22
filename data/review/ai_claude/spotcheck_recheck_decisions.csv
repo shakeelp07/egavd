@@ -1,0 +1,69 @@
+label_id,decision,comment
+L-0177a868-1,y,matches the benchmark's annotation / documented vulnerability
+L-056e0041-1,y,method correct (implicit-flow leaks at lines 38/40 are in this method); anchored line 34 logs a constant
+L-069be0b2-1,y,matches the benchmark's annotation / documented vulnerability
+L-07c03ad3-1,y,matches the benchmark's annotation / documented vulnerability
+L-0d97c28e-1,y,"'// sink' only, but @number_of_leaks equals marked sinks"
+L-0e4378b2-1,y,"'// sink' only, but @number_of_leaks equals marked sinks"
+L-1dd03194-1,y,matches the benchmark's annotation / documented vulnerability
+L-1f081427-1,y,matches the benchmark's annotation / documented vulnerability
+L-1f496667-1,y,matches the benchmark's annotation / documented vulnerability
+L-294974e9-2,y,matches the benchmark's annotation / documented vulnerability
+L-2b226f74-1,y,matches the benchmark's annotation / documented vulnerability
+L-2cb5c078-1,y,matches the benchmark's annotation / documented vulnerability
+L-30887c60-1,y,matches the benchmark's annotation / documented vulnerability
+L-35058f71-1,y,matches the benchmark's annotation / documented vulnerability
+L-4a2727f1-1,y,matches the benchmark's annotation / documented vulnerability
+L-4ad9f307-1,y,matches the benchmark's annotation / documented vulnerability
+L-4b5350f7-1,y,"'// sink' only, but @number_of_leaks equals marked sinks"
+L-4d09c8fd-1,y,matches the benchmark's annotation / documented vulnerability
+L-5347461b-1,y,matches the benchmark's annotation / documented vulnerability
+L-54d0f971-1,y,matches the benchmark's annotation / documented vulnerability
+L-570941f1-3,y,matches the benchmark's annotation / documented vulnerability
+L-587d8c9e-1,y,matches the benchmark's annotation / documented vulnerability
+L-5a5716c9-1,y,matches the benchmark's annotation / documented vulnerability
+L-5a5716c9-2,y,matches the benchmark's annotation / documented vulnerability
+L-5b1a3bc4-1,y,matches the benchmark's annotation / documented vulnerability
+L-5f364bdd-2,y,"'// sink' only, but @number_of_leaks equals marked sinks"
+L-6a69df47-1,y,fix is PasswordProtection instead of null on this line; hard-coded demo password is out of the label's scope
+L-70ec0f1e-1,y,matches the benchmark's annotation / documented vulnerability
+L-7d725aef-1,y,matches the benchmark's annotation / documented vulnerability
+L-7e2eb625-2,y,matches the benchmark's annotation / documented vulnerability
+L-7fed5501-1,y,matches the benchmark's annotation / documented vulnerability
+L-82637917-1,y,matches the benchmark's annotation / documented vulnerability
+L-87eb7480-1,y,matches the benchmark's annotation / documented vulnerability
+L-8e24c9e3-1,y,matches the benchmark's annotation / documented vulnerability
+L-943f8551-1,y,matches the benchmark's annotation / documented vulnerability
+L-95fd4449-1,y,matches the benchmark's annotation / documented vulnerability
+L-966c0e69-1,y,matches the benchmark's annotation / documented vulnerability
+L-a0cd3bc6-1,y,matches the benchmark's annotation / documented vulnerability
+L-a5ce4b18-1,y,matches the benchmark's annotation / documented vulnerability
+L-aeadaccc-1,y,matches the benchmark's annotation / documented vulnerability
+L-aff8f169-1,y,matches the benchmark's annotation / documented vulnerability
+L-b18af2a0-14,y,matches the benchmark's annotation / documented vulnerability
+L-b18af2a0-16,y,matches the benchmark's annotation / documented vulnerability
+L-b18af2a0-17,y,matches the benchmark's annotation / documented vulnerability
+L-b18af2a0-18,y,matches the benchmark's annotation / documented vulnerability
+L-b18af2a0-5,y,matches the benchmark's annotation / documented vulnerability
+L-b25f3fa0-1,y,matches the benchmark's annotation / documented vulnerability
+L-b32386bf-1,y,matches the benchmark's annotation / documented vulnerability
+L-b3d2f20f-1,y,matches the benchmark's annotation / documented vulnerability
+L-b784bf86-1,y,matches the benchmark's annotation / documented vulnerability
+L-c9dc3346-1,y,matches the benchmark's annotation / documented vulnerability
+L-d107ada1-1,y,matches the benchmark's annotation / documented vulnerability
+L-d30ee565-1,y,matches the benchmark's annotation / documented vulnerability
+L-d72e53a6-2,y,matches the benchmark's annotation / documented vulnerability
+L-e1519023-1,y,matches the benchmark's annotation / documented vulnerability
+L-e1519023-2,y,matches the benchmark's annotation / documented vulnerability
+L-e1dc2b35-1,y,matches the benchmark's annotation / documented vulnerability
+L-e1e9d560-1,y,matches the benchmark's annotation / documented vulnerability
+L-e410b852-1,y,matches the benchmark's annotation / documented vulnerability
+L-e6fc8459-1,y,matches the benchmark's annotation / documented vulnerability
+L-e7fb23b9-1,y,matches the benchmark's annotation / documented vulnerability
+L-e9ca4fed-1,y,matches the benchmark's annotation / documented vulnerability
+L-eb0b8fdb-1,y,matches the benchmark's annotation / documented vulnerability
+L-f1585871-1,y,matches the benchmark's annotation / documented vulnerability
+L-f23af74f-1,y,matches the benchmark's annotation / documented vulnerability
+L-f6818125-1,y,"'// sink' only, but @number_of_leaks equals marked sinks"
+L-fc48e0b1-1,y,matches the benchmark's annotation / documented vulnerability
+L-fdb64b9b-1,y,matches the benchmark's annotation / documented vulnerability
