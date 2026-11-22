@@ -44,7 +44,7 @@ grounding:
 llm:
   provider: openai_compatible   # openai_compatible (vLLM) | hosted
   base_url: http://localhost:11434/v1   # Ollama (OpenAI-compatible); vLLM: http://localhost:8000/v1
-  model: egavd-llama3.2-6k   # llama3.2 3B with num_ctx 6144 (docs/DECISIONS.md)
+  model: egavd-qwen7b-6k   # qwen2.5-coder:7b with num_ctx 6144 (docs/DECISIONS.md)
   temperature: 0
   max_tokens: 700
   structured_output: true
