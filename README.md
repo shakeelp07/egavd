@@ -56,14 +56,42 @@ python scripts/make_tables.py && python scripts/make_figures.py  # paper/tables,
 ```
 `--split test` is for the single final run only (golden rule 5).
 
+### 4. Second judge: Qwen2.5-Coder-14B (`configs/qwen14b.yaml`)
+Copy the val + test_sub artefacts to a new run directory without `judgements/`, build the model from
+`configs/ollama/egavd-qwen14b-6k.Modelfile`, then run the judge, verify and report stages with
+`--config configs/qwen14b.yaml`. To judge on Google Colab instead of a slow CPU (only judge inputs leave the
+machine; see `docs/DECISIONS.md`):
+```bash
+python scripts/colab_bundle.py --run $RUN/m2_qwen14b --out egavd_colab.zip     # upload to MyDrive/egavd/
+# run colab/egavd_judge.ipynb (Runtime -> Run all), download egavd_judgements.zip
+python scripts/colab_unpack.py --zip egavd_judgements.zip --run $RUN/m2_qwen14b  # schema-validated
+python -m egavd batch --config configs/qwen14b.yaml --split val --stage verify --out $RUN/m2_qwen14b --force
+python -m egavd eval  --config configs/qwen14b.yaml --split val --run $RUN/m2_qwen14b
+python scripts/compare_models.py --run-a $RUN/m2 --name-a 7B --run-b $RUN/m2_qwen14b --name-b 14B \
+  --out results/qwen14b/<date>/compare_7b_14b.json
+```
+
+### 5. Check the reported numbers from the saved runs
+With the run directories (`D:\egavd-data\runs\m2` for 7B, `D:\egavd-data\runs\m2_qwen14b` for 14B), evaluation
+needs no Docker and no LLM:
+```bash
+python -m egavd eval --config configs/default.yaml --split val --run D:/egavd-data/runs/m2
+python -m egavd eval --config configs/qwen14b.yaml --split test --run D:/egavd-data/runs/m2_qwen14b
+```
+On 2026-11-24 this was run from a fresh clone: all metrics for both models and both splits matched the reported
+results field for field. Re-running the judge reuses `.cache/llm`; without that cache, LLM output can differ
+slightly between backends (CPU and GPU agreed on 146 of 154 verdicts, see `docs/DECISIONS.md`).
+
 ## Current status (see `docs/PLAN.md` for the checklist)
 - Splits are frozen (`data/splits/`, 134/56/54 APKs). The test split was evaluated **once**
   (`results/default/2026-11-22/`, gitignored; tables in `paper/tables/`).
 - Labels: 270 confirmed by AI review (`review_method: ai`). An AI re-check of the 25% sample (68 labels)
   agrees 68/68. The same model reviewed 49 of them, so this is weak evidence. Reachability tiers are
   AI-reviewed from manifests and benchmark source: all 232 are T2. **No human has validated labels or tiers.**
-- LLM: Qwen2.5-Coder-7B (`egavd-qwen7b-6k`, Ollama, CPU, temperature 0, ~90-100 s per call). Treat its
-  numbers as a lower bound; the client works unchanged with vLLM or a hosted API.
+- LLM: Qwen2.5-Coder-7B (`egavd-qwen7b-6k`, Ollama, CPU, temperature 0, ~90-100 s per call), plus a
+  Qwen2.5-Coder-14B comparison (below). Treat these numbers as a lower bound; the client works unchanged with
+  vLLM or a hosted API.
+- Paper draft: `paper/egavd.tex`; UROP report (SRM University-AP format): `report/egavd_report.tex`.
 
 ### Results
 

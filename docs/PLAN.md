@@ -139,7 +139,10 @@ above B2 (FlowDroid + manifest rules). If not, drop optional work and iterate on
 
 ## M9: Paper artifacts and release (weeks 21–26)
 - [x] `scripts/make_tables.py`, `scripts/make_figures.py` → `paper/tables/*.tex`, `paper/figures/*.pdf`.
-- [ ] README with a reproduction recipe; release labels, schemas, prompts and rules (not third-party APKs).
-- [ ] Responsible disclosure for any real vulnerabilities found in F-Droid apps before publication.
+- [x] README with a reproduction recipe (fresh-clone check 2026-11-24: metrics identical for 7B and 14B, val and test).
+- [ ] **(USER)** Release labels, schemas, prompts and rules (not third-party APKs): all are committed; choosing a
+  licence and publishing the repository is the user's decision.
+- [x] Responsible disclosure for any real vulnerabilities found in F-Droid apps before publication: not applicable,
+  no F-Droid apps were analysed (the F-Droid review in M8 was not run; see `docs/DECISIONS.md`).
 
 **Acceptance:** a fresh clone plus documented data reproduces the headline table within run-to-run variance.
