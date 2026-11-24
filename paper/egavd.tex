@@ -443,10 +443,17 @@ verifier thus found a real defect in our own pipeline that would otherwise have 
 
 \subsection{Reachability}
 On matched vulnerable labels, the tier engine agrees with the reference tier on 97.8\% of validation labels
-($n=45$) and 88.1\% of test labels ($n=42$); the naive rule reaches 77.8\% and 66.7\%. The naive rule wrongly
+($n=45$) and 88.1\% of test labels ($n=42$; Fig.~\ref{fig:tiers}); the naive rule reaches 77.8\% and 66.7\%.
+The naive rule wrongly
 demotes 22\% and 33\% of the true positives to T3, because in these apps the vulnerable code often sits in a
 non-exported component that an exported one calls. Since every reference tier is T2, this measures whether the
 engine avoids wrong demotions and promotions, not whether it separates the tiers.
+
+\begin{figure}[t]\centering
+\IfFileExists{figures/tier_confusion_val.pdf}{\includegraphics[width=0.62\columnwidth]{figures/tier_confusion_val.pdf}}%
+  {\fbox{\parbox{0.6\columnwidth}{\centering\small figures/tier\_confusion\_val.pdf}}}
+\caption{Reference tier against the tier computed by \sys{} on matched validation labels.}\label{fig:tiers}
+\end{figure}
 
 \subsection{Ablations}
 On all 171 validation candidates, removing the verifier or the reachability stage leaves the detection results
@@ -473,7 +480,7 @@ judge would help most.
 \begin{figure}[t]\centering
 \IfFileExists{figures/per_class_f1_val.pdf}{\includegraphics[width=\columnwidth]{figures/per_class_f1_val.pdf}}%
   {\fbox{\parbox{0.9\columnwidth}{\centering\small figures/per\_class\_f1\_val.pdf}}}
-\caption{F1 per class on validation.}\label{fig:perclass}
+\caption{F1 per class on validation for the candidate-set systems (ALL, B2, B3).}\label{fig:perclass}
 \end{figure}
 
 \subsection{A Larger Model}
