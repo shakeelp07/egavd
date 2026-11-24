@@ -21,7 +21,7 @@ def main(
         "data/review/spotcheck_ids.txt"),
     fraction: Annotated[float, typer.Option(help="Share of AI-reviewed labels to check")] = 0.25,
     raw_dir: Annotated[Path, typer.Option(help="Raw benchmark sources (for code excerpts)")] = Path(
-        "C:/egavd-data/raw"),
+        "D:/egavd-data/raw"),
     html: Annotated[Path, typer.Option(help="Review page to write")] = Path("data/review/spotcheck.html"),
 ) -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")

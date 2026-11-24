@@ -24,7 +24,7 @@ make test-integration                        # real tools inside Docker
 ```
 
 ### 1. Data (see `docs/DATASETS.md`, provenance in `data/SOURCES.md`)
-Download the benchmarks to a raw directory outside the repo (e.g. `C:\egavd-data\raw`), then:
+Download the benchmarks to a raw directory outside the repo (e.g. `D:\egavd-data\raw`), then:
 ```bash
 make ingest RAW=/path/to/raw                 # data/apks/<sha256>.apk + data/apk_index.csv (in Docker)
 make prefill RAW=/path/to/raw                # Ghera label drafts (+ --source droidbench|iccbench|insecurebank)

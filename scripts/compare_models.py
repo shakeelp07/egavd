@@ -5,7 +5,7 @@ restricts both runs to the same fully judged APKs, scores detection with ``egavd
 runs an exact McNemar test on per-label hits (vulnerable labels only).
 
 Usage:
-    python scripts/compare_models.py --run-a C:/egavd-data/runs/m2 --name-a 7B \
+    python scripts/compare_models.py --run-a D:/egavd-data/runs/m2 --name-a 7B \
         --run-b D:/egavd-data/runs/m2_qwen14b --name-b 14B --out results/qwen14b/<date>/compare_7b_14b.json
 """
 

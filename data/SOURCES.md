@@ -1,7 +1,7 @@
 # Dataset and standards sources
 
-Raw data lives outside the repo at `C:\egavd-data\raw` (see `docs/DECISIONS.md`). Point scripts at it with
-`EGAVD_RAW_DIR=C:\egavd-data\raw`. All repos are shallow clones (`--depth 1`). Nothing here is redistributed.
+Raw data lives outside the repo at `D:\egavd-data\raw` (see `docs/DECISIONS.md`). Point scripts at it with
+`EGAVD_RAW_DIR=D:\egavd-data\raw`. All repos are shallow clones (`--depth 1`). Nothing here is redistributed.
 
 | Folder | Source | Commit / version | Retrieved | Notes |
 |---|---|---|---|---|

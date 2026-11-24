@@ -1,6 +1,6 @@
 """Copy raw APKs to data/apks/<sha256>.apk and write data/apk_index.csv (M1).
 
-Run inside Docker: ``make ingest RAW=C:/egavd-data/raw``.
+Run inside Docker: ``make ingest RAW=D:/egavd-data/raw``.
 """
 
 from __future__ import annotations
