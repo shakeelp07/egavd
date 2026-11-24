@@ -109,5 +109,22 @@ What this shows:
   from exported components into non-exported ones. Every reference tier is T2, so this measures whether
   the engine avoids wrong demotions and promotions, not whether it separates the tiers.
 
+### Larger judge: Qwen2.5-Coder-14B (`configs/qwen14b.yaml`, `results/qwen14b/2026-11-24/`)
+
+Same prompt, slices and verifier; judge stage run on Google Colab (see `docs/DECISIONS.md`). OURS on the APKs
+both models judged fully (`scripts/compare_models.py`; McNemar on per-label hits):
+
+| split | judge | P | R | F1 | FPR secure twins |
+|---|---|---|---|---|---|
+| val (56 APKs, 45 labels) | 7B | 0.30 | 0.96 | 0.45 | 0.56 |
+| | 14B | 0.29 | 0.91 | 0.45 | 0.44 |
+| test_sub (20 APKs, 14 labels) | 7B | 0.20 | 0.71 | 0.32 | 0.20 |
+| | 14B | 0.27 | 0.93 | 0.42 | 0.20 |
+
+McNemar: val p = 0.69 (7B-only hits 4, 14B-only 2); test p = 0.25 (0 vs 3). The 14B model still accepts
+most candidates (val: 139 of 171), so **the M7 gate is still not met**. Verifier rejections: 0 of 229 findings.
+Citation validity is 1.00 and the hallucination rate 0.00. Root-cause accuracy is 0.90 (val) and 0.92 (test).
+4 val outputs did not parse.
+
 Open items: human validation of the AI-reviewed labels and tiers, the MobSF baseline (B1), the F-Droid
-two-rater review, and a stronger model (GPU or hosted API) to test whether the judge can beat B2/B3.
+two-rater review, and a much stronger (hosted) model to test whether the judge can beat B2/B3.

@@ -1,8 +1,8 @@
 % EGAVD paper draft, SCITEPRESS conference layout (same structure as the QSW-Rank draft).
 % Compile on Overleaf with the SCITEPRESS template files (SCITEPRESS.sty, apalike.bst) next to this file,
 % or anywhere else: without SCITEPRESS.sty it falls back to a plain two-column article with the same content.
-% Every number below comes from results/ and paper/tables/ (7B run, 2026-11-22). The 14B paragraph in
-% Section 8.7 is a placeholder until that run finishes; do not submit with it.
+% Every number below comes from results/ and paper/tables/ (7B run, 2026-11-22); Section 8.7 uses the 14B run
+% (results/qwen14b/2026-11-24/).
 \IfFileExists{SCITEPRESS.sty}{\def\egavdscite{}\documentclass[a4paper,twoside]{article}}%
   {\documentclass[a4paper,twoside,twocolumn,10pt]{article}}
 
@@ -64,7 +64,8 @@ after a slicer fix, citation validity was 1.00 and the hallucination rate 0.00 o
 split, and root-cause accuracy was 0.84 and 1.00. The tier engine agreed with the reference tiers on 97.8\% and
 88.1\% of matched labels, against 77.8\% and 66.7\% for the common ``exported means reachable'' rule. With a
 7-billion-parameter model on a CPU, however, the judge did not improve detection: its F1 of 0.45 on validation
-trails a Semgrep baseline (0.59), because the model accepts most candidates.}
+trails a Semgrep baseline (0.59), because the model accepts most candidates. A 14-billion-parameter judge
+reached the same validation F1 and no significant gain on test.}
 
 \startbody
 
@@ -475,10 +476,35 @@ judge would help most.
 \end{figure}
 
 \subsection{A Larger Model}
-% TODO(14B): replace this paragraph with the Qwen2.5-Coder-14B results once the run finishes
-% (results/qwen14b/<date>/). Do not submit with the placeholder.
-\textbf{[Placeholder: results with Qwen2.5-Coder-14B on the same slices, configuration and splits are being
-computed.]}
+% Numbers: results/qwen14b/2026-11-24/ (metrics_*.json, compare_7b_14b.json from scripts/compare_models.py).
+To test whether model size is the bottleneck, we repeated the judge stage with Qwen2.5-Coder-14B (same Modelfile
+settings, prompt, slices and verifier), scoring the test split once for this configuration.
+Table~\ref{tab:model} compares both judges on exactly the APKs that both judged in full: all 56 validation APKs
+and the 20-APK test subsample.
+
+\begin{table}[t]\centering\small
+\caption{OURS with a 7B and a 14B judge on the same fully judged APKs. $p$: exact McNemar test on per-label hits
+(vulnerable labels).}\label{tab:model}
+\begin{tabular}{@{}llrrrr@{}}\toprule
+split & judge & P & R & F1 & FPR \\ \midrule
+val (45 labels)  & 7B  & 0.30 & 0.96 & 0.45 & 0.56 \\
+                 & 14B & 0.29 & 0.91 & 0.45 & 0.44 \\
+\multicolumn{6}{@{}l}{\quad $p = 0.69$ (7B only: 4 labels, 14B only: 2)} \\ \midrule
+test (14 labels) & 7B  & 0.20 & 0.71 & 0.32 & 0.20 \\
+                 & 14B & 0.27 & 0.93 & 0.42 & 0.20 \\
+\multicolumn{6}{@{}l}{\quad $p = 0.25$ (7B only: 0 labels, 14B only: 3)} \\ \bottomrule
+\end{tabular}
+\end{table}
+
+The larger model did not change the picture. On validation it accepted almost as many candidates as the 7B model
+(139 of 171 against 145) and reached the same F1 of 0.45, with one fewer secure twin flagged. On the test subsample
+it found three more labelled vulnerabilities (F1 0.42 against 0.32), but with only 14 labels the difference is not
+significant, and it still trails the Semgrep baseline on validation (0.59). The grounding guarantees held again:
+the verifier rejected none of the 229 findings, citation validity was 1.00 and the hallucination rate 0.00, and
+root-cause accuracy was 0.90 on validation and 0.92 on test. Four of the 171 validation outputs could not be
+parsed and produced no finding. Because the laptop has no CUDA GPU, the 14B judge ran on Google Colab with the same
+model digest; on the 154 candidates that were also judged locally before the switch, the two backends agreed on
+146 verdicts (94.8\%), so backend differences are small next to the effect of the candidate set.
 
 % ---------------------------------------------------------------------------------------------------------------
 \section{\uppercase{Discussion}}
@@ -503,8 +529,8 @@ care.
 \paragraph{All reference tiers are T2.} The benchmarks contain no deep-link or internal-only vulnerabilities among
 the labels, so the tier evaluation cannot show whether the engine separates T1, T2 and T3.
 
-\paragraph{One small model.} The judge was a 7B model on a CPU, run once at temperature~0. A larger model, or a
-hosted one, may judge very differently.
+\paragraph{Small open models.} The judges were 7B and 14B open models, each run once at temperature~0; the 14B
+comparison on test rests on 14 labels. A much larger or hosted model may judge very differently.
 
 \paragraph{The test set was subsampled for the judge.} OURS was evaluated on 24 test APKs, while the deterministic
 baselines were also evaluated on all 54; on all 54, B2 reaches F1 0.29 and ALL and B3 0.16.
@@ -523,7 +549,8 @@ model cite only numbered evidence issued from the decompiled APK, constrains its
 verifies every claim with seven hard checks; each finding also carries a static reachability tier. On a benchmark of
 383 APKs with a frozen family-level split, no accepted finding failed a check, and the tier engine agreed with the
 reference on 97.8\% and 88.1\% of matched labels, against 77.8\% and 66.7\% for the naive rule. With a small CPU
-model, however, the judge did not beat rule-based baselines on detection.
+model, however, the judge did not beat rule-based baselines on detection, and doubling the model to 14B
+parameters did not change this significantly.
 
 Several directions remain open: a stronger judge, human validation of the labels, apps with deep-link and
 internal-only vulnerabilities, comparisons with MobSF and with ungrounded LLM judging, and real, obfuscated apps.
