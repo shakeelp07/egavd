@@ -1,0 +1,1207 @@
+% UROP project report, SRM University-AP format (BTech_SRMAP_UROP_Project_report_2).
+% Compile on Overleaf with pdfLaTeX: upload this file, the figures/ folder and srmap_logo.png (the university
+% logo from the official template). Every number comes from the repository's results/ (7B run 2026-11-22,
+% 14B run 2026-11-24) and matches paper/egavd.tex.
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ----------------------------------------------------------------------------------------------- fill in
+\newcommand{\projecttitle}{EGAVD: Evidence-Grounded AI-Based Detection of Android Application Vulnerabilities
+Using Static Analysis}
+\newcommand{\guidename}{Dr.\ [UROP Guide Name]}            % TODO: guide's name
+\newcommand{\hodname}{Dr.\ V M Manikandan}
+\newcommand{\declarationdate}{[Date]}                       % TODO: e.g. December 1, 2026
+\newcommand{\submissionmonth}{Dec 2026}
+\newcommand{\studentA}{Pathan Shakeel Khan}  \newcommand{\rollA}{AP23110010493}
+\newcommand{\studentB}{K. Anil Kumar}        \newcommand{\rollB}{AP23110010555}
+\newcommand{\studentC}{Shaik Abu Ansar}      \newcommand{\rollC}{AP23110010691}
+% -------------------------------------------------------------------------------------------------------
+
+\usepackage[a4paper,left=3.5cm,right=3cm,top=3cm,bottom=3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext,newpxmath}
+\usepackage{setspace}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{array,tabularx,multirow}
+\usepackage[labelsep=colon]{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue]{hyperref}
+
+\graphicspath{{figures/}}
+\setlength{\parindent}{1.27cm}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\sys}{EGAVD}
+\newcommand{\code}[1]{\texttt{#1}}
+
+% Chapter: "Chapter 1" over the title in capitals, centred; no page number on the opening page.
+\titleformat{\chapter}[display]{\centering\bfseries\LARGE}{Chapter \thechapter}{2pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{20pt}{24pt}
+\assignpagestyle{\chapter}{empty}
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{\MakeUppercase}
+\titlespacing*{\section}{0pt}{18pt}{8pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+
+% Contents, lists of tables and figures in the template's style.
+\renewcommand{\contentsname}{CONTENTS}
+\renewcommand{\listtablename}{LIST OF TABLES}
+\renewcommand{\listfigurename}{LIST OF FIGURES}
+\renewcommand{\cfttoctitlefont}{\hfill\Large\bfseries}\renewcommand{\cftaftertoctitle}{\hfill}
+\renewcommand{\cftlottitlefont}{\hfill\Large\bfseries}\renewcommand{\cftafterlottitle}{\hfill}
+\renewcommand{\cftloftitlefont}{\hfill\Large\bfseries}\renewcommand{\cftafterloftitle}{\hfill}
+\renewcommand{\cftchappresnum}{Chapter }
+\renewcommand{\cftchapaftersnum}{.}
+\setlength{\cftchapnumwidth}{6.2em}
+\setlength{\cftsecindent}{6.2em}
+\setlength{\cftsubsecindent}{8.8em}
+\setlength{\cftbeforechapskip}{10pt}
+
+% Unnumbered front-matter heading that also goes into the contents.
+\newcommand{\frontheading}[1]{\chapter*{#1}\thispagestyle{plain}\addcontentsline{toc}{chapter}{#1}}
+\tocloftpagestyle{plain}
+	ocloftpagestyle{plain}
+
+\begin{document}
+
+% ======================================================================================== TITLE PAGE
+\begin{titlepage}
+\begin{center}
+\vspace*{0.5cm}
+{\bfseries\large \MakeUppercase{\projecttitle}\par}
+\vspace{0.9cm}
+Project Report Submitted to the\\
+SRM University-AP, Andhra Pradesh\\
+for the partial fulfillment of the requirements to award the degree of\\[0.6cm]
+{\bfseries Bachelor of Technology\\ in\\ Computer Science \& Engineering\\ School of Engineering \& Sciences}\\[0.5cm]
+submitted by\\[0.3cm]
+{\bfseries\large \studentA\ (\rollA)\\[0.15cm] \studentB\ (\rollB)\\[0.15cm] \studentC\ (\rollC)}\\[0.5cm]
+Under the Guidance of\\[0.2cm]
+{\bfseries \guidename}\\[0.6cm]
+\IfFileExists{srmap_logo.png}{\includegraphics[width=3.4cm]{srmap_logo.png}}%
+  {\fbox{\parbox[c][3cm][c]{3.4cm}{\centering\small add srmap\_logo.png}}}\\[0.6cm]
+{\bfseries\Large Department of Computer Science \& Engineering}\\[0.1cm]
+SRM University-AP\\
+Neerukonda, Mangalgiri, Guntur\\
+Amaravati, Andhra Pradesh - 522 240\\
+{\large \submissionmonth}
+\end{center}
+\end{titlepage}
+
+% ======================================================================================== DECLARATION
+\setcounter{page}{2}
+\pagestyle{plain}
+\begin{center}\vspace*{1.5cm}{\Large\bfseries DECLARATION}\end{center}
+\vspace{0.6cm}
+\begin{onehalfspace}
+I undersigned hereby declare that the project report \textbf{\projecttitle} submitted for partial fulfillment of
+the requirements for the award of degree of Bachelor of Technology in the Computer Science \& Engineering, SRM
+University-AP, is a bonafide work done by me under supervision of \guidename. This submission represents my ideas in
+my own words and where ideas or words of others have been included, I have adequately and accurately cited and
+referenced the original sources. I also declare that I have adhered to ethics of academic honesty and integrity and
+have not misrepresented or fabricated any data or idea or fact or source in my submission. I understand that any
+violation of the above will be a cause for disciplinary action by the institute and/or the University and can also
+evoke penal action from the sources which have thus not been properly cited or from whom proper permission has not
+been obtained. This report has not been previously formed the basis for the award of any degree of any other
+University.
+\end{onehalfspace}
+\vfill
+\noindent\begin{tabular}{@{}l@{\ }l@{\qquad}l@{\ }l@{}}
+Place & : Amaravati & Date & : \declarationdate \\
+Name of student & : \studentA & Signature & : \makebox[2.6cm]{\dotfill} \\
+Name of student & : \studentB & Signature & : \makebox[2.6cm]{\dotfill} \\
+Name of student & : \studentC & Signature & : \makebox[2.6cm]{\dotfill} \\
+\end{tabular}
+\vspace*{1.5cm}
+\clearpage
+
+% ======================================================================================== CERTIFICATE
+\thispagestyle{empty}
+\begin{center}
+\vspace*{0.5cm}
+{\bfseries\large DEPARTMENT OF COMPUTER SCIENCE \&\\ ENGINEERING\\ SRM University-AP\\ Neerukonda, Mangalgiri,
+Guntur\\ Amaravati, Andhra Pradesh - 522 240}\\[0.6cm]
+\IfFileExists{srmap_logo.png}{\includegraphics[width=2.4cm]{srmap_logo.png}}%
+  {\fbox{\parbox[c][2cm][c]{2.4cm}{\centering\small logo}}}\\[0.8cm]
+{\large\bfseries CERTIFICATE}
+\end{center}
+\vspace{0.3cm}
+\begin{onehalfspace}
+\noindent This is to certify that the report entitled \textbf{\projecttitle} submitted by \textbf{\studentA,
+\studentB, \studentC} to the SRM University-AP in partial fulfillment of the requirements for the award of the
+Degree of Bachelor of Technology in the Department of Computer Science \& Engineering is a bonafide record of the
+project work carried out under my/our guidance and supervision. This report in any form has not been submitted to
+any other University or Institute for any purpose.
+\end{onehalfspace}
+\vspace{2.5cm}
+
+\noindent\begin{tabular}{@{}l@{\hspace{2.2cm}}l@{}}
+Project Guide & \\
+Name\quad : \guidename & Name\quad : \hodname \\
+Signature: \makebox[3cm]{\dotfill} & \\
+\end{tabular}
+\clearpage
+
+% ======================================================================================== FRONT MATTER
+\pagenumbering{roman}
+\setcounter{page}{1}
+\begin{onehalfspace}
+\frontheading{ACKNOWLEDGMENT}
+We wish to record our indebtedness and thankfulness to all who helped us prepare this Project Report titled
+\textbf{\projecttitle} and present it satisfactorily.
+
+We are especially thankful for our guide and supervisor \guidename{} in the Department of Computer Science \&
+Engineering for giving us valuable suggestions and critical inputs in the preparation of this report. We are also
+thankful to \hodname, Head of Department of Computer Science \& Engineering for encouragement.
+
+Our friends in our class have always been helpful and we are grateful to them for patiently listening to our
+presentations on our work related to the Project.
+
+\vspace{1.5cm}
+\begin{flushright}
+\studentA, \studentB, \studentC,\\
+(Reg. No. \rollA, \rollB, \rollC)\\
+B. Tech.\\
+Department of Computer Science \& Engineering\\
+SRM University-AP
+\end{flushright}
+
+\frontheading{ABSTRACT}
+Static analysers for Android report many candidate vulnerabilities, and most of them are false alarms. Large language
+models (LLMs) can sort such reports, but they also invent methods, code and data flows that are not in the app, and a
+convincing explanation of a vulnerability that does not exist is worse than no explanation. This project builds
+\sys, a pipeline in which the LLM may judge a candidate only from a numbered slice of evidence that the static stages
+extracted from the decompiled APK. The model's answer is constrained to the evidence identifiers of that slice, and a
+deterministic verifier then rejects every finding whose citations, quoted code, manifest claims, taint order, CWE or
+reachability tier do not hold in the APK. Each finding also carries a reachability tier, computed from the manifest
+and from inter-component call paths, that says whether a web page, another app or nobody outside the app can trigger
+it. No APK is ever installed or run.
+
+We built a benchmark of 383 APKs from Ghera, DroidBench, ICC-Bench and InsecureBank with eleven vulnerability
+classes and a frozen family-level split. The grounding guarantees held in full: after one slicer fix, citation
+validity was 1.00 and the hallucination rate 0.00 on both the validation and the test split. The tier engine agreed
+with the reference tiers on 97.8\% and 88.1\% of matched labels, against 77.8\% and 66.7\% for the common ``exported
+means reachable'' rule. The judge, however, did not improve detection: with Qwen2.5-Coder-7B on a laptop CPU it
+reached F1 0.45 on validation, below a Semgrep baseline (0.59), because it accepts most candidates, and
+Qwen2.5-Coder-14B gave the same validation F1 and no significant gain on test. The project therefore shows that LLM
+triage of Android findings can be made auditable, but not yet that a small open model triages better than rules.
+\end{onehalfspace}
+
+\clearpage
+\begin{onehalfspace}
+\tableofcontents
+\clearpage
+\addcontentsline{toc}{chapter}{LIST OF TABLES}
+\listoftables
+\clearpage
+\addcontentsline{toc}{chapter}{LIST OF FIGURES}
+\listoffigures
+\end{onehalfspace}
+
+% ======================================================================================== CHAPTERS
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\setstretch{1.15}
+
+% ---------------------------------------------------------------------------------------------- Chapter 1
+\chapter{INTRODUCTION TO THE PROJECT}
+
+This chapter introduces the problem our project works on, the goals we set for it, what is inside and outside its
+scope, and what the project contributes. The last section explains how the rest of the report is organised.
+
+\section{Background}
+
+Android apps are a frequent target, and the platform gives attackers several ways in. A component that is
+\emph{exported} can be started by any other app on the device; a deep link can be opened by a web page; and data can
+flow from a sensitive source, such as the device identifier or a password field, into a log, a file or the network.
+Each of these problems can be found without running the app. Taint analysers such as FlowDroid \cite{arzt2014flowdroid}
+follow data from sources to sinks, rule engines such as Semgrep \cite{semgrep} match insecure code patterns, and
+the manifest says which components are exported.
+
+These tools are built to miss as little as possible, so they report much more than is really exploitable. An analyst
+receives a list of \emph{candidates}: a rule fired, or a taint path exists. The list does not say whether the code is
+really vulnerable, whether an attacker can reach it, or why. Large language models read code well and can explain
+whether a flow is dangerous \cite{li2025iris,li2024llift}, which makes them an obvious way to triage such lists.
+They also hallucinate \cite{ji2023hallucination}. Asked about a vulnerability, a model may cite a method that does
+not exist, quote code that is not in the app, or describe a data flow that the analyser never found. In a security
+report this is worse than a false alarm, because the explanation looks convincing.
+
+\section{Problem Statement}
+
+The project asks how an LLM can triage the candidates of Android static analysis without inventing evidence, and
+whether such grounded triage is more accurate than the rules alone.
+
+Stated precisely, let $A$ be a decompiled APK with method set $M(A)$, method bodies $\mathrm{src}(m)$ and manifest
+$\mathcal{M}(A)$. The static stages produce candidates $c = (k, m_s, \pi, x)$, each with a vulnerability class $k$,
+a sink method $m_s \in M(A)$, an optional taint path $\pi$ and an optional manifest component $x$. For each candidate
+the pipeline issues an evidence slice $S(c) = \{E_1, \dots, E_n\}$ of numbered items taken from $A$ or from a corpus
+of security standards. The judge maps $(c, S(c))$ to a finding with a verdict, a CWE, a reachability tier, an
+explanation and a set of citations taken from $S(c)$. The pipeline must output the vulnerable findings of $A$ such
+that:
+\begin{enumerate}
+\item every accepted finding is \emph{grounded}: each citation exists in $S(c)$, each cited method exists in $M(A)$,
+  each quote occurs in the cited method's body, and each manifest claim holds in $\mathcal{M}(A)$;
+\item every finding carries a reachability tier that follows from static evidence; and
+\item the findings match the labelled vulnerabilities as closely as possible.
+\end{enumerate}
+Requirement~1 is a hard constraint. We never relax it to improve requirement~3.
+
+\section{Objectives}
+
+We set the following objectives at the start of the project:
+\begin{itemize}
+\item Build a static pipeline that decompiles an APK, runs taint analysis, code rules and manifest rules, and turns
+  their output into candidates of eleven vulnerability classes.
+\item Compute, for every candidate, a reachability tier from the manifest, permissions, deep links and call-graph and
+  inter-component paths.
+\item Let an LLM judge each candidate only from a numbered evidence slice, with its output constrained to the issued
+  evidence identifiers.
+\item Write a verifier that checks every claim of every finding against the decompiled APK and rejects any finding
+  that fails a check.
+\item Build a labelled benchmark with a frozen split, and evaluate detection, faithfulness and reachability
+  separately against rule-based baselines.
+\item Write up the method and its results as a research paper.
+\end{itemize}
+
+\section{Scope of the Project}
+
+The project covers static analysis of Android APKs only. No APK is installed, launched or executed at any point;
+APKs are treated as untrusted input and processed inside a Docker container. The benchmark consists of public
+vulnerability benchmarks (Ghera, DroidBench, ICC-Bench and InsecureBank), which are small and mostly unobfuscated.
+The judge is an open model served locally, so no app code is sent to a hosted service. Dynamic analysis, real
+store apps and obfuscated apps are outside the scope, as is the MobSF baseline that we had planned.
+
+\section{Contributions}
+
+The project makes four contributions:
+\begin{itemize}
+\item \textbf{\sys}, a pipeline that lets an LLM judge Android static-analysis candidates only from issued,
+  numbered evidence, with structured output constrained to that evidence and a verifier with seven hard checks.
+\item \textbf{A deterministic reachability engine} that assigns each finding one of four tiers from the effective
+  exported state, permission protection levels, deep links and call-graph plus inter-component paths.
+\item \textbf{A labelled benchmark} of 383 APKs with eleven vulnerability classes, secure twins and a frozen
+  family-level split, and an evaluation that reports detection, faithfulness and reachability separately.
+\item \textbf{An honest negative result}: the grounding guarantees hold, but neither a 7B nor a 14B open model beats
+  the rule-based baselines on detection.
+\end{itemize}
+
+\section{Organisation of the Report}
+
+Chapter~\ref{ch:motivation} explains why we chose this problem and how the project reached its final form.
+Chapter~\ref{ch:literature} surveys the work on Android static analysis, LLM-based vulnerability detection and
+grounded generation. Chapter~\ref{ch:design} describes the design of \sys{} and the evaluation methodology.
+Chapter~\ref{ch:implementation} covers the implementation, and Chapter~\ref{ch:tools} lists the hardware and
+software used. Chapter~\ref{ch:results} presents and discusses the results, including the limitations of the work.
+Chapter~\ref{ch:conclusion} concludes the report and outlines further work.
+
+% ---------------------------------------------------------------------------------------------- Chapter 2
+\chapter{MOTIVATION}\label{ch:motivation}
+
+This chapter explains why we picked grounded LLM triage of Android static-analysis results as our UROP problem. It
+ends with a short account of how the project reached its final form, because several plans changed once we saw the
+data.
+
+\section{Reasons for Choosing This Problem}
+
+\subsection{Static analysers produce more candidates than anyone can read}
+On our 56 validation apps the static stages produced 171 candidates for 45 labelled vulnerabilities, so roughly three
+out of four candidates were false alarms. These are small benchmark apps; a real app produces far more. An analyst
+has to decide which candidates to read first, and the candidate list itself gives little help.
+
+\subsection{An LLM explanation is only useful if it is true}
+An LLM can read the code around a candidate and say whether it is dangerous, and the explanation is often what an
+analyst wants most. But a model that invents a method or a data flow produces a report that looks right and is
+wrong. Retrieval-augmented generation \cite{lewis2020rag} gives the model relevant text, but it does not stop the
+model from citing things it was not given. We wanted every sentence of a finding to be traceable to something that
+exists in the app.
+
+\subsection{``Exported'' is not the same as ``reachable''}
+A common shortcut treats a vulnerability as reachable by other apps if, and only if, its own component is exported.
+Fig.~\ref{fig:example} shows why this fails. An exported activity receives an intent from any app and starts a
+service that is not exported; the service writes a password to the system log. The service itself is internal, so
+the shortcut marks the leak as internal only, yet any app on the device can trigger it through the activity. In our
+benchmark this pattern was common: the shortcut wrongly demoted 22\% of the validation true positives.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small, node distance=8mm,
+  comp/.style={draw, rounded corners=3pt, align=center, minimum width=30mm, minimum height=10mm, fill=white},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+  \node[comp, fill=red!8] (mal) {Any other app\\on the device};
+  \node[comp, right=12mm of mal, fill=blue!6] (act) {\code{LoginActivity}\\exported};
+  \node[comp, right=12mm of act, fill=gray!10] (svc) {\code{SyncService}\\not exported};
+  \node[comp, below=10mm of svc, fill=orange!10] (sink) {\code{Log.d(tag, password)}\\sink};
+  \draw[arr] (mal) -- node[above, font=\scriptsize]{intent} (act);
+  \draw[arr] (act) -- node[above, font=\scriptsize]{startService} (svc);
+  \draw[arr] (svc) -- (sink);
+  \node[below=10mm of act, align=center, font=\scriptsize, text width=46mm] (note)
+    {naive rule: sink's component not exported $\Rightarrow$ T3 (internal)\\
+     \sys: path from an exported entry $\Rightarrow$ T2};
+\end{tikzpicture}
+\caption{Why ``exported means reachable'' fails. The leak sits in a non-exported service, but an exported activity
+starts it, so any app can trigger it. (Illustrative component names.)}\label{fig:example}
+\end{figure}
+
+\subsection{Security tools must be reproducible}
+A triage result that changes from run to run cannot be audited. We therefore wanted every stage except the LLM to
+be deterministic, and the LLM stage to be replayable from a cache, so that every number in this report can be
+reproduced from the stored artefacts.
+
+\section{How the Project Reached Its Final Direction}
+
+The final pipeline was not our first plan, and four decisions shaped it.
+
+\emph{The judge had to run locally.} We planned a GPU server, but the hardware available to us was a laptop with no
+CUDA GPU. We therefore served Qwen2.5-Coder-7B \cite{hui2024qwen25coder} with Ollama \cite{ollama} on the CPU, with a
+context of 6,144 tokens and a slice budget of 2,000 tokens. One call took about 90 to 100 seconds, so the judge ran
+on all validation apps but only on a fixed subsample of 20 test apps, chosen by hashing their identifiers before any
+result was seen.
+
+\emph{The verifier found a bug in our own slicer.} In the first validation run the verifier rejected 8 of 171
+findings. Six of them cited taint steps inside FlowDroid's synthetic \code{dummyMainClass}, a harness that FlowDroid
+generates and that does not exist in the APK; the slicer had wrongly issued these steps as evidence. We fixed the
+slicer, not the verifier, and no finding was rejected afterwards. This was the clearest sign that the verifier does
+its job.
+
+\emph{A larger model was tried.} Because the 7B model accepted most candidates, we repeated the judge stage with
+Qwen2.5-Coder-14B. On the laptop this took about five minutes per call, so we moved only the judge stage to Google
+Colab, sending the slices but no APK or decompiled code, and verified the returned judgements locally.
+
+\emph{The labels were reviewed by AI, not by people.} Our plan included a human review of the labels. Under the time
+available, labels and tiers were confirmed by an AI review instead, and we report this openly as a limitation.
+
+% ---------------------------------------------------------------------------------------------- Chapter 3
+\chapter{LITERATURE SURVEY}\label{ch:literature}
+
+This chapter reviews the work that \sys{} builds on: static analysis of Android apps, inter-component communication,
+benchmarks, LLMs for vulnerability detection, and techniques for grounding a model's output. It closes with a summary
+table and the research gap that the project addresses.
+
+\section{Android Components and Exported State}
+
+An Android app consists of activities, services, broadcast receivers and content providers, declared in its
+manifest. Components communicate through intents. A component that is exported can be started by other apps; whether
+it is exported depends on the \code{android:exported} attribute, on its intent filters and on the app's target SDK
+version, and since Android~12 an activity with an intent filter must declare the attribute explicitly
+\cite{androidexported}. A permission on a component restricts who may start it, but only a \emph{signature}
+permission keeps out apps from other developers. Chin et al.\ \cite{chin2011comdroid} showed early on that
+misconfigured inter-app communication is a widespread source of vulnerabilities.
+
+\section{Static Taint and ICC Analysis}
+
+FlowDroid \cite{arzt2014flowdroid} computes data flows from configured sources to sinks with a precise model of the
+Android lifecycle. Because an app has no single main method, FlowDroid generates a synthetic entry point, the
+\code{dummyMainClass}, that calls the lifecycle methods in all possible orders. IccTA \cite{li2015iccta} extends
+FlowDroid across components by resolving intents, Amandroid \cite{wei2014amandroid} builds an inter-component data
+flow graph, and ICCBot \cite{yan2022iccbot} resolves ICC links with fragment and context sensitivity. Rule-based tools
+such as MobSF \cite{mobsf} and Semgrep \cite{semgrep} match insecure patterns in code and configuration. All of
+these tools produce candidate lists without an exploitability judgement.
+
+\section{Benchmarks}
+
+DroidBench \cite{droidbench} is a suite of small apps written to test taint analysers, each with a documented set of
+leaks. ICC-Bench, released with Amandroid \cite{wei2014amandroid}, focuses on inter-component flows. Ghera
+\cite{mitra2017ghera} is a repository of Android vulnerability benchmarks in which each vulnerability comes as a
+vulnerable app, a malicious app that exploits it and, for many, a secure version. These secure twins are valuable for
+evaluation because any finding on them is a false positive. We build our benchmark on these three suites plus
+InsecureBank.
+
+\section{LLMs for Vulnerability Detection}
+
+Ding et al.\ \cite{ding2025primevul} showed that code language models detect vulnerabilities far less reliably than
+earlier benchmarks suggested once data leakage and label noise are removed. Systems that combine LLMs with static
+analysis have done better. IRIS \cite{li2025iris} uses an LLM to infer taint specifications for a static analyser,
+and LLift \cite{li2024llift} uses an LLM to filter the warnings of a bug detector. These systems measure whether the
+verdict is right. They do not check whether the model's explanation refers to code that exists.
+
+\section{Hallucination and Grounded Generation}
+
+Ji et al.\ \cite{ji2023hallucination} survey hallucination in natural-language generation, the production of fluent
+text that is not supported by the input. Retrieval-augmented generation \cite{lewis2020rag} supplies a model with
+retrieved passages, and constrained decoding \cite{willard2023outlines} restricts the output to a grammar or a JSON
+schema. \sys{} uses both: it retrieves passages from OWASP MASVS \cite{masvs} and CWE \cite{cwe} with a BGE embedding
+model \cite{xiao2023cpack}, and it constrains the evidence fields of the output to the identifiers that were issued.
+Neither technique alone guarantees that a citation is true, which is why \sys{} adds an external verifier.
+
+\section{Summary and Research Gap}
+
+Table~\ref{tab:related} summarises the works most relevant to the project and what each one leaves open.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.1cm}|Y|Y|}
+\hline
+\textbf{Work} & \textbf{Approach} & \textbf{What it leaves open for this project} \\ \hline
+FlowDroid & Lifecycle-aware taint analysis & Candidate flows, no exploitability judgement \\ \hline
+IccTA, Amandroid, ICCBot & Inter-component flow and link resolution & No reachability tier per finding; no triage \\ \hline
+MobSF, Semgrep & Pattern and configuration rules & Many false alarms; no explanation \\ \hline
+DroidBench, ICC-Bench, Ghera & Benchmark apps with documented flaws & Labels in different formats; no tiers \\ \hline
+IRIS, LLift & LLM combined with static analysis & Explanations are not checked against the code \\ \hline
+RAG, constrained decoding & Retrieved context; output limited to a schema & Do not prove that a citation is true \\ \hline
+\end{tabularx}
+\caption{Summary of the main related works.}\label{tab:related}
+\end{table}
+
+Put together, the gap is clear. To our knowledge, no Android pipeline constrains an LLM to issued evidence
+identifiers \emph{and} verifies every citation against the decompiled APK, while also reporting a static reachability
+tier for each finding. The project sets out to fill that gap, and to measure honestly whether grounded triage also
+improves detection.
+
+% ---------------------------------------------------------------------------------------------- Chapter 4
+\chapter{DESIGN AND METHODOLOGY}\label{ch:design}
+
+This chapter describes how \sys{} turns an APK into verified findings, and how we designed the evaluation. It starts
+with the threat model, the vulnerability classes and the evidence model, moves through the architecture and the five
+algorithmic stages, and ends with the evaluation methodology.
+
+\section{System Model}
+
+\sys{} works in four steps. First, static analysis turns an APK into candidates. Second, the reachability engine
+assigns each candidate a tier. Third, the slicer collects the evidence for each candidate and the LLM judges it from
+that evidence alone. Fourth, the verifier checks every claim, and only verified findings are reported. The sections
+below define each of these pieces.
+
+\section{Threat Model and Scope}
+
+We consider three attackers, which define the reachability tiers: a web page that opens a deep link (T1), a
+malicious app installed on the same device (T2), and no external attacker at all, for code that only the app itself
+can reach (T3). When the evidence is incomplete, for example because of reflection or an unresolved implicit intent,
+the tier is UNKNOWN. APKs are untrusted input: they are processed inside a container and never executed.
+
+\section{Vulnerability Classes}
+
+We cover eleven classes, each tied to a list of allowed CWE identifiers (Table~\ref{tab:classes}). The verifier
+rejects a finding whose CWE is not in the list of its class.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Class} & \textbf{Allowed CWEs} \\ \hline
+Exported component & 926, 925 \\ \hline
+Log leak & 532 \\ \hline
+Insecure storage & 922, 312 \\ \hline
+SQL injection & 89 \\ \hline
+Weak cryptography & 327, 321, 329, 760 \\ \hline
+Insecure TLS & 295 \\ \hline
+WebView misuse & 749, 79 \\ \hline
+Hard-coded secret & 798 \\ \hline
+Intent redirection & 926, 940, 927 \\ \hline
+Data leak & 359, 200 \\ \hline
+Cleartext traffic & 319 \\ \hline
+\end{tabular}
+\caption{Vulnerability classes and their allowed CWEs.}\label{tab:classes}
+\end{table}
+
+\section{Evidence Model}
+
+Evidence is anchored on the Soot method signature and the quoted code, with line numbers only as secondary
+information, because line numbers change between decompiler versions. A slice contains six types of item:
+\begin{itemize}
+\item \textbf{code}: a method signature, a line range and the exact text;
+\item \textbf{manifest}: an XML path, an attribute and its value;
+\item \textbf{taint step}: one statement of a FlowDroid path;
+\item \textbf{ICC edge}: source component, target component, kind and call site;
+\item \textbf{guard}: a permission or caller check on the path; and
+\item \textbf{standard}: a retrieved MASVS or CWE passage.
+\end{itemize}
+The items are numbered $E_1, \dots, E_n$, and these numbers are the only identifiers the model may cite.
+
+\section{Proposed Architecture}
+
+Fig.~\ref{fig:arch} shows how the four steps map onto four layers. Stages communicate only through files, each of
+which is validated against a JSON Schema when it is written; a file that fails validation stops the stage. Every
+external tool call has a time limit, and a failure is recorded in that APK's status file instead of stopping the
+batch. All stages except the judge are deterministic. The judge runs at temperature~0, and every call is cached on
+disk, keyed by a hash of the model, the prompt and the parameters.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\footnotesize, node distance=3mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum width=27mm, minimum height=8mm, fill=white},
+  layer/.style={draw, rounded corners=3pt, inner sep=3mm},
+  arr/.style={-{Stealth[length=1.8mm]}, thick}]
+  \node[box, minimum width=60mm] (apk) {APK (untrusted, never executed)};
+  \node[box, below=10mm of apk] (fd) {FlowDroid, Semgrep,\\manifest rules};
+  \node[box, left=of fd] (jadx) {JADX, Apktool,\\Androguard};
+  \node[box, right=of fd] (cand) {Candidates};
+  \begin{scope}[on background layer]
+    \node[layer, fill=blue!6, fit=(jadx)(fd)(cand)] (l1) {};
+  \end{scope}
+  \node[anchor=south west, font=\footnotesize\bfseries] at (l1.north west) {(i) Static analysis};
+  \node[box, below=14mm of jadx] (man) {Manifest resolver};
+  \node[box, right=of man] (icc) {Call graph + ICC};
+  \node[box, right=of icc] (tier) {Tier T1/T2/T3/UNK};
+  \begin{scope}[on background layer]
+    \node[layer, fill=orange!8, fit=(man)(icc)(tier)] (l2) {};
+  \end{scope}
+  \node[anchor=south west, font=\footnotesize\bfseries] at (l2.north west) {(ii) Reachability};
+  \node[box, below=14mm of man] (slice) {Slicer $E_1..E_n$\\+ retrieval};
+  \node[box, right=of slice] (llm) {LLM judge\\(constrained IDs)};
+  \node[box, right=of llm] (fin) {Draft finding};
+  \begin{scope}[on background layer]
+    \node[layer, fill=green!7, fit=(slice)(llm)(fin)] (l3) {};
+  \end{scope}
+  \node[anchor=south west, font=\footnotesize\bfseries] at (l3.north west) {(iii) Grounded judging};
+  \node[box, below=14mm of slice] (ver) {Verifier\\7 hard checks};
+  \node[box, right=of ver] (rep) {Verified findings\\+ tier};
+  \node[box, right=of rep] (rej) {Rejected\\(error codes)};
+  \begin{scope}[on background layer]
+    \node[layer, fill=red!6, fit=(ver)(rep)(rej)] (l4) {};
+  \end{scope}
+  \node[anchor=south west, font=\footnotesize\bfseries] at (l4.north west) {(iv) Verification};
+  \draw[arr] (apk.south) -- (l1.north);
+  \draw[arr] (jadx) -- (fd); \draw[arr] (fd) -- (cand);
+  \draw[arr] (man) -- (icc); \draw[arr] (icc) -- (tier);
+  \draw[arr] (slice) -- (llm); \draw[arr] (llm) -- (fin);
+  \draw[arr] (ver) -- (rep); \draw[arr] (rep) -- (rej);
+  \draw[arr] (l1.south) -- (l2.north);
+  \draw[arr] (l2.south) -- (l3.north);
+  \draw[arr] (l3.south) -- (l4.north);
+\end{tikzpicture}
+\caption{Architecture of \sys. Each layer hands schema-validated files to the next: candidates, tiers with their
+paths, judgements, and finally verified findings. The LLM sees only the slice; the verifier sees the whole decompiled
+APK.}\label{fig:arch}
+\end{figure}
+
+\section{Candidate Generation}
+
+FlowDroid sources and sinks are grouped into categories, and each pair of categories maps to a class. A sensitive
+source flowing to a log is a log leak; flowing to SMS, the network or a file it is a data leak. An untrusted source
+flowing to an SQL query is an SQL injection, to a WebView a WebView misuse, and to an ICC call an intent redirection.
+Thirty-five Semgrep rules cover cryptography, TLS, storage, WebView settings and hard-coded secrets, and run only on
+the app's own code. Manifest rules report exported components without a sufficient permission and cleartext traffic
+settings. The rules favour recall; precision is left to the judge and the verifier.
+
+\section{Reachability Tiering}
+
+The effective exported state of each component follows the platform rules for the app's target SDK. An activity,
+service or receiver with an intent filter and no \code{exported} attribute is exported up to API level~30; a provider
+without the attribute is exported only up to API level~16. A permission's protection level is read from the app's own
+manifest or from a table of framework permissions; only a signature-level permission removes an entry point.
+Activities whose intent filter combines the VIEW action, the BROWSABLE category and a data scheme are deep-link
+entries. Table~\ref{tab:algtier} lists the procedure (Algorithm~1).
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{|c|Y|}
+\hline
+\textbf{Step} & \textbf{Action} \\ \hline
+Input & Manifest $\mathcal{M}$, call graph $C$, ICC edges $I$, sink method $m_s$, depth limit $D = 12$ \\ \hline
+1 & $\mathcal{E} \gets$ exported components of $\mathcal{M}$ whose permission is not signature-level, plus dynamically
+    registered exported receivers. \\ \hline
+2 & For each entry $e \in \mathcal{E}$: breadth-first search in $C \cup I$ from the lifecycle methods of $e$
+    (\code{onCreate}, \code{onStartCommand}, \code{onReceive}, \code{query}, \dots) to $m_s$, depth $\le D$; keep
+    the shortest path $p_e$. \\ \hline
+3 & If some $p_e$ exists for a deep-link entry, return T1. \\ \hline
+4 & Else, if some $p_e$ exists, return T2 with the weakest permission barrier among those entries. \\ \hline
+5 & Else, if an unresolved edge (reflection, unmatched implicit intent) touches a caller of $m_s$, return UNKNOWN. \\ \hline
+6 & Else return T3. \\ \hline
+Output & Tier, shortest path as evidence, permission barrier, guards on the path \\ \hline
+\end{tabularx}
+\caption{Algorithm 1: assigning a reachability tier.}\label{tab:algtier}
+\end{table}
+
+Guards on the path, such as \code{checkCallingPermission} or a comparison of the calling package, are recorded as
+evidence but do not change the tier on their own. The model may propose a downgrade that cites a guard, and the
+verifier checks that the guard exists.
+
+\section{Slicing and Evidence Identifiers}
+
+The slicer collects, within a token budget, the sink statement, the code of the enclosing method and of its callers
+up to depth two, the taint steps, the relevant manifest entries, the ICC edges and guards on the tier path, and the
+top three standards passages retrieved from MASVS and CWE. Steps in FlowDroid's \code{dummyMainClass} are dropped,
+because they do not exist in the APK and could not be verified. Items are deduplicated and numbered in a fixed order,
+so slicing is reproducible. Fig.~\ref{fig:slice} shows a real slice from the validation run.
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{0.95\textwidth}
+\footnotesize
+\begin{verbatim}
+candidate C-b25f3fa0-1   class insecure_tls   deterministic tier T2
+E1 code  <edu.ksu.cs.benign.MyWebViewClient: void onReceivedSslError(
+           android.webkit.WebView,android.webkit.SslErrorHandler,
+           android.net.http.SslError)>   lines 11-15
+         public void onReceivedSslError(WebView view, SslErrorHandler
+                 handler, SslError error) {
+             Log.d("WebViewSSLErr", "SSL error detected");
+             handler.proceed();
+         }
+E2 standard  CWE-295: Improper Certificate Validation ...
+E3 standard  MASVS-NETWORK-2: The app performs identity pinning ...
+E4 standard  MASVS-NETWORK-1: The app secures all network traffic ...
+\end{verbatim}
+\end{minipage}
+\caption{An evidence slice from the validation run (a Ghera app; standards text shortened).}\label{fig:slice}
+\end{figure}
+
+\section{Constrained Judging}
+
+The judge sends the candidate and its slice to an OpenAI-compatible endpoint and requests JSON that follows the
+finding schema. In this schema, every evidence-identifier field is an enumeration of the identifiers that the slice
+actually issued, so the decoder cannot produce any other identifier. The finding contains a verdict
+(\code{vulnerable}, \code{not\_vulnerable} or \code{insufficient\_evidence}), a CWE, a tier, a confidence, a short
+explanation, the cited evidence and the taint path. Candidates that share a class, a sink and a component are judged
+once, and the judgement is shared with the other members of the group. An answer that fails to parse is retried once
+and otherwise recorded as a parse failure. For the slice of Fig.~\ref{fig:slice}, the 7B judge answered
+\code{vulnerable} with CWE-295 and tier T2, cited E1, and explained that \code{onReceivedSslError} calls
+\code{handler.proceed()} without validating the certificate; the verifier accepted this finding.
+
+\section{Verification}
+
+Table~\ref{tab:algverify} lists the seven hard checks (Algorithm~2). Two soft checks (cited lines outside the method
+range, and no standard cited) flag a finding without rejecting it.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{|c|Y|l|}
+\hline
+\textbf{Step} & \textbf{Check (rejects the finding if it fails)} & \textbf{Error code} \\ \hline
+Input & Finding $f$, slice $S$, decompiled artefacts of APK $A$, deterministic tier $\tau$ & \\ \hline
+1 & Every cited id is in $S$ & \code{ID\_UNKNOWN} \\ \hline
+2 & Every cited method exists in $M(A)$ & \code{METHOD\_MISSING} \\ \hline
+3 & Every quote is a substring of its method's body (up to whitespace) & \code{QUOTE\_MISMATCH} \\ \hline
+4 & Every manifest claim holds in $\mathcal{M}(A)$ & \code{MANIFEST\_FALSE} \\ \hline
+5 & Cited taint ids follow the order of the path & \code{TAINT\_ORDER} \\ \hline
+6 & The tier equals $\tau$, or is a downgrade backed by a cited guard & \code{TIER\_INCONSISTENT} \\ \hline
+7 & The CWE is allowed for the class & \code{CWE\_INVALID} \\ \hline
+Output & Accept if no check failed; otherwise reject with all error codes & \\ \hline
+\end{tabularx}
+\caption{Algorithm 2: verifying a finding.}\label{tab:algverify}
+\end{table}
+
+\textbf{Proposition 1 (Grounding).} \emph{Every accepted finding cites only issued evidence, every method it cites
+exists in the APK, and every code quote it contains occurs verbatim (up to whitespace) in the cited method.}
+
+\emph{Proof.} Acceptance requires that no check failed, so checks 1 to 3 passed. The checks are evaluated against the
+decompiled artefacts, not against the model's output, so the property holds whatever the model generates.
+\hfill$\square$
+
+The proposition says nothing about whether the verdict is right; that is what the detection measures in the next
+section are for.
+
+\section{Evaluation Methodology}
+
+\textbf{Data set and splits.} The benchmark contains 383 APKs (Section~\ref{sec:dataset}). Whole app families are
+assigned to one split, so near-duplicates never cross splits; the train, validation and test splits contain 134, 56
+and 54 APKs. Rules, prompts and thresholds were developed on validation only. The test split was frozen before
+evaluation and scored once per configuration.
+
+\textbf{Baselines.} \emph{ALL} reports every candidate. \emph{B2} reports FlowDroid and manifest-rule candidates
+only, and \emph{B3} Semgrep candidates only. For reachability, the \emph{naive} baseline marks a finding T2 if its own
+component is exported and T3 otherwise.
+
+\textbf{Matching and measures.} A prediction is a true positive if it matches an unmatched label of the same APK with
+the same class and the same sink or label method, and, for manifest classes, the same component; matching is greedy
+and one-to-one. We report precision (P), recall (R), F1, macro-F1 over classes and the false-positive rate on secure
+twins. Faithfulness is measured by \emph{citation validity} (verified citations over all citations, before the
+verifier acts), the \emph{hallucination rate} (findings with at least one hard-check failure) and \emph{root-cause
+accuracy} (verified true positives whose cited method is the label's method). Reachability is measured by agreement
+with the reference tier on matched vulnerable labels. Paired comparisons, such as ablations and the two model sizes,
+use McNemar's exact test \cite{mcnemar1947} on per-label hits over the same label set.
+
+% ---------------------------------------------------------------------------------------------- Chapter 5
+\chapter{IMPLEMENTATION}\label{ch:implementation}
+
+This chapter describes how the project was implemented: the organisation of the code, the analysis container, the
+benchmark, the run layout, the LLM client and the Colab judge. It ends with the tests that check the code.
+
+\section{Software Organisation}
+
+\sys{} is written in Python~3.11 as a package, \code{egavd}, with a Typer command-line interface. Every stage reads
+and writes JSON or JSON Lines files that are validated against one of 14 JSON Schemas in \code{schemas/}, and Pydantic
+models mirror the schemas. Table~\ref{tab:modules} lists the modules.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|Y|}
+\hline
+\textbf{Module} & \textbf{Role} \\ \hline
+\code{cli.py}, \code{config.py}, \code{store.py} & Commands \code{run}, \code{batch}, \code{eval}; configuration; run
+  paths and schema-validated reads and writes \\ \hline
+\code{extract/} & Apktool, JADX and Androguard wrappers with time limits; manifest parsing; method index and Soot
+  signature mapping \\ \hline
+\code{analysis/} & FlowDroid and Semgrep wrappers, manifest rules, candidate generation \\ \hline
+\code{reachability/} & Manifest resolver (exported state, permissions, deep links), call graph and ICC edges, tier
+  assignment \\ \hline
+\code{grounding/} & Slicer, evidence identifiers, retrieval of MASVS and CWE passages \\ \hline
+\code{reasoning/} & LLM client (local OpenAI-compatible endpoint or hosted API, disk cache), judge, prompts \\ \hline
+\code{verify/} & Citation verifier and HTML report \\ \hline
+\code{dataset/} & Ingestion, label pre-filling, review, splits and statistics \\ \hline
+\code{eval/} & Matching, metrics, baselines, ablations and McNemar tests \\ \hline
+\end{tabularx}
+\caption{Modules of the \sys{} code.}\label{tab:modules}
+\end{table}
+
+\section{Analysis Container}
+
+The static stages run in a Docker image built from \code{python:3.11-slim-bookworm} with OpenJDK~17. The file
+\code{tools.lock} pins every tool by version and SHA-256 hash: JADX~1.5.6 \cite{jadx}, Apktool~3.0.3 \cite{apktool},
+the FlowDroid command-line tool 2.15.1 \cite{arzt2014flowdroid}, the \code{android-platforms} jars \cite{androidplatforms}
+for API levels 16 to 36, and Semgrep~1.184.0. Androguard~4 \cite{androguard} indexes methods, classes and strings.
+APK paths are passed as arguments, the container has no reason to run app code, and every external call has a time
+limit; FlowDroid gets 8~GB of heap. Repeated runs of the deterministic stages produce byte-identical outputs.
+
+\section{Benchmark Construction}\label{sec:dataset}
+
+Table~\ref{tab:dataset} lists the sources. Ghera's apps were built from source; for each vulnerability Ghera provides
+a secure twin, and every prediction on a twin counts as a false positive. Labels record the APK, class, CWE, method
+signature or component and, for vulnerable labels, the reachability tier. Drafts were pre-filled from the benchmark
+documentation and source code and then reviewed by an AI model: 270 labels were confirmed this way, and an AI re-check
+of a 25\% sample (68 labels) agreed on all of them. The tiers of all 232 vulnerable labels were reviewed in the same
+way from the manifests and the benchmark source, and all of them are T2. No human has validated the labels or the
+tiers.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|l|r|l|}
+\hline
+\textbf{Source} & \textbf{APKs} & \textbf{Content} \\ \hline
+DroidBench & 188 & Taint-analysis test apps with documented leaks \\ \hline
+Ghera & 165 & Vulnerable apps and secure twins, built from source \\ \hline
+ICC-Bench & 24 & Inter-component flows \\ \hline
+InsecureBank & 4 & Deliberately vulnerable banking app builds \\ \hline
+Other & 2 & Additional vulnerable sample apps \\ \hline
+\textbf{Total} & \textbf{383} & 134 train, 56 validation, 54 test (family-level split) \\ \hline
+\end{tabular}
+\caption{Benchmark sources.}\label{tab:dataset}
+\end{table}
+
+\section{Run Layout and Reproducibility}
+
+Each run writes a \code{run.json} with the configuration, the git commit, the tool versions, the model identifier
+and timestamps. Under it, every APK has its own folder named by its SHA-256 hash, holding a \code{status.json}, the
+decompiled artefacts, \code{candidates.jsonl}, \code{reachability.jsonl}, one slice and one judgement per candidate,
+and the verified and rejected findings. A failed tool call is recorded in \code{status.json}, and the batch moves on
+to the next APK. Run data are kept outside the repository; APKs, decompiled output, model weights and keys are never
+committed.
+
+\section{LLM Client and Judge}
+
+The LLM sits behind one client module that supports a local OpenAI-compatible endpoint and one hosted API. We used
+Ollama~0.40.16 with two models built from Modelfiles: \code{qwen2.5-coder:7b} and \code{qwen2.5-coder:14b}, both with a
+context of 6,144 tokens and temperature~0. The client requests structured JSON whose evidence fields are enumerations
+of the slice's identifiers. Every call is cached on disk under a hash of the model, the prompt and the parameters, so
+a repeated run replays the same answers without calling the model.
+
+\section{Running the 14B Judge on Google Colab}
+
+On the laptop, one 14B call took about five minutes. We therefore wrote a notebook that runs only the judge stage on
+Google Colab. A bundling script packs the committed code and, for each APK, only the judge inputs: \code{status.json},
+\code{candidates.jsonl} and the slices; no APK and no decompiled source leaves the laptop. The notebook installs the
+same Ollama version, pulls the model and checks that its digest matches the laptop copy before judging. The returned
+judgements are validated against the schema before they are unpacked, and verification, reporting and evaluation run
+locally, where the decompiled sources are. One backend was used for the whole 14B run: Colab finished all 233
+candidates first, and on the 154 candidates that both machines had judged, they agreed on 146 verdicts.
+
+\section{Testing}
+
+The repository contains 235 unit tests that run without Java, using small hand-written fixtures (manifests, Java
+snippets and fake tool outputs), and integration tests that call the real tools inside Docker. A specification test
+for the reachability rules was written before any reachability code and was made to pass without changing its
+expectations. Further tests check that the Pydantic models match the schemas, that \code{tools.lock} matches the
+Dockerfile, and that the verifier rejects each kind of invalid citation. The code passes the \code{ruff} linter and
+the \code{mypy} type checker.
+
+% ---------------------------------------------------------------------------------------------- Chapter 6
+\chapter{HARDWARE/ SOFTWARE TOOLS USED}\label{ch:tools}
+
+This chapter lists the hardware on which the experiments ran and the software used to analyse the apps, run the
+judge, evaluate the results and write the report.
+
+\section{Hardware}
+
+All static analysis and the 7B judge ran on a laptop without a CUDA-capable GPU. The 14B judge stage ran on Google
+Colab; the measured call times show that the session ran mostly on the CPU rather than on a GPU.
+Table~\ref{tab:hardware} summarises this.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3cm}|Y|Y|}
+\hline
+\textbf{Resource} & \textbf{Specification} & \textbf{Used for} \\ \hline
+Laptop & Intel Core i5-1235U, 15.7~GB RAM, Intel Iris Xe graphics (no CUDA), Windows~11 & Docker analysis
+  container, 7B judge, verification, evaluation \\ \hline
+Google Colab & Linux runtime with Python~3 & 14B judge stage only \\ \hline
+\end{tabularx}
+\caption{Hardware used in the project.}\label{tab:hardware}
+\end{table}
+
+\section{Software}
+
+Table~\ref{tab:software} lists the software. Everything we used is free and open source, apart from the Colab
+platform, which is free to use.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.2cm}|Y|}
+\hline
+\textbf{Tool} & \textbf{Purpose} \\ \hline
+Python 3.11 & Language of the whole pipeline \\ \hline
+Docker & Isolated, pinned analysis container \\ \hline
+JADX 1.5.6 & Decompilation of DEX code to Java \\ \hline
+Apktool 3.0.3 & Decoding of the manifest and resources \\ \hline
+Androguard 4 & Method, class and string index \\ \hline
+FlowDroid 2.15.1 & Static taint analysis \\ \hline
+Semgrep 1.184.0 & 35 code rules on the app's own code \\ \hline
+Ollama 0.40.16 & Local serving of the LLM \\ \hline
+Qwen2.5-Coder 7B and 14B & LLM judge \\ \hline
+BGE-small-en-v1.5 & Embeddings for retrieving MASVS and CWE passages \\ \hline
+Pydantic, jsonschema, Typer & Data models, schema validation, command-line interface \\ \hline
+NetworkX, pandas, SciPy & Call graphs, result tables, McNemar tests \\ \hline
+pytest, ruff, mypy & Tests, linting and type checking \\ \hline
+matplotlib & Figures \\ \hline
+Google Colab & 14B judge stage \\ \hline
+Git & Version control \\ \hline
+\LaTeX{} (Overleaf) & Research paper and this report \\ \hline
+Claude Code (AI assistant) & Help with code, AI review of labels, and drafting \\ \hline
+\end{tabularx}
+\caption{Software tools used in the project.}\label{tab:software}
+\end{table}
+
+% ---------------------------------------------------------------------------------------------- Chapter 7
+\chapter{RESULTS \& DISCUSSION}\label{ch:results}
+
+This chapter shows how well \sys{} detects, grounds and tiers vulnerabilities, and then discusses what the results
+mean. Unless stated otherwise, the judge is Qwen2.5-Coder-7B. A difference is called significant when McNemar's test
+gives $p < 0.05$.
+
+\section{Candidate Generation}
+
+The static stages completed on all 383 APKs. On validation, the 171 candidates of the 56 apps cover all 45 vulnerable
+labels, so every labelled vulnerability reaches the judge. On the validation APKs, Apktool took 27.5~s on average, JADX 19.1~s,
+FlowDroid 11.2~s, Semgrep 7.3~s and Androguard 3.8~s, and FlowDroid never timed out.
+
+\section{Detection}
+
+Table~\ref{tab:detval} shows that on validation the full system (OURS) keeps almost all of the recall of the
+candidate set but removes few false positives. Its F1 of 0.45 is above ALL (0.42) but below B2 (0.50) and B3
+(0.59). The reason is visible in the judgements: the model called 97 of its 118 calls vulnerable.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|l|r|r|r|r|r|}
+\hline
+\textbf{System} & \textbf{Pred.} & \textbf{P} & \textbf{R} & \textbf{F1} & \textbf{FPR twins} \\ \hline
+ALL (every candidate) & 171 & 0.26 & 1.00 & 0.42 & 0.67 \\ \hline
+B2 (FlowDroid + manifest rules) & 63 & 0.43 & 0.60 & 0.50 & 0.33 \\ \hline
+B3 (Semgrep only) & 108 & 0.42 & 1.00 & \textbf{0.59} & 0.44 \\ \hline
+OURS (judge + verifier) & 145 & 0.30 & 0.96 & 0.45 & 0.56 \\ \hline
+\end{tabular}
+\caption{Detection on validation (56 APKs, all judged).}\label{tab:detval}
+\end{table}
+
+On the test APKs (Table~\ref{tab:dettest}) the judge rejects more candidates. The false-positive rate on secure
+twins drops from 0.43 to 0.14, but recall falls to 0.59, and F1 (0.30) again trails B3 (0.39) and ALL (0.35). On all
+54 test APKs, where only the deterministic systems were run, B2 reaches F1 0.29 and ALL and B3 0.16.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|l|r|r|r|r|r|}
+\hline
+\textbf{System} & \textbf{Pred.} & \textbf{P} & \textbf{R} & \textbf{F1} & \textbf{FPR twins} \\ \hline
+ALL & 62 & 0.23 & 0.82 & 0.35 & 0.43 \\ \hline
+B2 & 13 & 0.15 & 0.12 & 0.13 & \textbf{0.00} \\ \hline
+B3 & 49 & 0.27 & 0.76 & \textbf{0.39} & 0.43 \\ \hline
+OURS & 49 & 0.20 & 0.59 & 0.30 & 0.14 \\ \hline
+\end{tabular}
+\caption{Detection on the 24 fully judged test APKs.}\label{tab:dettest}
+\end{table}
+
+\section{Faithfulness}
+
+On both splits, every citation of every finding was valid and no finding failed a hard check: citation validity was
+1.00 and the hallucination rate 0.00. Root-cause accuracy was 0.84 on validation and 1.00 on test. This result needed
+one fix, described in Chapter~\ref{ch:motivation}: in the first validation run the verifier rejected 8 of 171
+findings, 6 citing steps in FlowDroid's synthetic \code{dummyMainClass} and 2 citing taint steps out of order. We
+corrected the slicer, not the verifier, and no finding was rejected afterwards.
+
+\section{Reachability}
+
+On matched vulnerable labels, the tier engine agrees with the reference tier on 97.8\% of validation labels ($n=45$)
+and 88.1\% of test labels ($n=42$); the naive rule reaches 77.8\% and 66.7\% (Table~\ref{tab:tiers},
+Fig.~\ref{fig:tiers}). The naive rule wrongly demotes 22\% and 33\% of the true positives to T3, because in these
+apps the vulnerable code often sits in a non-exported component that an exported one calls, the pattern of
+Fig.~\ref{fig:example}. Since every reference tier is T2, this measures whether the engine avoids wrong demotions and
+promotions, not whether it separates the tiers.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|l|r|r|r|}
+\hline
+\textbf{Split} & \textbf{Labels} & \textbf{\sys{} tiers} & \textbf{Naive rule} \\ \hline
+Validation & 45 & \textbf{97.8\%} & 77.8\% \\ \hline
+Test & 42 & \textbf{88.1\%} & 66.7\% \\ \hline
+\end{tabular}
+\caption{Agreement of tiers with the reference on matched vulnerable labels.}\label{tab:tiers}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\IfFileExists{figures/tier_confusion_val.pdf}{\includegraphics[width=0.6\textwidth]{tier_confusion_val.pdf}}%
+  {\fbox{\parbox{0.6\textwidth}{\centering figures/tier\_confusion\_val.pdf}}}
+\caption{Reference tier against the tier assigned by \sys{} on validation.}\label{fig:tiers}
+\end{figure}
+
+\section{Ablations}
+
+On all 171 validation candidates, removing the verifier or the reachability stage leaves the detection results
+unchanged (Table~\ref{tab:abl}, McNemar $p = 1.0$). With no rejections left, the verifier has nothing to remove, and
+the tiers do not enter the detection measures. Ablations that would need new LLM calls (without taint evidence,
+without the slice, without retrieval) were not run, because of the cost of CPU inference.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|l|r|r|r|r|r|}
+\hline
+\textbf{Setting} & \textbf{Pred.} & \textbf{P} & \textbf{R} & \textbf{F1} & $\boldsymbol{p}$ \\ \hline
+Full system & 145 & 0.30 & 0.96 & 0.45 & -- \\ \hline
+No reachability & 145 & 0.30 & 0.96 & 0.45 & 1.0 \\ \hline
+No verifier & 145 & 0.30 & 0.96 & 0.45 & 1.0 \\ \hline
+\end{tabular}
+\caption{Ablations on the 171 validation candidates.}\label{tab:abl}
+\end{table}
+
+\section{Per-Class Results}
+
+Per-class results for the candidate set (Fig.~\ref{fig:perclass}) show where the false positives come from. Data
+leaks are found with high precision (0.57 on validation, 0.70 on test), whereas log leaks and exported components
+produce many candidates per label (precision 0.23 and 0.11 on validation). These are the classes where a stronger
+judge would help most.
+
+\begin{figure}[ht]
+\centering
+\IfFileExists{figures/per_class_f1_val.pdf}{\includegraphics[width=0.85\textwidth]{per_class_f1_val.pdf}}%
+  {\fbox{\parbox{0.85\textwidth}{\centering figures/per\_class\_f1\_val.pdf}}}
+\caption{F1 per class on validation.}\label{fig:perclass}
+\end{figure}
+
+\section{A Larger Model}
+
+To test whether model size is the bottleneck, we repeated the judge stage with Qwen2.5-Coder-14B, with the same
+Modelfile settings, prompt, slices and verifier, and scored the test split once for this configuration.
+Table~\ref{tab:model} compares both judges on exactly the APKs that both judged in full: all 56 validation APKs and
+the 20-APK test subsample.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|l|l|r|r|r|r|}
+\hline
+\textbf{Split} & \textbf{Judge} & \textbf{P} & \textbf{R} & \textbf{F1} & \textbf{FPR twins} \\ \hline
+\multirow{2}{*}{Validation (45 labels)} & 7B & 0.30 & 0.96 & 0.45 & 0.56 \\ \cline{2-6}
+ & 14B & 0.29 & 0.91 & 0.45 & 0.44 \\ \hline
+\multirow{2}{*}{Test subsample (14 labels)} & 7B & 0.20 & 0.71 & 0.32 & 0.20 \\ \cline{2-6}
+ & 14B & 0.27 & 0.93 & 0.42 & 0.20 \\ \hline
+\end{tabular}
+\caption{OURS with a 7B and a 14B judge on the same fully judged APKs.}\label{tab:model}
+\end{table}
+
+The larger model did not change the picture. On validation it accepted almost as many candidates as the 7B model
+(139 of 171 against 145) and reached the same F1 of 0.45, with one fewer secure twin flagged; McNemar's test on
+per-label hits gives $p = 0.69$ (4 labels found only by 7B, 2 only by 14B). On the test subsample it found three more
+labelled vulnerabilities (F1 0.42 against 0.32), but with only 14 labels the difference is not significant
+($p = 0.25$), and it still trails the Semgrep baseline on validation. The grounding guarantees held again: the
+verifier rejected none of the 229 findings, citation validity was 1.00, the hallucination rate 0.00, and root-cause
+accuracy 0.90 on validation and 0.92 on test. Four of the 171 validation outputs could not be parsed and produced no
+finding.
+
+\section{Computational Cost}
+
+The static stages take about 70~s per APK in total. The judge dominates the cost: on the laptop CPU one 7B call took
+about 90 to 100~s and one 14B call about five minutes. On validation the 14B run used 118 calls with 147,214 prompt
+tokens and 28,221 completion tokens. Caching makes every later run free: a repeated evaluation replays the stored
+answers in seconds.
+
+\section{Discussion}
+
+The two halves of \sys{} behaved very differently. The grounding half worked as intended. With identifiers
+constrained to the slice and a verifier that checks every claim against the APK, no reported finding cites code,
+methods, manifest entries or flows that do not exist, and the verifier caught the one place where our own slicer
+issued unverifiable evidence. The reachability engine also clearly beats the naive rule, because it follows calls
+from exported into non-exported components.
+
+The judging half did not improve detection. Small open models running on a CPU accept most candidates, so the system
+inherits the precision of the candidate set, and doubling the model size did not change this significantly.
+Grounding constrains \emph{what} the model may say, not \emph{whether} it is right. We therefore present \sys{} as a
+way to make LLM triage trustworthy and auditable, not as evidence that a small model triages better than rules.
+
+\section{Limitations}
+
+Several limitations should be kept in mind when reading these results.
+\begin{itemize}
+\item \textbf{The labels are AI-reviewed.} All labels and tiers were confirmed by AI review, and the re-check of a
+  25\% sample was largely done by the same model. No human has validated them, so the absolute numbers should be
+  read with care.
+\item \textbf{All reference tiers are T2.} The benchmarks contain no deep-link or internal-only vulnerabilities
+  among the labels, so the tier evaluation cannot show whether the engine separates T1, T2 and T3.
+\item \textbf{Small open models.} The judges were 7B and 14B open models, each run once at temperature~0, and the 14B
+  comparison on test rests on 14 labels. A much larger or hosted model may judge very differently.
+\item \textbf{The test set was subsampled for the judge.} OURS was evaluated on 24 test APKs (20 for the 14B
+  comparison), while the deterministic baselines were also evaluated on all 54.
+\item \textbf{Missing baselines.} We did not compare with MobSF or with an LLM that judges without grounding, so the
+  hallucination rate of ungrounded judging on these apps is not measured.
+\item \textbf{Benchmark apps.} The apps are small and mostly unobfuscated. Real apps are larger, and obfuscation
+  breaks name-based rules.
+\end{itemize}
+
+% ---------------------------------------------------------------------------------------------- Chapter 8
+\chapter{CONCLUSION}\label{ch:conclusion}
+
+This project asked how an LLM can triage Android static-analysis results without inventing evidence. Our answer,
+\sys, lets the model cite only numbered evidence issued from the decompiled APK, constrains its output to those
+identifiers, and verifies every claim with seven hard checks; each finding also carries a static reachability tier.
+On a benchmark of 383 APKs with a frozen family-level split, no accepted finding failed a check, and the tier engine
+agreed with the reference on 97.8\% and 88.1\% of matched labels, against 77.8\% and 66.7\% for the naive rule. With
+7B and 14B open models, however, the judge did not beat the rule-based baselines on detection. Table~\ref{tab:outcomes}
+maps the objectives set in Chapter~1 to their outcomes.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{|Y|Y|}
+\hline
+\textbf{Objective} & \textbf{Outcome} \\ \hline
+Static pipeline producing candidates of eleven classes & Done on all 383 APKs; candidate recall 45/45 on validation
+  (Sections 4.6, 7.1) \\ \hline
+Reachability tier for every candidate & Deterministic engine; 97.8\% and 88.1\% agreement against 77.8\% and 66.7\%
+  for the naive rule (Section 7.4) \\ \hline
+LLM judging from issued evidence only & Constrained identifiers; 7B and 14B judges (Sections 4.9, 7.7) \\ \hline
+Verifier against the decompiled APK & Seven hard checks; citation validity 1.00, hallucination rate 0.00
+  (Sections 4.10, 7.3) \\ \hline
+Labelled benchmark and separate evaluation & 383 APKs, frozen split, detection, faithfulness and reachability
+  reported separately; F1 below the Semgrep baseline (Section 7.2) \\ \hline
+Research paper & Paper written; see the List of Publications \\ \hline
+\end{tabularx}
+\caption{Objectives of the project and their outcomes.}\label{tab:outcomes}
+\end{table}
+
+\section{Scope of Further Work}
+
+The work leaves several directions open. Two of them concern the judge and two concern the evaluation.
+
+\subsection{A stronger judge}
+A larger model on a GPU, or a hosted model, may separate true from false candidates much better than the small CPU
+models we could run, and the grounding and verification layers would carry over unchanged. Ablations that need new
+LLM calls, such as judging without taint evidence or without retrieval, and a comparison with ungrounded judging would
+show how much each part of the slice contributes.
+
+\subsection{Better labels and harder apps}
+The labels and tiers should be validated by human reviewers, ideally two independent ones. The benchmark should be
+extended with apps that contain deep-link and internal-only vulnerabilities, so that the tier engine can be tested on
+all four tiers, and with real, obfuscated apps from app stores, together with a comparison against MobSF.
+
+% ======================================================================================== REFERENCES
+\clearpage
+\setstretch{1.0}
+\renewcommand{\bibname}{REFERENCES}
+\addcontentsline{toc}{chapter}{REFERENCES}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{4pt}
+
+\bibitem{arzt2014flowdroid} \textbf{S. Arzt, S. Rasthofer, C. Fritz, E. Bodden, A. Bartel, J. Klein, Y. Le Traon,
+D. Octeau and P. McDaniel}, FlowDroid: Precise context, flow, field, object-sensitive and lifecycle-aware taint
+analysis for Android apps, in \emph{Proc. 35th ACM SIGPLAN Conf. on Programming Language Design and Implementation
+(PLDI)}, 2014, 259-269.
+
+\bibitem{semgrep} \textbf{Semgrep}, Semgrep: lightweight static analysis for many languages [Online]. Available:
+\url{https://semgrep.dev/}
+
+\bibitem{li2025iris} \textbf{Z. Li, S. Dutta and M. Naik}, IRIS: LLM-assisted static analysis for detecting security
+vulnerabilities, in \emph{Proc. 13th Int. Conf. on Learning Representations (ICLR)}, 2025.
+
+\bibitem{li2024llift} \textbf{H. Li, Y. Hao, Y. Zhai and Z. Qian}, Enhancing static analysis for practical bug
+detection: An LLM-integrated approach, \emph{Proc. ACM on Programming Languages}, Vol. 8, No. OOPSLA1, 2024.
+
+\bibitem{ji2023hallucination} \textbf{Z. Ji, N. Lee, R. Frieske, T. Yu, D. Su, Y. Xu, E. Ishii, Y. J. Bang,
+A. Madotto and P. Fung}, Survey of hallucination in natural language generation, \emph{ACM Computing Surveys},
+Vol. 55, No. 12, 1-38, 2023.
+
+\bibitem{lewis2020rag} \textbf{P. Lewis, E. Perez, A. Piktus, F. Petroni, V. Karpukhin, N. Goyal, H. K\"uttler,
+M. Lewis, W. Yih, T. Rockt\"aschel, S. Riedel and D. Kiela}, Retrieval-augmented generation for knowledge-intensive
+NLP tasks, in \emph{Advances in Neural Information Processing Systems 33 (NeurIPS)}, 2020, 9459-9474.
+
+\bibitem{hui2024qwen25coder} \textbf{B. Hui, J. Yang, Z. Cui, J. Yang, D. Liu, L. Zhang et al.}, Qwen2.5-Coder
+technical report, arXiv:2409.12186, 2024.
+
+\bibitem{ollama} \textbf{Ollama}, Ollama: run large language models locally [Online]. Available:
+\url{https://ollama.com/}
+
+\bibitem{androidexported} \textbf{Android Developers}, $<$activity$>$ manifest element: android:exported [Online].
+Available: \url{https://developer.android.com/guide/topics/manifest/activity-element}
+
+\bibitem{chin2011comdroid} \textbf{E. Chin, A. P. Felt, K. Greenwood and D. Wagner}, Analyzing inter-application
+communication in Android, in \emph{Proc. 9th Int. Conf. on Mobile Systems, Applications, and Services (MobiSys)},
+2011, 239-252.
+
+\bibitem{li2015iccta} \textbf{L. Li, A. Bartel, T. F. Bissyand\'e, J. Klein, Y. Le Traon, S. Arzt, S. Rasthofer,
+E. Bodden, D. Octeau and P. McDaniel}, IccTA: Detecting inter-component privacy leaks in Android apps, in \emph{Proc.
+37th IEEE/ACM Int. Conf. on Software Engineering (ICSE)}, 2015, 280-291.
+
+\bibitem{wei2014amandroid} \textbf{F. Wei, S. Roy, X. Ou and Robby}, Amandroid: A precise and general
+inter-component data flow analysis framework for security vetting of Android apps, in \emph{Proc. 2014 ACM SIGSAC
+Conf. on Computer and Communications Security (CCS)}, 2014, 1329-1341.
+
+\bibitem{yan2022iccbot} \textbf{J. Yan, S. Zhang, Y. Liu, J. Yan and J. Zhang}, ICCBot: Fragment-aware and
+context-sensitive ICC resolution for Android applications, in \emph{Proc. 44th IEEE/ACM Int. Conf. on Software
+Engineering: Companion (ICSE-Companion)}, 2022, 105-109.
+
+\bibitem{mobsf} \textbf{MobSF}, Mobile Security Framework [Online]. Available:
+\url{https://github.com/MobSF/Mobile-Security-Framework-MobSF}
+
+\bibitem{droidbench} \textbf{Secure Software Engineering Group}, DroidBench: a micro-benchmark suite for Android
+taint analysis [Online]. Available: \url{https://github.com/secure-software-engineering/DroidBench}
+
+\bibitem{mitra2017ghera} \textbf{J. Mitra and V.-P. Ranganath}, Ghera: A repository of Android app vulnerability
+benchmarks, in \emph{Proc. 13th Int. Conf. on Predictive Models and Data Analytics in Software Engineering
+(PROMISE)}, 2017, 43-52.
+
+\bibitem{ding2025primevul} \textbf{Y. Ding, Y. Fu, O. Ibrahim, C. Sitawarin, X. Chen, B. Alomair, D. Wagner,
+B. Ray and Y. Chen}, Vulnerability detection with code language models: How far are we?, in \emph{Proc. 47th
+IEEE/ACM Int. Conf. on Software Engineering (ICSE)}, 2025.
+
+\bibitem{willard2023outlines} \textbf{B. T. Willard and R. Louf}, Efficient guided generation for large language
+models, arXiv:2307.09702, 2023.
+
+\bibitem{masvs} \textbf{OWASP}, Mobile Application Security Verification Standard (MASVS) [Online]. Available:
+\url{https://mas.owasp.org/MASVS/}
+
+\bibitem{cwe} \textbf{MITRE}, Common Weakness Enumeration (CWE) [Online]. Available: \url{https://cwe.mitre.org/}
+
+\bibitem{xiao2023cpack} \textbf{S. Xiao, Z. Liu, P. Zhang and N. Muennighoff}, C-Pack: Packaged resources to advance
+general Chinese embedding, arXiv:2309.07597, 2023.
+
+\bibitem{mcnemar1947} \textbf{Q. McNemar}, Note on the sampling error of the difference between correlated
+proportions or percentages, \emph{Psychometrika}, Vol. 12, No. 2, 153-157, 1947.
+
+\bibitem{jadx} \textbf{skylot}, JADX: Dex to Java decompiler [Online]. Available:
+\url{https://github.com/skylot/jadx}
+
+\bibitem{apktool} \textbf{Apktool}, A tool for reverse engineering Android APK files [Online]. Available:
+\url{https://github.com/iBotPeaches/Apktool}
+
+\bibitem{androidplatforms} \textbf{Sable Research Group}, android-platforms: Android platform jars for static
+analysis [Online]. Available: \url{https://github.com/Sable/android-platforms}
+
+\bibitem{androguard} \textbf{Androguard}, Reverse engineering and analysis of Android applications [Online].
+Available: \url{https://github.com/androguard/androguard}
+
+\end{thebibliography}
+
+% ======================================================================================== PUBLICATIONS
+\clearpage
+\chapter*{LIST OF PUBLICATIONS}
+\addcontentsline{toc}{chapter}{LIST OF PUBLICATIONS}
+\begin{enumerate}[label={[\arabic*]}, leftmargin=*]
+\item \textbf{P. Shakeel Khan, K. Anil Kumar, S. Abu Ansar and \guidename}, EGAVD: Evidence-grounded LLM judging of
+  Android static-analysis findings, manuscript prepared for submission, 2026.
+\end{enumerate}
+
+\end{document}
