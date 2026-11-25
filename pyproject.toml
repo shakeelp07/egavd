@@ -47,7 +47,7 @@ addopts = "-m 'not integration'"
 [tool.ruff]
 line-length = 110
 target-version = "py311"
-extend-exclude = ["colab/*.ipynb"]  # Colab cells: shell-style, run once on Colab, not package code
+extend-exclude = ["colab/*.ipynb", "kaggle/*.ipynb"]  # Colab cells: shell-style, run once on Colab, not package code
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
