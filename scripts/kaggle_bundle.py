@@ -1,8 +1,8 @@
 """Pack the live-demo bundle for kaggle/egavd_live_demo.ipynb into one zip (upload it as a Kaggle dataset).
 
 The zip holds the committed repo (``git archive HEAD`` under ``egavd/``), the cached standards corpus used for
-retrieval (``egavd/.cache/rag/corpus.json``) and a few public benchmark APKs under ``demo_apks/``. No run data,
-no decompiled sources and no LLM cache are included, so the demo calls the model live.
+retrieval (``egavd/.cache/rag/corpus.json``) and a few public benchmark APKs under ``demo_apks/``. No run
+data, no decompiled sources and no LLM cache are included, so the demo calls the model live.
 
     python scripts/kaggle_bundle.py --out "../../egavd_kaggle_bundle.zip"
 """
