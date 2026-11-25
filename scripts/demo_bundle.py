@@ -1,10 +1,10 @@
-"""Pack the live-demo bundle for kaggle/egavd_live_demo.ipynb into one zip (upload it as a Kaggle dataset).
+"""Pack the live-demo bundle for colab/egavd_live_demo.ipynb into one zip (uploaded from inside the notebook).
 
 The zip holds the committed repo (``git archive HEAD`` under ``egavd/``), the cached standards corpus used for
 retrieval (``egavd/.cache/rag/corpus.json``) and a few public benchmark APKs under ``demo_apks/``. No run
 data, no decompiled sources and no LLM cache are included, so the demo calls the model live.
 
-    python scripts/kaggle_bundle.py --out "../../egavd_kaggle_bundle.zip"
+    python scripts/demo_bundle.py --out "../../egavd_demo_bundle.zip"
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import subprocess
 import zipfile
 from pathlib import Path
 
-log = logging.getLogger("kaggle_bundle")
+log = logging.getLogger("demo_bundle")
 
 # (file name in the bundle, sha256 of the benchmark APK in data/apks, what it contains); see docs/DEMO.md
 DEMO_APKS = [
@@ -63,7 +63,7 @@ def main() -> None:
             for info in src.infolist():
                 z.writestr(info, src.read(info))
         z.write(corpus, "egavd/.cache/rag/corpus.json")
-        z.write(corpus, "rag_corpus.json")  # visible copy: dataset uploads may drop hidden folders
+        z.write(corpus, "rag_corpus.json")  # visible copy: some upload paths drop hidden folders
         for name, path in apks:
             z.write(path, f"demo_apks/{name}")
         z.writestr("demo_apks/README.txt", readme())
