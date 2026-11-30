@@ -63,11 +63,12 @@ def main() -> None:
         except Exception as exc:  # golden rule 6: one APK never stops the others
             log.exception("%s: scoring failed", sha[:12])
             out["per_apk"][sha] = {"error": f"{type(exc).__name__}: {exc}"}
-    ok = [s for s in a.shas if "error" not in out["per_apk"][s]]
+    # only labelled APKs enter the total: alarms on an app without an answer key are not known to be wrong
+    ok = [s for s in a.shas if sum(out["per_apk"][s].get("labels", {}).values())]
     if ok:
         out["overall"] = card(a.run, ok)
     a.json.write_text(json.dumps(out, indent=2, sort_keys=True), encoding="utf-8")
-    log.info("scored %d APKs -> %s", len(ok), a.json)
+    log.info("%d APKs, %d with an answer key -> %s", len(a.shas), len(ok), a.json)
 
 
 if __name__ == "__main__":
