@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from egavd.eval.runner import evaluate
+from egavd.store import REPO_ROOT
 
 log = logging.getLogger("demo_scores")
 SYSTEMS = ("ALL", "B2", "B3", "OURS")
@@ -52,7 +53,11 @@ def main() -> None:
     ap.add_argument("shas", nargs="+")
     a = ap.parse_args()
     out: dict[str, Any] = {"per_apk": {}, "overall": None}
+    test = set((REPO_ROOT / "data/splits/test.txt").read_text(encoding="utf-8").split())
     for sha in a.shas:
+        if sha in test:  # golden rule 5
+            out["per_apk"][sha] = {"error": "frozen test split: not scored"}
+            continue
         try:
             out["per_apk"][sha] = card(a.run, [sha])
         except Exception as exc:  # golden rule 6: one APK never stops the others

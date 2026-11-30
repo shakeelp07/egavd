@@ -22,7 +22,7 @@ answer.
 
 | Vulnerability flagged by the rules | APK folder (sha256) | Candidate | What the model said |
 |---|---|---|---|
-| Exported component | `ff48029e6682cc185c643ee0823a6a54ac67202f2499c9c57e0d0da6509cf6ee` | C-ff48029e-1 | Exported, but protected by a permission (cites E3): not vulnerable |
+| Exported component | `ff48029e6682cc185c643ee0823a6a54ac67202f2499c9c57e0d0da6509cf6ee` | C-ff48029e-1 | Exported, but protected by a permission (cites E3): not vulnerable. The rules flagged `MainActivity`; the twin label is for `MyService`, so this is not the labelled fix |
 | WebView | `ec96a9f03a458a88025d819841cb5342ce14b41d48e9f38260d5caa28815717a` | C-ec96a9f0-1 | The URL is built from fixed strings, no user input: not vulnerable |
 
 ## An honest failure (show if asked about limitations)
