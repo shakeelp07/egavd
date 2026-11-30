@@ -148,25 +148,27 @@ def figure(results: dict[str, Any], out: Path) -> None:
     plt.close(fig)
 
 
-def evidence_report(root: Path, name: str) -> str:
-    """Printable HTML: every val finding with the evidence it cites and the verifier's result."""
+def evidence_report(root: Path, title: str, shas: Sequence[str],
+                    names: dict[str, str] | None = None) -> str:
+    """Printable HTML: every finding of ``shas`` with the evidence it cites and the verifier's result."""
     run, e = RunPaths(root), html.escape
-    parts = [f"<!doctype html><meta charset='utf-8'><title>EGAVD evidence report ({e(name)})</title><style>"
+    parts = [f"<!doctype html><meta charset='utf-8'><title>EGAVD evidence report</title><style>"
              "body{font:15px/1.5 sans-serif;max-width:900px;margin:2em auto;padding:0 1em}"
              "pre{background:#f3f3f0;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere}"
              "article{border-top:2px solid #ccc;break-inside:avoid-page}</style>"
-             f"<h1>EGAVD evidence report: validation, {e(name)} judge</h1>"
+             f"<h1>EGAVD evidence report: {e(title)}</h1>"
              "<p>Each finding with the evidence it cites. "
              "The verifier checks citations. It "
              "does not check that the explanation or the verdict is "
              "right.</p>"]
-    for sha, _ in split_apks("val"):
+    for sha in shas:
         d = runner._apk_data(run, sha)
+        apk = e((names or {}).get(sha, f"APK {sha[:16]}"))
         for r in d["verified"] + d["rejected"]:
             f, v = r["finding"], r["verification"]
             status = "citations verified" if v["verified"] else "REJECTED " + ", ".join(v["hard_failed"])
             ev = {x["id"]: x for x in d["slices"][f["candidate_id"]]["evidence"]}
-            parts.append(f"<article><h2>{e(f['candidate_id'])}: {e(r['class_id'])}</h2><p>APK {sha[:16]} | "
+            parts.append(f"<article><h2>{e(f['candidate_id'])}: {e(r['class_id'])}</h2><p>{apk} | "
                          f"<b>{e(f['verdict'])}</b> | {e(f['cwe'])} | tier {e(f['reachability']['tier'])} | "
                          f"{status}</p><p>Model's explanation: {e(f.get('reasoning') or '')}</p>")
             for i in dict.fromkeys([*f.get("evidence_ids", []), *(f.get("taint_path") or [])]):
@@ -191,7 +193,8 @@ def main() -> None:
     (a.out / "val_analysis.json").write_text(json.dumps(results, indent=2, sort_keys=True) + "\n", "utf-8")
     figure(results, a.out / "confusion_val.pdf")
     for n, p in runs.items():
-        (a.out / f"evidence_report_{n}.html").write_text(evidence_report(p, n), encoding="utf-8")
+        page = evidence_report(p, f"validation, {n} judge", [s for s, _ in split_apks("val")])
+        (a.out / f"evidence_report_{n}.html").write_text(page, encoding="utf-8")
     log.info("wrote %s", a.out)
 
 

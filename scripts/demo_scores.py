@@ -15,11 +15,34 @@ import logging
 from pathlib import Path
 from typing import Any
 
+from val_analysis import confusion, merge
+
+from egavd.eval import runner
+from egavd.eval.match import load_eval_labels
 from egavd.eval.runner import evaluate
-from egavd.store import REPO_ROOT
+from egavd.store import REPO_ROOT, RunPaths
 
 log = logging.getLogger("demo_scores")
 SYSTEMS = ("ALL", "B2", "B3", "OURS")
+
+
+def merged_scores(run: Path, shas: list[str]) -> dict[str, Any]:
+    """Per system, raw and with duplicate reports merged (same APK, class, method and component)."""
+    keep = set(shas)
+    labels = [x for x in load_eval_labels(REPO_ROOT)[0] if x["apk_sha256"] in keep]
+    data = [runner._apk_data(RunPaths(run), s) for s in shas]
+    pool = [c for d in data for c in d["cands"]]
+    rep = {r["finding"]["candidate_id"] for d in data for r in d["verified"]
+           if r["finding"]["verdict"] == "vulnerable"}
+    systems = {
+        "ALL": pool,
+        "B2": [c for c in pool if c["producer"] in ("flowdroid", "manifest_rules")],
+        "B3": [c for c in pool if c["producer"] == "semgrep"],
+        "OURS": [c for c in pool if c["candidate_id"] in rep],
+    }
+    small = merge(pool)
+    return {k: {"raw": confusion(v, pool, labels), "merged": confusion(merge(v), small, labels),
+                "merged_predictions": len(merge(v))} for k, v in systems.items()}
 
 
 def card(run: Path, shas: list[str]) -> dict[str, Any]:
@@ -42,6 +65,7 @@ def card(run: Path, shas: list[str]) -> dict[str, Any]:
         "apks": r["apks"],
         "systems": rows,
         "faithfulness": ours.get("faithfulness"),
+        "merged": merged_scores(run, shas) if ours else None,
     }
 
 
@@ -64,11 +88,13 @@ def main() -> None:
             log.exception("%s: scoring failed", sha[:12])
             out["per_apk"][sha] = {"error": f"{type(exc).__name__}: {exc}"}
     # only labelled APKs enter the total: alarms on an app without an answer key are not known to be wrong
-    ok = [s for s in a.shas if sum(out["per_apk"][s].get("labels", {}).values())]
+    # and only fully judged ones, so that every system is scored on the same APKs
+    ok = [s for s in a.shas if sum(out["per_apk"][s].get("labels", {}).values())
+          and "OURS" in out["per_apk"][s]["systems"]]
     if ok:
         out["overall"] = card(a.run, ok)
     a.json.write_text(json.dumps(out, indent=2, sort_keys=True), encoding="utf-8")
-    log.info("%d APKs, %d with an answer key -> %s", len(a.shas), len(ok), a.json)
+    log.info("%d APKs, %d fully judged with an answer key -> %s", len(a.shas), len(ok), a.json)
 
 
 if __name__ == "__main__":

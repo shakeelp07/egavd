@@ -41,3 +41,15 @@ def test_confusion_adds_up_to_the_pool():
 
 def test_named_identifiers_reads_only_backticks():
     assert va.named_identifiers("calls `handler.proceed()` in MyClient") == {"handler", "proceed"}
+
+
+def test_evidence_report_escapes_app_text(monkeypatch):
+    finding = {"candidate_id": "C-1", "verdict": "vulnerable", "cwe": "CWE-532", "evidence_ids": ["E1"],
+               "reachability": {"tier": "T2"}, "reasoning": "<script>x</script>"}
+    rec = {"class_id": "log_leak", "finding": finding, "verification": {"verified": True, "hard_failed": []}}
+    ev = {"id": "E1", "type": "code", "method": "<a.B: void m()>", "text": "if (a < b) {}"}
+    monkeypatch.setattr(va.runner, "_apk_data", lambda run, sha: {
+        "verified": [rec], "rejected": [], "slices": {"C-1": {"evidence": [ev]}}})
+    page = va.evidence_report(Path("."), "demo", [SHA], {SHA: "my & app.apk"})
+    assert "<script>" not in page
+    assert "&lt;a.B: void m()&gt;" in page and "if (a &lt; b)" in page and "my &amp; app.apk" in page
