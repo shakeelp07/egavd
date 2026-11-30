@@ -1,0 +1,29 @@
+<section id="confusion">
+<div class="head">
+<p class="eyebrow">Result 3 · Confusion matrix</p>
+<h2>High recall, many false alarms</h2>
+</div>
+<div class="row" style="gap:64px">
+<div class="stat">
+<h3>7B, every report (171 candidates)</h3>
+<table class="tbl">
+<tr class="hdr"><th style="width:40%">Validation</th><th>Reported</th><th>Not reported</th></tr>
+<tr><td>Labelled flaw</td><td>TP 43</td><td>FN 2</td></tr>
+<tr><td>No label</td><td>FP 102</td><td>TN 24</td></tr>
+</table>
+<p class="note">P 0.30 · R 0.96 · F1 0.45</p>
+</div>
+<div class="stat">
+<h3>7B, duplicates merged (118 items)</h3>
+<table class="tbl">
+<tr class="hdr"><th style="width:40%">Validation</th><th>Reported</th><th>Not reported</th></tr>
+<tr class="ours"><td>Labelled flaw</td><td>TP 43</td><td>FN 2</td></tr>
+<tr class="ours"><td>No label</td><td>FP 54</td><td>TN 19</td></tr>
+</table>
+<p class="note">P 0.44 · R 0.96 · F1 0.61</p>
+</div>
+</div>
+<p class="note"><b>14B:</b> every report TP 41, FP 98, FN 4, TN 28 (F1 0.45); merged TP 41, FP 58, FN 4, TN 15 (F1 0.57). TN means a candidate with no label that was not reported.</p>
+<div class="footer"><span>EGAVD · UROP 2026 · source: report/val_analysis/val_analysis.json</span><span class="pg"></span></div>
+<aside>These numbers come from the results file, validation only. FP means no matching label; some may be real flaws the benchmark did not label. Do not quote accuracy: most candidates have no label, so reporting nothing would score higher than we do.</aside>
+</section>

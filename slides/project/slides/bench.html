@@ -1,0 +1,18 @@
+<section id="bench" class="paper">
+<div class="head">
+<p class="eyebrow">Result 1 · Hallucination benchmark</p>
+<h2>Hallucination rate next to published papers</h2>
+</div>
+<table class="tbl" style="font-size:26px">
+<tr class="hdr"><th style="width:38%">Study</th><th style="width:44%">What was counted</th><th>Rate</th></tr>
+<tr><td>Spracklen et al., USENIX Security 2025</td><td>Invented packages, open-source / commercial LLMs</td><td>21.7% / 5.2%</td></tr>
+<tr><td>Steenhoek et al., arXiv 2024 (v1)</td><td>Responses with any reasoning error, n = 287</td><td>57%</td></tr>
+<tr><td>Ullah et al., IEEE S&amp;P 2024</td><td>Wrong answers after trivial code edits, PaLM2 / GPT-4</td><td>26% / 17%</td></tr>
+<tr class="ours"><td>EGAVD 7B, before the slicer fix</td><td>Findings failing a citation check, n = 171</td><td>4.7%</td></tr>
+<tr class="ours"><td>EGAVD 7B, after the fix</td><td>Findings failing a citation check, n = 171</td><td>0%</td></tr>
+<tr class="ours"><td>EGAVD 7B, explanation text</td><td>Names an identifier not in its evidence, n = 57</td><td>0%</td></tr>
+</table>
+<p class="note"><b>Different tasks and definitions: not a ranking.</b> IDs are constrained and no finding quoted code, so the citation result holds largely by design.</p>
+<div class="footer"><span>EGAVD · UROP 2026</span><span class="pg"></span></div>
+<aside>Say clearly that these studies measure different things, so we cannot claim to be better than them. The only IEEE paper here measures wrong answers, not hallucination. The right comparison is our own model without grounding on the same apps, which has not been run. With 0 of 57, the true rate could still be up to about 5 percent.</aside>
+</section>

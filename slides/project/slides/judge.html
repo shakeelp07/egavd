@@ -1,0 +1,19 @@
+<section id="judge" class="paper">
+<div class="head">
+<p class="eyebrow">Stage 3 · Grounded judging</p>
+<h2>The model sees only numbered evidence</h2>
+</div>
+<div class="row">
+<div class="stat rise" style="--i:0">
+<h3>What it sees: a real slice from our run</h3>
+<p class="code"><span class="k">E1</span> <span class="c">code · MyWebViewClient</span><br>public void onReceivedSslError(<br>&#160;&#160;WebView view, SslErrorHandler handler,<br>&#160;&#160;SslError error) {<br>&#160;&#160;Log.d("WebViewSSLErr", "SSL error detected");<br>&#160;&#160;handler.proceed();<br>}<br><span class="k">E2</span> <span class="c">standard · CWE-295</span><br><span class="k">E3</span> <span class="c">standard · MASVS-NETWORK-2</span><br><span class="k">E4</span> <span class="c">standard · MASVS-NETWORK-1</span></p>
+</div>
+<div class="stat rise" style="--i:1">
+<h3>What it answered (shortened)</h3>
+<p class="code">{<br>&#160;&#160;"verdict": <span class="k">"vulnerable"</span>,<br>&#160;&#160;"cwe": "CWE-295",<br>&#160;&#160;"tier": "T2",<br>&#160;&#160;"evidence_ids": [<span class="k">"E1"</span>],<br>&#160;&#160;"reasoning": "onReceivedSslError<br>&#160;&#160;&#160;calls handler.proceed() without<br>&#160;&#160;&#160;validating the certificate."<br>}</p>
+</div>
+</div>
+<p class="note">The output schema allows only <b>E1 to E4</b>, so the decoder cannot produce any other ID. Here <b>handler.proceed()</b> accepts any certificate (CWE-295).</p>
+<div class="footer"><span>EGAVD · UROP 2026</span><span class="pg"></span></div>
+<aside>This is a real slice and a real answer from the validation run, a Ghera app. E1 is the decompiled method; E2 to E4 are retrieved standards text. Constrained decoding means the evidence fields can only contain identifiers the slice issued. The reasoning text is shortened on the slide.</aside>
+</section>

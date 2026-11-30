@@ -1,0 +1,17 @@
+<section id="detect">
+<div class="head">
+<p class="eyebrow">Result 2 · Precision and F1</p>
+<h2>Merging duplicate reports raised F1 to 0.61</h2>
+</div>
+<table class="tbl">
+<tr class="hdr"><th style="width:32%">Validation, 56 apps</th><th>Precision before</th><th>Precision now</th><th>Recall</th><th>F1 before</th><th>F1 now</th></tr>
+<tr><td>All candidates</td><td>0.26</td><td>0.38</td><td>1.00</td><td>0.42</td><td>0.55</td></tr>
+<tr><td>FlowDroid + manifest</td><td>0.43</td><td>0.47</td><td>0.60</td><td>0.50</td><td>0.52</td></tr>
+<tr><td>Semgrep only</td><td>0.42</td><td>0.51</td><td>1.00</td><td>0.59</td><td>0.68 (best)</td></tr>
+<tr class="ours"><td>EGAVD, 7B judge</td><td>0.30</td><td>0.44</td><td>0.96</td><td>0.45</td><td>0.61</td></tr>
+<tr class="ours"><td>EGAVD, 14B judge</td><td>0.29</td><td>0.41</td><td>0.91</td><td>0.45</td><td>0.57</td></tr>
+</table>
+<p class="note"><b>Now</b> = reports for the same app, class, method and component count once, for every system. Semgrep still leads. Chosen on validation; the frozen test set was not re-scored.</p>
+<div class="footer"><span>EGAVD · UROP 2026 · source: report/val_analysis/val_analysis.json</span><span class="pg"></span></div>
+<aside>The same flaw was being reported several times, so merging raises precision without losing recall. It does not make the judge smarter, and Semgrep gains too. Test results, unmerged: 7B F1 0.30 on 24 apps; on the 20 apps both models judged, 14B 0.42 against 7B 0.32, p = 0.25 on 14 labels, not significant. The 7B model said vulnerable in 97 of 118 calls, so a stronger judge is the next step.</aside>
+</section>

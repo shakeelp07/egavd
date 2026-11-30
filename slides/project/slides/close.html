@@ -1,0 +1,22 @@
+<section id="close" class="dark">
+<div class="head">
+<p class="eyebrow">Limitations and conclusion</p>
+<h2 style="width:1600px">Citations can be checked. Better verdicts are the next step.</h2>
+</div>
+<div class="row">
+<div class="card rise" style="--i:0"><p class="step">LIMITATIONS</p>
+<p class="txt">No human has validated the labels or tiers</p>
+<p class="txt">Every reference tier is T2</p>
+<p class="txt">The judge ran on 24 of 54 test apps (14B: 20)</p>
+<p class="txt">No MobSF or ungrounded-LLM baseline</p>
+<p class="txt">Explanation text is not verified</p></div>
+<div class="card rise" style="--i:1"><p class="step">NEXT STEPS</p>
+<p class="txt">A stronger judge, and fewer log-leak false alarms</p>
+<p class="txt">The same model without grounding, for a fair hallucination benchmark</p>
+<p class="txt">Labels checked by two people</p>
+<p class="txt">Real, obfuscated apps</p></div>
+</div>
+<p class="lead"><b>Thank you.</b> Questions?</p>
+<div class="footer"><span>EGAVD · UROP 2026</span><span class="pg"></span></div>
+<aside>Summary: the model can cite only evidence taken from the app, and each citation is checked. The verdicts are weaker: the small models we could run do not beat Semgrep. On all 54 test apps the rule baselines score F1 0.29 (FlowDroid plus manifest) and 0.16 (all candidates, and Semgrep).</aside>
+</section>

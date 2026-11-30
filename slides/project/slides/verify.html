@@ -1,0 +1,19 @@
+<section id="verify">
+<div class="head">
+<p class="eyebrow">Stage 4 · Verification</p>
+<h2>Seven hard checks against the decompiled APK</h2>
+</div>
+<table class="tbl">
+<tr class="hdr"><th style="width:6%">#</th><th style="width:60%">The finding is rejected if…</th><th>Error code</th></tr>
+<tr><td>1</td><td>it cites an evidence ID that was never issued</td><td>ID_UNKNOWN</td></tr>
+<tr><td>2</td><td>a cited method does not exist in the app</td><td>METHOD_MISSING</td></tr>
+<tr><td>3</td><td>quoted code is not in that method</td><td>QUOTE_MISMATCH</td></tr>
+<tr><td>4</td><td>a manifest claim is false</td><td>MANIFEST_FALSE</td></tr>
+<tr><td>5</td><td>taint steps are cited out of order</td><td>TAINT_ORDER</td></tr>
+<tr><td>6</td><td>the tier differs without a guard as evidence</td><td>TIER_INCONSISTENT</td></tr>
+<tr><td>7</td><td>the CWE does not fit the vulnerability class</td><td>CWE_INVALID</td></tr>
+</table>
+<p class="note"><b>Live demo:</b> the real answer is accepted; five hallucinated versions of it are each rejected with the right code.</p>
+<div class="footer"><span>EGAVD · UROP 2026</span><span class="pg"></span></div>
+<aside>The checks run on the decompiled artefacts, not on the model's output, so an accepted finding cites only evidence that exists. On validation no finding contained a code quote, so the quote check had nothing to test. Passing says nothing about whether the verdict is right; that is what detection metrics measure. Run scripts/demo_verifier.py here if presenting live.</aside>
+</section>

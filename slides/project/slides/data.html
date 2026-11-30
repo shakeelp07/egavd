@@ -1,0 +1,15 @@
+<section id="data">
+<div class="head">
+<p class="eyebrow">Benchmark and setup</p>
+<h2>383 apps indexed, 244 in the splits</h2>
+</div>
+<div class="row">
+<div class="card rise" style="--i:0"><p class="big">383</p><p class="biglabel">APKs from DroidBench (188), Ghera (165), ICC-Bench (24), InsecureBank (4), other (2)</p></div>
+<div class="card rise" style="--i:1"><p class="big">11</p><p class="biglabel">vulnerability classes, each tied to allowed CWEs; Ghera adds secure twins</p></div>
+<div class="card rise" style="--i:2"><p class="big">3</p><p class="biglabel">splits by app family: 134 train, 56 validation, 54 test (frozen)</p></div>
+<div class="card rise" style="--i:3"><p class="big">270</p><p class="biglabel">labels confirmed by AI review; no human has validated them yet</p></div>
+</div>
+<p class="note"><b>Tools:</b> JADX 1.5.6 · Apktool 3.0.3 · FlowDroid 2.15.1 · Semgrep (35 rules) · Qwen2.5-Coder 7B and 14B via Ollama, temperature 0, all versions pinned.</p>
+<div class="footer"><span>EGAVD · UROP 2026</span><span class="pg"></span></div>
+<aside>Secure twins are fixed versions of vulnerable apps: any finding on them is a false alarm. Rules and prompts were developed on validation only; the test split was frozen and scored once per configuration. The judge ran on a hashed subsample of 20 test APKs because CPU inference is slow. Be upfront that labels are AI-reviewed.</aside>
+</section>

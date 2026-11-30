@@ -1,0 +1,25 @@
+<section id="reach">
+<div class="head">
+<p class="eyebrow">Stage 2 · Reachability</p>
+<h2>Every finding says who can trigger it</h2>
+</div>
+<div class="row" style="align-items:flex-start">
+<div style="width:860px">
+<table class="tbl">
+<tr class="hdr"><th style="width:28%">Tier</th><th>Who can trigger it</th></tr>
+<tr><td>T1</td><td>A web page, through a deep link</td></tr>
+<tr><td>T2</td><td>Another app on the same phone</td></tr>
+<tr><td>T3</td><td>Only the app itself</td></tr>
+<tr><td>UNKNOWN</td><td>Evidence incomplete (reflection, unresolved intents)</td></tr>
+</table>
+</div>
+<div class="card rise" style="--i:0">
+<h3>Why “exported = reachable” fails</h3>
+<p class="code">Any app<br>→ LoginActivity <span class="c">(exported)</span><br>→ SyncService <span class="c">(not exported)</span><br>→ Log.d(tag, password)</p>
+<p class="pill warn">Naive rule: T3, internal</p>
+<p class="pill ok">EGAVD: T2, path from an exported entry</p>
+</div>
+</div>
+<div class="footer"><span>EGAVD · UROP 2026</span><span class="pg"></span></div>
+<aside>The tier engine follows the platform's exported rules for the target SDK, permission protection levels, deep links, and call-graph plus ICC paths. The common shortcut only looks at the vulnerable component itself. In our benchmark it wrongly demoted 22% of validation true positives to internal-only, because an exported screen calls a hidden service.</aside>
+</section>

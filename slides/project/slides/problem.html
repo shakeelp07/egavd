@@ -1,0 +1,21 @@
+<section id="problem">
+<div class="head">
+<p class="eyebrow">Problem and research question</p>
+<h2>Scanners flag too much, and AI makes things up</h2>
+</div>
+<div class="row">
+<div class="card rise" style="--i:0">
+<p class="big">171 → 45</p>
+<h3>Mostly false alarms</h3>
+<p class="txt">On 56 validation apps, static analysis flagged 171 spots. Only 45 match a labelled vulnerability.</p>
+</div>
+<div class="card rise" style="--i:1">
+<p class="big">?</p>
+<h3>LLMs hallucinate evidence</h3>
+<p class="txt">An LLM can sort the list, but it may cite methods, code or data flows that are not in the app.</p>
+</div>
+</div>
+<p class="lead"><b>Question:</b> can an LLM sort these findings without inventing evidence, and does that beat the rules? The model may cite only evidence we issue. No app is ever run.</p>
+<div class="footer"><span>EGAVD · UROP 2026</span><span class="pg"></span></div>
+<aside>Static analysers such as FlowDroid and Semgrep find problems without running the app, but they report far too many. An LLM could sort them, but an invented explanation looks convincing. Our two questions: can we stop invented evidence, and does the LLM improve detection?</aside>
+</section>
