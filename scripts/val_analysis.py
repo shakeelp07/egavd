@@ -128,7 +128,7 @@ def figure(results: dict[str, Any], out: Path) -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    fig, axes = plt.subplots(len(results), 2, figsize=(8, 3.6 * len(results)), squeeze=False)
+    fig, axes = plt.subplots(len(results), 2, figsize=(9.5, 3.8 * len(results)), squeeze=False)
     for row, (name, r) in zip(axes, results.items(), strict=True):
         for ax, kind in zip(row, ("raw", "merged"), strict=True):
             c = r[kind]["OURS"]
@@ -156,7 +156,9 @@ def evidence_report(root: Path, name: str) -> str:
              "pre{background:#f3f3f0;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere}"
              "article{border-top:2px solid #ccc;break-inside:avoid-page}</style>"
              f"<h1>EGAVD evidence report: validation, {e(name)} judge</h1>"
-             "<p>Each finding with the evidence it cites. The verifier checks citations. It does not check that the explanation or the verdict is "
+             "<p>Each finding with the evidence it cites. "
+             "The verifier checks citations. It "
+             "does not check that the explanation or the verdict is "
              "right.</p>"]
     for sha, _ in split_apks("val"):
         d = runner._apk_data(run, sha)
