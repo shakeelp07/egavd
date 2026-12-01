@@ -10,5 +10,6 @@
 </div>
 <p class="lead" style="width:1500px">The verifier also caught a bug in our own slicer, which had issued FlowDroid’s synthetic dummyMainClass as evidence. We fixed the slicer, not the verifier.</p>
 <div class="footer"><span>EGAVD · UROP 2026</span><span class="pg"></span></div>
+<p class="presenter">Anil Kumar - AP23110010555</p>
 <aside>This is the main contribution. In the first validation run the verifier rejected 8 of 171 findings: 6 cited FlowDroid's dummyMainClass harness, which is not in the APK, and 2 cited taint steps out of order. After fixing the slicer, zero rejections. The checks cover citations, not the explanation or verdict: IDs are constrained by the schema, the tier is given in the prompt, and no finding quoted code. Root-cause accuracy was 0.84 on validation and 1.00 on test.</aside>
 </section>
